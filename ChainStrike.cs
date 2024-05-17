@@ -1,5 +1,6 @@
 ﻿using CSPS.Data.Request;
 using CSPS.Handler;
+using CSPS.Data.DBO;
 using System;
 using System.Collections.Generic;
 
@@ -13,12 +14,43 @@ namespace CSPS
         {
             _provider = provider;
             _provider.Connect();
-            RunDatabaseUpgrades();
+            _provider.StartUpgrade();
+
+            UpgradeDatabase();
         }
 
-        public void RunDatabaseUpgrades()
+        public void UpgradeDatabase()
         {
-            // TODO: create/update DB state
+            DoSingleUpgrade("AddServerPatchTable", new()
+            {
+                new()
+                {
+                    query = $"CREATE TABLE server_patch (id {_provider.AutoIncrement}, patch_version STRING, cdn_url STRING);",
+                    args = new object[] { }
+                },
+                new()
+                {
+                    query = $"INSERT INTO server_patch (patch_version, cdn_url) VALUES ('1.0.82749', 'https://csps-dev-bundles.s3.amazonaws.com/ProjectS_Service/');",
+                    args = new object[] { }
+                }
+            });
+        }
+
+        private void DoSingleUpgrade(string upgradeName, List<AbstractDataProvider.DataQuery> queries)
+        {
+            var upgradeState = _provider.ExecuteQuery<UpgradeState>($"SELECT * FROM upgrades WHERE upgrade_name = {_provider.Parameter};");
+            if (upgradeState.Count != 0)
+            {
+                Console.WriteLine($"Skipping upgrade {upgradeName} as it has already been applied.");
+                return;
+            }
+
+            queries.Add(new()
+            {
+                query = $"INSERT INTO upgrades VALUES ({_provider.Parameter});",
+                args = new object[] { upgradeName }
+            });
+            _provider.ExecuteQueryBatch(queries);
         }
 
         public Dictionary<string, object> MakeRequest(ChainStrike.RequestType api, Dictionary<string, object> headers, Dictionary<string, object> body)

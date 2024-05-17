@@ -11,12 +11,17 @@ namespace CSPS
             public object[] args;
         }
 
-        public abstract List<T> ExecuteQuery<T>(string query, params object[] args) where T : struct;
+        public abstract string Parameter { get; }
+        public abstract string AutoIncrement { get; }
+
+        public abstract List<T> ExecuteQuery<T>(string query, params object[] args) where T : new();
 
         public abstract void ExecuteQueryNoResult(string query, params object[] args);
 
         public abstract void ExecuteQueryBatch(List<DataQuery> queries);
 
         public abstract void Connect();
+
+        public abstract void StartUpgrade();
     }
 }
