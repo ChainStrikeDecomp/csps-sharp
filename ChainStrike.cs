@@ -30,7 +30,7 @@ namespace CSPS
                 },
                 new()
                 {
-                    query = $"INSERT INTO server_patch (patch_version, cdn_url) VALUES ('1.0.82749', 'https://csps-dev-bundles.s3.amazonaws.com/ProjectS_Service/');",
+                    query = $"INSERT INTO server_patch (patch_version, cdn_url) VALUES ('1.0.82749', 'https://csps-dev-bundles.s3.amazonaws.com');",
                     args = new object[] { }
                 }
             });
