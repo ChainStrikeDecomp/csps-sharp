@@ -38,7 +38,7 @@ namespace CSPS
 
         private void DoSingleUpgrade(string upgradeName, List<AbstractDataProvider.DataQuery> queries)
         {
-            var upgradeState = _provider.ExecuteQuery<UpgradeState>($"SELECT * FROM upgrades WHERE upgrade_name = {_provider.Parameter};");
+            var upgradeState = _provider.ExecuteQuery<UpgradeState>($"SELECT * FROM upgrades WHERE upgrade_name = {_provider.Parameter};", upgradeName);
             if (upgradeState.Count != 0)
             {
                 Console.WriteLine($"Skipping upgrade {upgradeName} as it has already been applied.");
