@@ -63,6 +63,9 @@ namespace CSPS
                 case ChainStrike.RequestType.CheckPatch:
                     result = CheckPatch.HandleRequest(AbstractRequest.ParseRequestData<CheckPatchRequest>(headers, body), _provider).ToObject();
                     break;
+                case ChainStrike.RequestType.Login:
+                    result = Login.HandleRequest(AbstractRequest.ParseRequestData<LoginRequest>(headers, body), _provider).ToObject();
+                    break;
                 default:
                     break;
             }
@@ -74,6 +77,7 @@ namespace CSPS
         {
             NoneType,
             CheckPatch,
+            Login,
         }
     }
 }
