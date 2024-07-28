@@ -34,6 +34,20 @@ namespace CSPS
                     args = new object[] { }
                 }
             });
+
+            DoSingleUpgrade("AddServerConfigTable", new()
+            {
+                new()
+                {
+                    query = $"CREATE TABLE server_config (id {_provider.AutoIncrement}, config_name STRING, config_value STRING);",
+                    args = new object[] { }
+                },
+                new()
+                {
+                    query = $"INSERT INTO server_config (config_name, config_value) VALUES ('auth_url', 'https://fakehive.cspserver.com');",
+                    args = new object[] { }
+                }
+            });
         }
 
         private void DoSingleUpgrade(string upgradeName, List<AbstractDataProvider.DataQuery> queries)
@@ -66,6 +80,9 @@ namespace CSPS
                 case ChainStrike.RequestType.Login:
                     result = Login.HandleRequest(AbstractRequest.ParseRequestData<LoginRequest>(headers, body), _provider).ToObject();
                     break;
+                case ChainStrike.RequestType.GetAuthServer:
+                    result = GetAuthServer.HandleRequest(AbstractRequest.ParseRequestData<GetAuthServerRequest>(headers, body), _provider).ToObject();
+                    break;
                 default:
                     break;
             }
@@ -77,6 +94,7 @@ namespace CSPS
         {
             NoneType,
             CheckPatch,
+            GetAuthServer,
             Login,
         }
     }
