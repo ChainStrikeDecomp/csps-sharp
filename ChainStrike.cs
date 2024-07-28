@@ -10,6 +10,8 @@ namespace CSPS
     {
         private readonly AbstractDataProvider _provider;
 
+        private string authServerKey = "";
+
         public ChainStrike(AbstractDataProvider provider)
         {
             _provider = provider;
@@ -17,6 +19,11 @@ namespace CSPS
             _provider.StartUpgrade();
 
             UpgradeDatabase();
+        }
+
+        public void SetAuthServerKey(string key)
+        {
+            authServerKey = key;
         }
 
         public void UpgradeDatabase()

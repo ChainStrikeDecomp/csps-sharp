@@ -8,6 +8,7 @@ namespace CSPS.Handler
     {
         public static LoginResponse HandleRequest(LoginRequest request, AbstractDataProvider provider)
         {
+            return new();
         }
     }
 }
