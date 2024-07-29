@@ -13,6 +13,9 @@ namespace CSPS
         public abstract string Parameter { get; }
         public abstract string AutoIncrement { get; }
 
+        public abstract string ForeignKey(string fromTable, string fromColumn, string toTable, string toColumn);
+        public abstract string Unique(string table, string column);
+
         public abstract List<T> ExecuteQuery<T>(string query, params object[] args) where T : new();
 
         public abstract void ExecuteQueryNoResult(string query, params object[] args);

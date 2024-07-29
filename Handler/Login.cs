@@ -1,6 +1,8 @@
 using CSPS.Data.DBO;
 using CSPS.Data.Request;
 using CSPS.Data.Response;
+using CSPS.Manager;
+using CSPS.Shared;
 
 namespace CSPS.Handler
 {
@@ -9,11 +11,30 @@ namespace CSPS.Handler
         public static AbstractResponse<LoginResponse> HandleRequest(AbstractRequest<LoginRequest> request, AbstractDataProvider provider)
         {
             // handle authentication/token-exchange
-            var gameToken = ChainStrike.Instance.DoAuthExchange(request.Data.Params.AccessToken);
+            // this new game token will be sent back to the client as the new access token.
+            var gameToken = AuthManager.DoAuthExchange(request.Data.Params.AccessToken);
+            if (AuthManager.GetHiveUserFromToken(request.Data.Params.AccessToken) != request.Data.Params.UserID)
+            {
+                return new()
+                {
+                    ErrorCode = (int)ESERVER_ERROR_CUSTOM_ACTION_AND_RESTART.AUTH_V4_ERROR
+                };
+            }
 
-            // this new game token will be sent back to the client.
+            // create or update Hive and Game users
+            UserManager.CreateOrUpdateHiveUser(new(request.Data.Params), provider);
+            UserManager.CreateOrUpdateGameUser(new(request.Data.Params), provider);
 
-            return new();
+            var userInfo = new CombinedUserInfo(UserManager.GetHiveUser(request.Data.Params.UserID, provider), UserManager.GetGameUserByHiveID(request.Data.Params.UserID, provider));
+
+            return new()
+            {
+                ErrorCode = (int) ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK,
+                Result = new()
+                {
+                    UserInfo = userInfo
+                }
+            };
         }
     }
 }

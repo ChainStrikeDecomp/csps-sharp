@@ -2,6 +2,6 @@ namespace CSPS.Data.DBO
 {
     public class UpgradeState
     {
-        string upgrade_name;
+        public string UpgradeName { get; set; }
     }
 }

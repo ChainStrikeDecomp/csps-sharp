@@ -26,8 +26,8 @@ namespace CSPS.Handler
                 ErrorCode = (int) ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK,
                 Result = new()
                 {
-                    PatchVersion = patchDetails.patch_version,
-                    CdnUrl = patchDetails.cdn_url
+                    PatchVersion = patchDetails.PatchVersion,
+                    CdnUrl = patchDetails.CdnUrl
                 }
             };
         }

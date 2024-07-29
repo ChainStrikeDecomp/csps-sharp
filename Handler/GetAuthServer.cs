@@ -28,7 +28,7 @@ namespace CSPS.Handler
                 };
             }
 
-            var configValue = config[0].config_value;
+            var configValue = config[0].ConfigValue;
 
             return new()
             {
