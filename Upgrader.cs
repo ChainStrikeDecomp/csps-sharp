@@ -18,6 +18,8 @@ namespace CSPS
             DoSingleUpgrade(_provider, "AddGuildUserTable", AddGuildUserTable(_provider));
 
             DoSingleUpgrade(_provider, "AddCharacterTable", AddCharacterTable(_provider));
+
+            DoSingleUpgrade(_provider, "AddDungeonLimitTable", AddDungeonLimitTable(_provider));
         }
 
         private static void DoSingleUpgrade(AbstractDataProvider _provider, string upgradeName, List<AbstractDataProvider.DataQuery> queries)
@@ -140,6 +142,19 @@ namespace CSPS
                     daydungeon_used_time INTEGER, lobby_char_num INTEGER, stat_type INTEGER, expedition_state INTEGER, ultimate_transcendence_level INTEGER,
                     get_api_code INTEGER, insert_time INTEGER,
                     {_provider.ForeignKey("characters", "owner_id", "game_users", "user_id")});
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddDungeonLimitTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE dungeon_limits
+                    (user_id INTEGER, limit_id INTEGER, purchase_count INTEGER, reset_time INTEGER,
+                    {_provider.ForeignKey("dungeon_limits", "user_id", "game_users", "user_id")});
                 ",
                 args = new object[] { }
             }

@@ -1,5 +1,7 @@
 using CSPS.Data.DBO;
 using System;
+using System.Collections.Generic;
+using UnityEngine.TextCore.Text;
 
 namespace CSPS.Manager
 {
@@ -19,6 +21,11 @@ namespace CSPS.Manager
             var result = provider.Insert("characters", character, new[] { "uid" });
 
             return result.UID;
+        }
+
+        public static List<CharacterInfo> GetCharacters(int userID, AbstractDataProvider provider)
+        {
+            return provider.ExecuteQuery<CharacterInfo>($"SELECT * FROM characters WHERE owner_id = {provider.Parameter}", userID);
         }
 
         public static CharacterInfo GetCharacterByID(int characterID, AbstractDataProvider provider)

@@ -27,6 +27,8 @@ namespace CSPS.Handler
 
             var userInfo = new CombinedUserInfo(UserManager.GetHiveUser(request.Data.Params.UserID, provider), UserManager.GetGameUserByHiveID(request.Data.Params.UserID, provider));
             var guildInfo = new GuildUserInfo(userInfo, GuildManager.GetGuildInfoByUserID(request.Data.Params.UserID, provider));
+            var characters = CharacterManager.GetCharacters(request.Data.Params.UserID, provider);
+            var dungeonLimits = DungeonManager.GetUserDungeonLimits(request.Data.Params.UserID, provider);
 
             return new()
             {
@@ -34,7 +36,10 @@ namespace CSPS.Handler
                 Result = new()
                 {
                     UserInfo = userInfo,
-                    GuildUser = guildInfo
+                    GuildUser = guildInfo,
+                    CharList = characters,
+                    DungeonEnterLimitList = dungeonLimits,
+
                 }
             };
         }
