@@ -9,7 +9,7 @@ namespace CSPS.Data.DBO
         public string Nickname { get; set; }
         public int Exp { get; set; }
         public int Level { get; set; }
-        public int LastLoginTime { get; set; }
+        public long LastLoginTime { get; set; }
         public int ActingCnt { get; set; }
         public int WorldBossMaxPoint { get; set; }
         public int CharSlotCnt { get; set; }
@@ -34,12 +34,12 @@ namespace CSPS.Data.DBO
         public string OsVersion { get; set; }
         public string GameLanguage { get; set; }
         public int IsEmulator { get; set; }
-        public int InsertTime { get; set; }
-        public int UpdateTime { get; set; }
+        public long InsertTime { get; set; }
+        public long UpdateTime { get; set; }
 
         // generated or default-value-only fields
         public string LastAppVersion { get; set; }
-        public int ActingUpdateTime { get; set; }
+        public long ActingUpdateTime { get; set; }
         public int UserState { get; set; }
         public int PushState { get; set; }
         public string IdpPgs { get; set; }
@@ -112,8 +112,10 @@ namespace CSPS.Data.DBO
         public string OsVersion { get; set; }
         public string GameLanguage { get; set; }
         public int IsEmulator { get; set; }
-        public int InsertTime { get; set; }
-        public int UpdateTime { get; set; }
+        public int IsRepackaged { get; set; } = 0;
+        public string Funnels { get; set; } = "";
+        public long InsertTime { get; set; }
+        public long UpdateTime { get; set; }
 
         public HiveUserInfo() { }
 
@@ -135,16 +137,19 @@ namespace CSPS.Data.DBO
             OsVersion = loginRequest.OSVersion;
             GameLanguage = loginRequest.GameLanguage;
             IsEmulator = loginRequest.IsEmulator;
+            IsRepackaged = loginRequest.IsRepackaged;
+            Funnels = loginRequest.Funnels;
         }
     }
 
     public class GameUserInfo
     {
+        public int HiveID { get; set; }
         public int UserID { get; set; }
         public string Nickname { get; set; }
         public int Exp { get; set; }
         public int Level { get; set; }
-        public int LastLoginTime { get; set; }
+        public long LastLoginTime { get; set; }
         public int ActingCnt { get; set; }
         public int WorldBossMaxPoint { get; set; }
         public int CharSlotCnt { get; set; }

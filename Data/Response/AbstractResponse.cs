@@ -14,4 +14,9 @@ namespace CSPS.Data.Response
     }
 
     public class GenericResponseParams { }
+
+    public class ErrorResponse : GenericResponseParams
+    {
+        public string ErrorMessage { get; set; }
+    }
 }

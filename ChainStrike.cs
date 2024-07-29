@@ -107,10 +107,13 @@ namespace CSPS
             } catch (Exception e)
             {
                 Console.WriteLine(e.ToString());
-                result = JsonConvert.SerializeObject(new AbstractResponse<GenericResponseParams>()
+                result = JsonConvert.SerializeObject(new AbstractResponse<ErrorResponse>()
                 {
                     ErrorCode = (int) ESERVER_ERROR_CUSTOM_ACTION_AND_RESTART.SYSTEM_ERROR,
                     Result = new()
+                    {
+                        ErrorMessage = e.ToString()
+                    }
                 }, serializer);
             }
             

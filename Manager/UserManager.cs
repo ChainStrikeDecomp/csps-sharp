@@ -16,18 +16,10 @@ namespace CSPS.Manager
             {
                 // create new hive user
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-                provider.ExecuteQueryNoResult($@"
-                    INSERT INTO hive_users 
-                    (player_id, channel, channel_id, channel_did, hub_picture, country, network_type, 
-                    device_model, os_version, game_index, app_version, patch_version, server_version, 
-                    device_language, game_language, is_emulator, is_repackaged, funnels, update_time, insert_time)
-                    VALUES
-                    ({provider.Parameter}, {provider.Parameter}, {provider.Parameter}, {provider.Parameter}, {provider.Parameter}, {provider.Parameter}, {provider.Parameter},
-                    {provider.Parameter}, {provider.Parameter}, {provider.Parameter}, {provider.Parameter}, {provider.Parameter}, {provider.Parameter},
-                    {provider.Parameter}, {provider.Parameter}, {provider.Parameter}, {provider.Parameter}, {provider.Parameter}, {provider.Parameter}, {provider.Parameter});
-                ", userInfo.PlayerID, userInfo.Channel, userInfo.ChannelID, userInfo.ChannelDID, userInfo.HubPicture, userInfo.Country, userInfo.NetworkType,
-                   userInfo.DeviceModel, userInfo.OsVersion, userInfo.GameIndex, userInfo.AppVersion, userInfo.PatchVersion, userInfo.ServerVersion,
-                   userInfo.DeviceLanguage, userInfo.GameLanguage, userInfo.IsEmulator, 0, "", timestamp, timestamp);
+                userInfo.UpdateTime = timestamp;
+                userInfo.InsertTime = timestamp;
+
+                provider.Insert("hive_users", userInfo);
             }
             else
             {
@@ -45,17 +37,10 @@ namespace CSPS.Manager
             if (gameUserInfo.Count == 0)
             {
                 // create new game user
-                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
-                provider.ExecuteQueryNoResult($@"
-                    INSERT INTO game_users 
-                    (hive_id, nickname, exp, level, acting_cnt, world_boss_max_point, char_slot_cnt,
-                    equipment_slot_cnt, relic_slot_cnt, costume_slot_cnt, representative, representative_id, representative_costume_id,
-                    last_login_time)
-                    VALUES
-                    ({provider.Parameter}, {provider.Parameter}, {provider.Parameter}, {provider.Parameter}, {provider.Parameter}, {provider.Parameter}, {provider.Parameter},
-                    {provider.Parameter}, {provider.Parameter}, {provider.Parameter}, {provider.Parameter}, {provider.Parameter}, {provider.Parameter},
-                    {provider.Parameter});
-                ", hiveInfo.PlayerID, "", 0, 1, 0, 0, 100, 600, 200, 200, 1, 158043, 0, timestamp);
+                var gameUserID = CreateGameUser(hiveInfo, provider);
+                var representativeID = CharacterManager.CreateCharacterForPlayer(gameUserID, 158043, 15810, provider);
+                CharacterManager.CreateCharacterForPlayer(gameUserID, 159044, 15910, provider);
+                UpdateRepresentativeID(gameUserID, representativeID, provider);
             }
             else
             {
@@ -64,6 +49,28 @@ namespace CSPS.Manager
                 provider.ExecuteQueryNoResult($"UPDATE game_users SET last_login_time = {provider.Parameter} where hive_id = {provider.Parameter}",
                 timestamp, hiveInfo.PlayerID);
             }
+        }
+
+        public static void UpdateRepresentativeID(int userID, int representativeID, AbstractDataProvider provider)
+        {
+            var characterInfo = CharacterManager.GetCharacterByID(representativeID, provider);
+            provider.ExecuteQueryNoResult($"UPDATE game_users SET representative = {provider.Parameter}, representative_id = {provider.Parameter}, representative_costume_id = {provider.Parameter} WHERE user_id = {provider.Parameter}",
+                representativeID, characterInfo.ID, 0, userID);
+        }
+
+        public static int CreateGameUser(HiveUserInfo hiveInfo, AbstractDataProvider provider)
+        {
+            // create new game user
+            var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            var gameUser = new GameUserInfo
+            {
+                HiveID = hiveInfo.PlayerID, Nickname = "", Exp = 0, Level = 1, ActingCnt = 0, WorldBossMaxPoint = 0, CharSlotCnt = 100, EquipmentSlotCnt = 600,
+                RelicSlotCnt = 200, CostumeSlotCnt = 200, Representative = 1, RepresentativeId = 158043, RepresentativeCostumeId = 0, LastLoginTime = timestamp
+            };
+            provider.Insert("game_users", gameUser, new[] { "user_id" });
+
+            gameUser = GetGameUserByHiveID(hiveInfo.PlayerID, provider);
+            return gameUser.UserID;
         }
 
         public static HiveUserInfo GetHiveUser(int hiveUserID, AbstractDataProvider provider)

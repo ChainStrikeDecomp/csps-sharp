@@ -26,13 +26,15 @@ namespace CSPS.Handler
             UserManager.CreateOrUpdateGameUser(new(request.Data.Params), provider);
 
             var userInfo = new CombinedUserInfo(UserManager.GetHiveUser(request.Data.Params.UserID, provider), UserManager.GetGameUserByHiveID(request.Data.Params.UserID, provider));
+            var guildInfo = new GuildUserInfo(userInfo, GuildManager.GetGuildInfoByUserID(request.Data.Params.UserID, provider));
 
             return new()
             {
                 ErrorCode = (int) ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK,
                 Result = new()
                 {
-                    UserInfo = userInfo
+                    UserInfo = userInfo,
+                    GuildUser = guildInfo
                 }
             };
         }
