@@ -7,6 +7,7 @@ namespace CSPS
             return api switch
             {
                 "CheckPatch" => ChainStrike.RequestType.CheckPatch,
+                "Login" => ChainStrike.RequestType.Login,
                 _ => ChainStrike.RequestType.NoneType
             };
         }
