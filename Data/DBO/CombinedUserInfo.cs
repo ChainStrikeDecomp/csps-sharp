@@ -24,7 +24,7 @@ namespace CSPS.Data.DBO
         public int PlayerID { get; set; }
         public string Channel { get; set; }
         public string ChannelID { get; set; }
-        public string ChannelDID { get; set; }
+        public long ChannelDID { get; set; }
         public string HubPicture { get; set; }
         public string GameIndex { get; set; }
         public int NetworkType { get; set; }
@@ -99,7 +99,7 @@ namespace CSPS.Data.DBO
         public int PlayerID { get; set; }
         public string Channel { get; set; }
         public string ChannelID { get; set; }
-        public string ChannelDID { get; set; }
+        public long ChannelDID { get; set; }
         public string HubPicture { get; set; }
         public string GameIndex { get; set; }
         public string AppVersion { get; set; }
