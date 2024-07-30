@@ -35,6 +35,8 @@ namespace CSPS
             DoSingleUpgrade(_provider, "AddTutorialTable", AddTutorialTable(_provider));
             DoSingleUpgrade(_provider, "AddQuestTable", AddQuestTable(_provider));
 
+            DoSingleUpgrade(_provider, "AddSummonPointsTable", AddSummonPointsTable(_provider));
+
             DoSingleUpgrade(_provider, "AddChapterRewardTable", AddChapterRewardTable(_provider));
 
             DoSingleUpgrade(_provider, "AddBattleSeasonTable", AddBattleSeasonTable(_provider));
@@ -63,7 +65,7 @@ namespace CSPS
         {
             new()
             {
-                query = $"CREATE TABLE server_patch (id {_provider.AutoIncrement}, patch_version STRING, cdn_url STRING, {_provider.PrimaryKey("server_patch", "id")});",
+                query = $"CREATE TABLE server_patch (id {_provider.AutoIncrement}, patch_version STRING, cdn_url STRING);",
                 args = new object[] { }
             },
             new()
@@ -77,7 +79,7 @@ namespace CSPS
         {
             new()
             {
-                query = $"CREATE TABLE server_config (id {_provider.AutoIncrement}, config_name STRING, config_value STRING, {_provider.PrimaryKey("server_config", "id")});",
+                query = $"CREATE TABLE server_config (id {_provider.AutoIncrement}, config_name STRING, config_value STRING);",
                 args = new object[] { }
             },
             new()
@@ -112,7 +114,6 @@ namespace CSPS
                     (user_id {_provider.AutoIncrement}, hive_id INTEGER, nickname STRING, exp INTEGER, level INTEGER, acting_cnt INTEGER, world_boss_max_point INTEGER, char_slot_cnt INTEGER,
                     equipment_slot_cnt INTEGER, relic_slot_cnt INTEGER, costume_slot_cnt INTEGER, representative INTEGER, representative_id INTEGER, representative_costume_id INTEGER,
                     last_login_time INTEGER,
-                    {_provider.PrimaryKey("game_users", "user_id")},
                     {_provider.ForeignKey("game_users", "hive_id", "hive_users", "player_id")},
                     {_provider.Unique("game_users", "hive_id")});
                 ",
@@ -129,7 +130,6 @@ namespace CSPS
                     (guild_uid {_provider.AutoIncrement}, guild_name STRING, guild_grade INTEGER, battle_score INTEGER, guild_withdraw_reservation INTEGER,
                     guild_withdraw_time INTEGER, guild_owner INTEGER, introduction STRING, notice STRING, mark_1 INTEGER, mark_2 INTEGER, mark_3 INTEGER, mark_4 INTEGER,
                     max_member INTEGER, gb_auto_attend INTEGER, join_type INTEGER,
-                    {_provider.PrimaryKey("guilds", "guild_uid")},
                     {_provider.ForeignKey("guilds", "guild_owner", "game_users", "user_id")});
                 ",
                 args = new object[] { }
@@ -163,7 +163,6 @@ namespace CSPS
                     is_lock INTEGER, enchant_exp INTEGER, enchant_level INTEGER, cronus_die INTEGER, cronus_hard_die INTEGER, guild_battle_die INTEGER,
                     daydungeon_used_time INTEGER, lobby_char_num INTEGER, stat_type INTEGER, expedition_state INTEGER, ultimate_transcendence_level INTEGER,
                     get_api_code INTEGER, insert_time INTEGER,
-                    {_provider.PrimaryKey("characters", "owner_id", "uid")},
                     {_provider.ForeignKey("characters", "owner_id", "game_users", "user_id")});
                 ",
                 args = new object[] { }
@@ -194,7 +193,6 @@ namespace CSPS
                     hp_level INTEGER, critical_rate_level INTEGER, critical_damage_rate_level INTEGER,
                     spell_resistance_rate_level INTEGER, skill_1_level INTEGER, skill_2_level INTEGER, skill_3_level INTEGER,
                     skill_4_level INTEGER, skill_5_level INTEGER, skill_6_level INTEGER, skill_7_level INTEGER,
-                    {_provider.PrimaryKey("nexus", "owner_id", "uid")},
                     {_provider.ForeignKey("nexus", "owner_id", "game_users", "user_id")});
                 ",
                 args = new object[] { }
@@ -252,7 +250,6 @@ namespace CSPS
                     (owner_id INTEGER, uid {_provider.AutoIncrement}, id INTEGER, type INTEGER, grade INTEGER, use_char_uid INTEGER, level INTEGER,
                     main_opt_type INTEGER, main_opt_value INTEGER, prefix_opt_type INTEGER, prefix_opt_value INTEGER,
                     locked INTEGER, enchant_correction INTEGER, get_api_code INTEGER, insert_time INTEGER,
-                    {_provider.PrimaryKey("equipment", "owner_id", "uid")},
                     {_provider.ForeignKey("equipment", "owner_id", "game_users", "user_id")});
                 ",
                 args = new object[] { }
@@ -266,7 +263,6 @@ namespace CSPS
                 query = $@"
                     CREATE TABLE equipment_subs
                     (uid {_provider.AutoIncrement}, equipment_uid INTEGER, opt_type INTEGER, opt_value INTEGER,
-                    {_provider.PrimaryKey("equipment_subs", "uid")},
                     {_provider.ForeignKey("equipment_subs", "equipment_uid", "equipment", "uid")});
                 ",
                 args = new object[] { }
@@ -359,8 +355,7 @@ namespace CSPS
             {
                 query = $@"
                     CREATE TABLE battle_seasons
-                    (idx {_provider.AutoIncrement}, id INTEGER, season INTEGER, start_time INTEGER, end_time INTEGER, is_reward INTEGER, next_step INTEGER,
-                    {_provider.PrimaryKey("battle_seasons", "idx")});
+                    (idx {_provider.AutoIncrement}, id INTEGER, season INTEGER, start_time INTEGER, end_time INTEGER, is_reward INTEGER, next_step INTEGER);
                 ",
                 args = new object[] { }
             },
