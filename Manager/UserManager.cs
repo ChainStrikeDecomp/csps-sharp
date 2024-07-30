@@ -3,6 +3,7 @@ using JWT.Algorithms;
 using JWT.Builder;
 using JWT.Serializers;
 using System;
+using System.Collections.Generic;
 
 namespace CSPS.Manager
 {
@@ -30,7 +31,8 @@ namespace CSPS.Manager
             }
         }
 
-        public static void CreateOrUpdateGameUser(HiveUserInfo hiveInfo, AbstractDataProvider provider)
+        // returns true if a new user was created.
+        public static bool CreateOrUpdateGameUser(HiveUserInfo hiveInfo, AbstractDataProvider provider)
         {
             var gameUserInfo = provider.ExecuteQuery<GameUserInfo>($"SELECT * FROM game_users WHERE hive_id = {provider.Parameter}", hiveInfo.PlayerID);
 
@@ -38,9 +40,37 @@ namespace CSPS.Manager
             {
                 // create new game user
                 var gameUserID = CreateGameUser(hiveInfo, provider);
-                var representativeID = CharacterManager.CreateCharacterForPlayer(gameUserID, 158043, 15810, provider);
-                CharacterManager.CreateCharacterForPlayer(gameUserID, 159044, 15910, provider);
+
+                // create base characters
+                var representativeID = CharacterManager.CreateCharacter(gameUserID, 158043, 15810, provider);
+                CharacterManager.CreateCharacter(gameUserID, 159044, 15910, provider);
                 UpdateRepresentativeID(gameUserID, representativeID, provider);
+
+                // create nexus information
+                var nexusUID = NexusManager.CreateNexus(gameUserID, NexusManager.DEFAULT_NEXUS_ID, provider);
+                // create the 25 base Nexus buffs for the player
+                for (var index = 0; index < 25; index++)
+                {
+                    NexusManager.CreateNexusBuff(nexusUID, 20511 + index, provider);
+                }
+
+                // create the 23 base Object buffs for the player
+                for (var index = 0; index < 23; index++)
+                {
+                    BattleManager.CreateObjectBuff(gameUserID, 20602 + index, provider);
+                }
+
+                // create base Items for the player
+                var basicItemList = new int[] { 102, 103, 104, 1000, 2000, 2100, 2200, 2300, 2400, 2500, 3000, 5002, 5003, 5004, 5005, 5006, 5007, 5008, 5009, 5010, 5011, 5012, 5013, 6001, 6002, 6003 };
+                foreach(var item in basicItemList)
+                {
+                    ItemManager.CreateItem(gameUserID, item, provider);
+                }
+
+                // create base summon points for the player
+                ItemManager.CreateSummonPoints(gameUserID, provider);
+
+                return true;
             }
             else
             {
@@ -49,6 +79,8 @@ namespace CSPS.Manager
                 provider.ExecuteQueryNoResult($"UPDATE game_users SET last_login_time = {provider.Parameter} where hive_id = {provider.Parameter}",
                 timestamp, hiveInfo.PlayerID);
             }
+
+            return false;
         }
 
         public static void UpdateRepresentativeID(int userID, int representativeID, AbstractDataProvider provider)
@@ -83,8 +115,15 @@ namespace CSPS.Manager
         public static GameUserInfo GetGameUserByHiveID(int hiveUserID, AbstractDataProvider provider)
         {
             var user = provider.ExecuteQuery<GameUserInfo>($"SELECT * FROM game_users WHERE hive_id = {provider.Parameter}", hiveUserID);
-            if (user.Count != 1) throw new Exception($"Could not identify hive user with ID {hiveUserID}, {user.Count} matching records found");
+            if (user.Count != 1) throw new Exception($"Could not identify game user with hive ID {hiveUserID}, {user.Count} matching records found");
             return user[0];
+        }
+
+        public static SummonPointsInfo GetSummonPointsByUserID(int userID, AbstractDataProvider provider)
+        {
+            var points = provider.ExecuteQuery<SummonPointsInfo>($"SELECT * FROM summon_points WHERE user_id = {provider.Parameter}", userID);
+            if (points.Count != 1) throw new Exception($"Could not retrieve summon points for user {userID}");
+            return points[0];
         }
     }
 }

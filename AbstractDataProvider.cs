@@ -13,6 +13,7 @@ namespace CSPS
         public abstract string Parameter { get; }
         public abstract string AutoIncrement { get; }
 
+        public abstract string PrimaryKey(string table, params string[] columns);
         public abstract string ForeignKey(string fromTable, string fromColumn, string toTable, string toColumn);
         public abstract string Unique(string table, string column);
 

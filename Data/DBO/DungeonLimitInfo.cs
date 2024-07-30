@@ -13,4 +13,13 @@ namespace CSPS.Data.DBO
         // from CSV
         public int LimitCount { get; set; }
     }
+
+    public class ChapterStarRewardInfo
+    {
+        public int UserID { get; set; }
+        public int DungeonChapterID { get; set; }
+        public int RankCount { get; set; }
+        public int RewardPackageID { get; set; }
+        public long InsertTime { get; set; }
+    }
 }

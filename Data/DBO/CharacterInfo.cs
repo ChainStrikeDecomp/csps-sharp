@@ -35,4 +35,17 @@ namespace CSPS.Data.DBO
         public int GetAPICode { get; set; } = 1;
         public long InsertTime { get; set; }
     }
+
+    public class CharacterEquipmentInfo
+    {
+        public int UID { get; set; }
+        public int Equipment1UID { get; set; }
+        public int Equipment2UID { get; set; }
+        public int Equipment3UID { get; set; }
+        public int Equipment4UID { get; set; }
+        public int Equipment5UID { get; set; }
+        public int Equipment6UID { get; set; }
+        public int EquipmentAwaken1 { get; set; }
+        public int EquipmentAwaken2 { get; set; }
+    }
 }

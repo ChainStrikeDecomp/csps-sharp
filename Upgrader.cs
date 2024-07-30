@@ -20,6 +20,24 @@ namespace CSPS
             DoSingleUpgrade(_provider, "AddCharacterTable", AddCharacterTable(_provider));
 
             DoSingleUpgrade(_provider, "AddDungeonLimitTable", AddDungeonLimitTable(_provider));
+
+            DoSingleUpgrade(_provider, "AddNexusTable", AddNexusTable(_provider));
+            DoSingleUpgrade(_provider, "AddNexusBuffsTable", AddNexusBuffsTable(_provider));
+
+            DoSingleUpgrade(_provider, "AddObjectBuffsTable", AddObjectBuffsTable(_provider));
+
+            DoSingleUpgrade(_provider, "AddItemsTable", AddItemsTable(_provider));
+
+            DoSingleUpgrade(_provider, "AddEquipmentTable", AddEquipmentTable(_provider));
+            DoSingleUpgrade(_provider, "AddEquipmentSubsTable", AddEquipmentSubsTable(_provider));
+            DoSingleUpgrade(_provider, "AddCharacterEquipmentTable", AddCharacterEquipmentTable(_provider));
+
+            DoSingleUpgrade(_provider, "AddTutorialTable", AddTutorialTable(_provider));
+            DoSingleUpgrade(_provider, "AddQuestTable", AddQuestTable(_provider));
+
+            DoSingleUpgrade(_provider, "AddChapterRewardTable", AddChapterRewardTable(_provider));
+
+            DoSingleUpgrade(_provider, "AddBattleSeasonTable", AddBattleSeasonTable(_provider));
         }
 
         private static void DoSingleUpgrade(AbstractDataProvider _provider, string upgradeName, List<AbstractDataProvider.DataQuery> queries)
@@ -45,7 +63,7 @@ namespace CSPS
         {
             new()
             {
-                query = $"CREATE TABLE server_patch (id {_provider.AutoIncrement}, patch_version STRING, cdn_url STRING);",
+                query = $"CREATE TABLE server_patch (id {_provider.AutoIncrement}, patch_version STRING, cdn_url STRING, {_provider.PrimaryKey("server_patch", "id")});",
                 args = new object[] { }
             },
             new()
@@ -59,7 +77,7 @@ namespace CSPS
         {
             new()
             {
-                query = $"CREATE TABLE server_config (id {_provider.AutoIncrement}, config_name STRING, config_value STRING);",
+                query = $"CREATE TABLE server_config (id {_provider.AutoIncrement}, config_name STRING, config_value STRING, {_provider.PrimaryKey("server_config", "id")});",
                 args = new object[] { }
             },
             new()
@@ -75,10 +93,11 @@ namespace CSPS
             {
                 query = $@"
                     CREATE TABLE hive_users 
-                    (player_id INTEGER PRIMARY KEY, channel STRING, channel_id STRING, channel_did STRING, hub_picture STRING, country STRING, 
+                    (player_id INTEGER, channel STRING, channel_id STRING, channel_did STRING, hub_picture STRING, country STRING, 
                     network_type INTEGER, device_model STRING, os_version STRING, game_index STRING, app_version STRING, patch_version STRING,
                     server_version STRING, device_language STRING, game_language STRING, is_emulator INTEGER, is_repackaged INTEGER, funnels STRING,
-                    update_time INTEGER, insert_time INTEGER);
+                    update_time INTEGER, insert_time INTEGER,
+                    {_provider.PrimaryKey("hive_users", "player_id")});
                 ",
                 args = new object[] { }
             }
@@ -93,6 +112,7 @@ namespace CSPS
                     (user_id {_provider.AutoIncrement}, hive_id INTEGER, nickname STRING, exp INTEGER, level INTEGER, acting_cnt INTEGER, world_boss_max_point INTEGER, char_slot_cnt INTEGER,
                     equipment_slot_cnt INTEGER, relic_slot_cnt INTEGER, costume_slot_cnt INTEGER, representative INTEGER, representative_id INTEGER, representative_costume_id INTEGER,
                     last_login_time INTEGER,
+                    {_provider.PrimaryKey("game_users", "user_id")},
                     {_provider.ForeignKey("game_users", "hive_id", "hive_users", "player_id")},
                     {_provider.Unique("game_users", "hive_id")});
                 ",
@@ -109,6 +129,7 @@ namespace CSPS
                     (guild_uid {_provider.AutoIncrement}, guild_name STRING, guild_grade INTEGER, battle_score INTEGER, guild_withdraw_reservation INTEGER,
                     guild_withdraw_time INTEGER, guild_owner INTEGER, introduction STRING, notice STRING, mark_1 INTEGER, mark_2 INTEGER, mark_3 INTEGER, mark_4 INTEGER,
                     max_member INTEGER, gb_auto_attend INTEGER, join_type INTEGER,
+                    {_provider.PrimaryKey("guilds", "guild_uid")},
                     {_provider.ForeignKey("guilds", "guild_owner", "game_users", "user_id")});
                 ",
                 args = new object[] { }
@@ -122,6 +143,7 @@ namespace CSPS
                 query = $@"
                     CREATE TABLE guild_users
                     (user_id INTEGER, guild_uid INTEGER,
+                    {_provider.PrimaryKey("guild_users", "user_id")},
                     {_provider.ForeignKey("guild_users", "user_id", "game_users", "user_id")},
                     {_provider.ForeignKey("guild_users", "guild_uid", "guilds", "guild_uid")});
                 ",
@@ -141,6 +163,7 @@ namespace CSPS
                     is_lock INTEGER, enchant_exp INTEGER, enchant_level INTEGER, cronus_die INTEGER, cronus_hard_die INTEGER, guild_battle_die INTEGER,
                     daydungeon_used_time INTEGER, lobby_char_num INTEGER, stat_type INTEGER, expedition_state INTEGER, ultimate_transcendence_level INTEGER,
                     get_api_code INTEGER, insert_time INTEGER,
+                    {_provider.PrimaryKey("characters", "owner_id", "uid")},
                     {_provider.ForeignKey("characters", "owner_id", "game_users", "user_id")});
                 ",
                 args = new object[] { }
@@ -154,9 +177,200 @@ namespace CSPS
                 query = $@"
                     CREATE TABLE dungeon_limits
                     (user_id INTEGER, limit_id INTEGER, purchase_count INTEGER, reset_time INTEGER,
+                    {_provider.PrimaryKey("dungeon_limits", "user_id", "limit_id")},
                     {_provider.ForeignKey("dungeon_limits", "user_id", "game_users", "user_id")});
                 ",
                 args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddNexusTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE nexus
+                    (owner_id INTEGER, uid {_provider.AutoIncrement}, id INTEGER, attack_level INTEGER, defense_level INTEGER,
+                    hp_level INTEGER, critical_rate_level INTEGER, critical_damage_rate_level INTEGER,
+                    spell_resistance_rate_level INTEGER, skill_1_level INTEGER, skill_2_level INTEGER, skill_3_level INTEGER,
+                    skill_4_level INTEGER, skill_5_level INTEGER, skill_6_level INTEGER, skill_7_level INTEGER,
+                    {_provider.PrimaryKey("nexus", "owner_id", "uid")},
+                    {_provider.ForeignKey("nexus", "owner_id", "game_users", "user_id")});
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddNexusBuffsTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE nexus_buffs
+                    (nexus_uid INTEGER, id INTEGER, level INTEGER,
+                    {_provider.PrimaryKey("nexus_buffs", "nexus_uid", "id")},
+                    {_provider.ForeignKey("nexus_buffs", "nexus_uid", "nexus", "uid")});
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddObjectBuffsTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE object_buffs
+                    (user_id INTEGER, id INTEGER, level INTEGER,
+                    {_provider.PrimaryKey("object_buffs", "user_id", "id")},
+                    {_provider.ForeignKey("object_buffs", "user_id", "game_users", "user_id")});
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddItemsTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE items
+                    (user_id INTEGER, item_id INTEGER, count INTEGER,
+                    {_provider.PrimaryKey("items", "user_id", "item_id")},
+                    {_provider.ForeignKey("items", "user_id", "game_users", "user_id")});
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddEquipmentTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE equipment
+                    (owner_id INTEGER, uid {_provider.AutoIncrement}, id INTEGER, type INTEGER, grade INTEGER, use_char_uid INTEGER, level INTEGER,
+                    main_opt_type INTEGER, main_opt_value INTEGER, prefix_opt_type INTEGER, prefix_opt_value INTEGER,
+                    locked INTEGER, enchant_correction INTEGER, get_api_code INTEGER, insert_time INTEGER,
+                    {_provider.PrimaryKey("equipment", "owner_id", "uid")},
+                    {_provider.ForeignKey("equipment", "owner_id", "game_users", "user_id")});
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddEquipmentSubsTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE equipment_subs
+                    (uid {_provider.AutoIncrement}, equipment_uid INTEGER, opt_type INTEGER, opt_value INTEGER,
+                    {_provider.PrimaryKey("equipment_subs", "uid")},
+                    {_provider.ForeignKey("equipment_subs", "equipment_uid", "equipment", "uid")});
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddCharacterEquipmentTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE character_equipment
+                    (uid INTEGER, equipment_1_uid INTEGER, equipment_2_uid INTEGER, equipment_3_uid INTEGER, equipment_4_uid INTEGER,
+                    equipment_5_uid INTEGER,  equipment_6_uid INTEGER, equipment_awaken_1 INTEGER, equipment_awaken_2 INTEGER,
+                    {_provider.PrimaryKey("character_equipment", "uid")},
+                    {_provider.ForeignKey("character_equipment", "uid", "characters", "uid")}
+                    {_provider.ForeignKey("character_equipment", "equipment_1_uid", "equipment", "uid")},
+                    {_provider.ForeignKey("character_equipment", "equipment_2_uid", "equipment", "uid")},
+                    {_provider.ForeignKey("character_equipment", "equipment_3_uid", "equipment", "uid")},
+                    {_provider.ForeignKey("character_equipment", "equipment_4_uid", "equipment", "uid")},
+                    {_provider.ForeignKey("character_equipment", "equipment_5_uid", "equipment", "uid")},
+                    {_provider.ForeignKey("character_equipment", "equipment_6_uid", "equipment", "uid")},
+                    {_provider.ForeignKey("character_equipment", "equipment_awaken_1", "equipment", "uid")},
+                    {_provider.ForeignKey("character_equipment", "equipment_awaken_2", "equipment", "uid")});
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddTutorialTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE tutorials
+                    (user_id INTEGER, tutorial_id INTEGER,
+                    {_provider.PrimaryKey("tutorials", "user_id", "tutorial_id")},
+                    {_provider.ForeignKey("tutorials", "user_id", "game_users", "user_id")});
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddQuestTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE quests
+                    (user_id INTEGER, id INTEGER, type INTEGER, open_condition INTEGER, open_value INTEGER,
+                    condition_mode INTEGER, condition_type INTEGER, condition_value INTEGER, reward_id INTEGER, insert_time INTEGER,
+                    {_provider.PrimaryKey("quests", "user_id", "id")},
+                    {_provider.ForeignKey("quests", "user_id", "game_users", "user_id")});
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddSummonPointsTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE summon_points
+                    (user_id INTEGER, summon_point INTEGER, fivestar_select_point INTEGER, legendary_combination_select_point INTEGER,
+                    {_provider.PrimaryKey("summon_points", "user_id")},
+                    {_provider.ForeignKey("summon_points", "user_id", "game_users", "user_id")});
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddChapterRewardTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE chapter_rewards
+                    (user_id INTEGER, dungeon_chapter_id INTEGER, rank_count INTEGER, reward_package_id INTEGER, insert_time INTEGER,
+                    {_provider.PrimaryKey("chapter_rewards", "user_id", "dungeon_chapter_id", "rank_count")},
+                    {_provider.ForeignKey("chapter_rewards", "user_id", "game_users", "user_id")});
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddBattleSeasonTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE battle_seasons
+                    (idx {_provider.AutoIncrement}, id INTEGER, season INTEGER, start_time INTEGER, end_time INTEGER, is_reward INTEGER, next_step INTEGER,
+                    {_provider.PrimaryKey("battle_seasons", "idx")});
+                ",
+                args = new object[] { }
+            },
+            new()
+            {
+                query = $@"
+                    INSERT INTO battle_seasons(id, season, start_time, end_time, is_reward, next_step)
+                    VALUES(2, 1, {_provider.Parameter}, {_provider.Parameter}, 0, -1);
+                ",
+                args = new object[] { DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + 2592000 }
             }
         };
 
