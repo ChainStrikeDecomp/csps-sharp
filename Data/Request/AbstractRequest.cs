@@ -18,7 +18,7 @@ namespace CSPS.Data.Request
         {
             ContractResolver = new DefaultContractResolver
             {
-                NamingStrategy = new SnakeCaseNamingStrategy()
+                NamingStrategy = new CustomSnakeCaseStrategy()
             },
             Formatting = Formatting.Indented
         };

@@ -9,7 +9,7 @@ namespace CSPS.Data.DBO
         public int ID { get; set; } = 205010;
         public int AttackLevel { get; set; } = 1;
         public int DefenseLevel { get; set; } = 1;
-        public int HPLevel { get; set; } = 1;
+        public int HpLevel { get; set; } = 1;
         public int CriticalRateLevel { get; set; } = 1;
         public int CriticalDamageRateLevel { get; set; } = 1;
         public int SpellResistanceRateLevel { get; set; } = 1;
@@ -36,7 +36,7 @@ namespace CSPS.Data.DBO
         public int ID { get; set; }
         public int AttackLevel { get; set; }
         public int DefenseLevel { get; set; }
-        public int HPLevel { get; set; }
+        public int HpLevel { get; set; }
         public int CriticalRateLevel { get; set; }
         public int CriticalDamageRateLevel { get; set; }
         public int SpellResistanceRateLevel { get; set; }
@@ -47,7 +47,7 @@ namespace CSPS.Data.DBO
         public int Skill5Level { get; set; }
         public int Skill6Level { get; set; }
         public int Skill7Level { get; set; }
-        public Dictionary<int, NexusBuffInfo> Buffs { get; set; }
+        public Dictionary<int, NexusBuffInfo> BuffList { get; set; }
 
         public CombinedNexusInfo(NexusInfo nexus, List<NexusBuffInfo> buffs)
         {
@@ -56,7 +56,7 @@ namespace CSPS.Data.DBO
             ID = nexus.ID;
             AttackLevel = nexus.AttackLevel;
             DefenseLevel = nexus.DefenseLevel;
-            HPLevel = nexus.HPLevel;
+            HpLevel = nexus.HpLevel;
             CriticalRateLevel = nexus.CriticalRateLevel;
             CriticalDamageRateLevel = nexus.CriticalDamageRateLevel;
             SpellResistanceRateLevel = nexus.SpellResistanceRateLevel;
@@ -68,10 +68,10 @@ namespace CSPS.Data.DBO
             Skill6Level = nexus.Skill6Level;
             Skill7Level = nexus.Skill7Level;
 
-            Buffs = new();
+            BuffList = new();
             foreach(var buff in buffs)
             {
-                Buffs[buff.ID] = buff;
+                BuffList[buff.ID] = buff;
             }
         }
     }

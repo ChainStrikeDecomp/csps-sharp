@@ -45,7 +45,7 @@ namespace CSPS
         {
             ContractResolver = new DefaultContractResolver
             {
-                NamingStrategy = new SnakeCaseNamingStrategy()
+                NamingStrategy = new CustomSnakeCaseStrategy()
             },
             Formatting = Formatting.None
         };
