@@ -69,6 +69,8 @@ namespace CSPS.Manager
 
                 // create base summon points for the player
                 ItemManager.CreateSummonPoints(gameUserID, provider);
+                // create base goods for the player
+                ItemManager.CreateGoods(gameUserID, provider);
 
                 return true;
             }

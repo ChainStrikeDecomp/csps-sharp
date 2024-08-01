@@ -14,7 +14,6 @@ namespace CSPS.Handler
         {
             // handle authentication/token-exchange
             // this new game token will be sent back to the client as the new access token.
-            var gameToken = AuthManager.DoAuthExchange(request.Data.Params.AccessToken);
             if (AuthManager.GetHiveUserFromToken(request.Data.Params.AccessToken) != request.Data.Params.UserID)
             {
                 return new()
@@ -27,32 +26,36 @@ namespace CSPS.Handler
             UserManager.CreateOrUpdateHiveUser(new(request.Data.Params), provider);
             var isNewUser = UserManager.CreateOrUpdateGameUser(new(request.Data.Params), provider);
 
-            var userInfo = new CombinedUserInfo(UserManager.GetHiveUser(request.Data.Params.UserID, provider), UserManager.GetGameUserByHiveID(request.Data.Params.UserID, provider));
-            var guildInfo = new GuildUserInfo(userInfo, GuildManager.GetGuildInfoByUserID(request.Data.Params.UserID, provider));
-            var characters = CharacterManager.GetCharacters(request.Data.Params.UserID, provider);
-            var dungeonLimits = DungeonManager.GetDungeonLimitsByUserID(request.Data.Params.UserID, provider);
-            var nexus = NexusManager.GetNexusInfoByUserID(request.Data.Params.UserID, provider);
-            var nexusInfo = new CombinedNexusInfo(nexus, NexusManager.GetNexusBuffsByNexusUID(nexus.UID, provider));
-            var objectBuffs = ObjectBuffInfo.FromList(BattleManager.GetObjectBuffsByUserID(request.Data.Params.UserID, provider));
-            var itemInventory = ItemManager.GetItemsByUserID(request.Data.Params.UserID, provider);
+            var gameUser = UserManager.GetGameUserByHiveID(request.Data.Params.UserID, provider);
+            var gameToken = AuthManager.DoAuthExchange(request.Data.Params.AccessToken, gameUser);
 
-            var equipmentList = EquipmentManager.GetEquipmentByUserID(request.Data.Params.UserID, provider);
+            var userInfo = new CombinedUserInfo(UserManager.GetHiveUser(request.Data.Params.UserID, provider), gameUser);
+            var guildInfo = new GuildUserInfo(userInfo, GuildManager.GetGuildInfoByUserID(gameUser.UserID, provider));
+            var characters = CharacterManager.GetCharacters(gameUser.UserID, provider);
+            var dungeonLimits = DungeonManager.GetDungeonLimitsByUserID(gameUser.UserID, provider);
+            var nexus = NexusManager.GetNexusInfoByUserID(gameUser.UserID, provider);
+            var nexusInfo = new CombinedNexusInfo(nexus, NexusManager.GetNexusBuffsByNexusUID(nexus.UID, provider));
+            var objectBuffs = ObjectBuffInfo.FromList(BattleManager.GetObjectBuffsByUserID(gameUser.UserID, provider));
+            var itemInventory = ItemManager.GetItemsByUserID(gameUser.UserID, provider);
+
+            var equipmentList = EquipmentManager.GetEquipmentByUserID(gameUser.UserID, provider);
             foreach(var equipment in equipmentList)
             {
                 equipment.SetSubProperties(EquipmentManager.GetEquipmentSubPropertiesByEquipmentUID(equipment.UID, provider));
             }
 
-            var characterEquipment = CharacterManager.GetCharacterEquipmentByUserID(request.Data.Params.UserID, provider);
-            var tutorials = QuestManager.GetCompletedTutorialsByUserID(request.Data.Params.UserID, provider);
-            var quests = QuestManager.GetQuestAchievementsByUserID(request.Data.Params.UserID, provider);
-            var summonPoints = UserManager.GetSummonPointsByUserID(request.Data.Params.UserID, provider);
-            var chapterRewards = DungeonManager.GetChapterStarRewards(request.Data.Params.UserID, provider);
+            var characterEquipment = CharacterManager.GetCharacterEquipmentByUserID(gameUser.UserID, provider);
+            var tutorials = QuestManager.GetCompletedTutorialsByUserID(gameUser.UserID, provider);
+            var quests = QuestManager.GetQuestAchievementsByUserID(gameUser.UserID, provider);
+            var summonPoints = UserManager.GetSummonPointsByUserID(gameUser.UserID, provider);
+            var chapterRewards = DungeonManager.GetChapterStarRewards(gameUser.UserID, provider);
 
             var seasonList = BattleManager.GetActiveBattleSeasons(provider);
 
             return new()
             {
                 ErrorCode = (int)ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK,
+                UserID = gameUser.UserID,
                 Result = new()
                 {
                     UserInfo = userInfo,

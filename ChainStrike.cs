@@ -12,6 +12,7 @@ using Newtonsoft.Json;
 using MiniJSON;
 using Newtonsoft.Json.Serialization;
 using CSPS.Shared;
+using CSPS.Manager;
 
 namespace CSPS
 {
@@ -93,13 +94,13 @@ namespace CSPS
                 switch (api)
                 {
                     case ChainStrike.RequestType.CheckPatch:
-                        result = JsonConvert.SerializeObject(CheckPatch.HandleRequest(AbstractRequest<CheckPatchRequest>.ParseRequestData(headersJson, bodyJson), _provider), serializer);
+                        result = HandleRequestInternal(CheckPatch.HandleRequest(AbstractRequest<CheckPatchRequest>.ParseRequestData(headersJson, bodyJson), _provider));
                         break;
                     case ChainStrike.RequestType.Login:
-                        result = JsonConvert.SerializeObject(Login.HandleRequest(AbstractRequest<LoginRequest>.ParseRequestData(headersJson, bodyJson), _provider), serializer);
+                        result = HandleRequestInternal(Login.HandleRequest(AbstractRequest<LoginRequest>.ParseRequestData(headersJson, bodyJson), _provider));
                         break;
                     case ChainStrike.RequestType.GetAuthServer:
-                        result = JsonConvert.SerializeObject(GetAuthServer.HandleRequest(AbstractRequest<GetAuthServerRequest>.ParseRequestData(headersJson, bodyJson), _provider), serializer);
+                        result = HandleRequestInternal(GetAuthServer.HandleRequest(AbstractRequest<GetAuthServerRequest>.ParseRequestData(headersJson, bodyJson), _provider));
                         break;
                     default:
                         break;
@@ -118,6 +119,17 @@ namespace CSPS
             }
             
             return result;
+        }
+
+        public string HandleRequestInternal<T>(AbstractResponse<T> response) where T : GenericResponseParams, new()
+        {
+            // apply user-specific response elements if the user exists
+            if (response.UserID != 0)
+            {
+                response.Goods = ItemManager.GetGoodsByUserID(response.UserID, _provider);
+            }
+
+            return JsonConvert.SerializeObject(response, serializer);
         }
 
         public enum RequestType

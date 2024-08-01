@@ -8,7 +8,7 @@ namespace CSPS.Manager
 {
     public class AuthManager
     {
-        public static string DoAuthExchange(string authToken)
+        public static string DoAuthExchange(string authToken, GameUserInfo user)
         {
             switch (ChainStrike.Instance.ExchangeType)
             {
@@ -22,7 +22,8 @@ namespace CSPS.Manager
                         .WithAlgorithm(new HMACSHA256Algorithm())
                         .WithSecret(ChainStrike.Instance.GameSecret)
                         .AddClaim("exp", DateTimeOffset.UtcNow.AddHours(24).ToUnixTimeSeconds())
-                        .AddClaim("user_id", hiveUser)
+                        .AddClaim("user_id", user.UserID)
+                        .AddClaim("hive_user", hiveUser)
                         .Encode();
                 case ChainStrike.AuthExchangeType.TOKEN_EXCHANGE:
                     throw new NotImplementedException();

@@ -40,6 +40,8 @@ namespace CSPS
             DoSingleUpgrade(_provider, "AddChapterRewardTable", AddChapterRewardTable(_provider));
 
             DoSingleUpgrade(_provider, "AddBattleSeasonTable", AddBattleSeasonTable(_provider));
+
+            DoSingleUpgrade(_provider, "AddGoodsTable", AddGoodsTable(_provider));
         }
 
         private static void DoSingleUpgrade(AbstractDataProvider _provider, string upgradeName, List<AbstractDataProvider.DataQuery> queries)
@@ -366,6 +368,29 @@ namespace CSPS
                     VALUES(2, 1, {_provider.Parameter}, {_provider.Parameter}, 0, -1);
                 ",
                 args = new object[] { DateTimeOffset.UtcNow.ToUnixTimeMilliseconds(), DateTimeOffset.UtcNow.ToUnixTimeMilliseconds() + 2592000 }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddGoodsTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE goods
+                    (user_id INTEGER, gold INTEGER, gold_free INTEGER, elyon INTEGER, elyon_free INTEGER, pvp_ticket INTEGER, pve_ticket INTEGER,
+                    normal_summon_ticket INTEGER, high_summon_ticket INTEGER, legend_summon_ticket INTEGER, challenge_ticket INTEGER, honor_point INTEGER,
+                    friendship_point INTEGER, rook_summon_ticket INTEGER, bishop_summon_ticket INTEGER, king_summon_ticket INTEGER, knight_summon_ticket INTEGER,
+                    queen_summon_ticket INTEGER, ancient_summon_ticket INTEGER, fourstar_summon_ticket INTEGER, fivestar_select_summon_ticket INTEGER,
+                    fourstar_select_summon_ticket INTEGER, legendary_select_summon_ticket INTEGER, friend_pvp_ticket INTEGER, rune_point INTEGER,
+                    mystery_key INTEGER, seal_of_moonlight INTEGER, seal_of_flame INTEGER, seal_of_aqua INTEGER, seal_of_plant INTEGER, seal_of_sun INTEGER,
+                    guild_coin INTEGER, moria_piece INTEGER, energy_of_dimension INTEGER, energy_of_dimension_free INTEGER, dimension_energy_attack INTEGER,
+                    piece_of_star INTEGER, soul_stone INTEGER, kirke_piece INTEGER, legend_moria_piece INTEGER, event_goods_type INTEGER, event_goods INTEGER,
+                    basic_arena_reward_ticket INTEGER, event_arena_reward_ticket INTEGER, pvp_calculation_time INTEGER, pve_calculation_time INTEGER,
+                    fpt_calculation_time INTEGER, basic_pvp_ticket_time INTEGER, event_pvp_ticket_time INTEGER, update_time INTEGER,
+                    {_provider.PrimaryKey("goods", "user_id")},
+                    {_provider.ForeignKey("goods", "user_id", "game_users", "user_id")});
+                ",
+                args = new object[] { }
             }
         };
 

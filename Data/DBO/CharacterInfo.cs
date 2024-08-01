@@ -32,7 +32,7 @@ namespace CSPS.Data.DBO
         public int StatType { get; set; } = 0;
         public int ExpeditionState { get; set; } = 0;
         public int UltimateTranscendenceLevel { get; set; } = 0;
-        public int GetAPICode { get; set; } = 1;
+        public int GetApiCode { get; set; } = 1;
         public long InsertTime { get; set; }
     }
 
