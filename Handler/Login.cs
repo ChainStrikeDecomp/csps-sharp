@@ -14,7 +14,7 @@ namespace CSPS.Handler
         {
             // handle authentication/token-exchange
             // this new game token will be sent back to the client as the new access token.
-            if (AuthManager.GetHiveUserFromToken(request.Data.Params.AccessToken) != request.Data.Params.UserID)
+            if (AuthManager.DecodeHiveToken(request.Data.Params.AccessToken).User_Id != request.Data.Params.UserID)
             {
                 return new()
                 {

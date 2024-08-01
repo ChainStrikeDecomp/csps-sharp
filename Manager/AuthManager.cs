@@ -16,14 +16,14 @@ namespace CSPS.Manager
                     throw new NotImplementedException();
                 case ChainStrike.AuthExchangeType.PRE_SHARED_KEY:
                     // first verify and decode the incoming token, and retrieve the hive user ID
-                    var hiveUser = GetHiveUserFromToken(authToken);
+                    var hiveToken = DecodeHiveToken(authToken);
                     // then create a game token
                     return JwtBuilder.Create()
                         .WithAlgorithm(new HMACSHA256Algorithm())
                         .WithSecret(ChainStrike.Instance.GameSecret)
                         .AddClaim("exp", DateTimeOffset.UtcNow.AddHours(24).ToUnixTimeSeconds())
                         .AddClaim("user_id", user.UserID)
-                        .AddClaim("hive_user", hiveUser)
+                        .AddClaim("hive_user", hiveToken.User_Id)
                         .Encode();
                 case ChainStrike.AuthExchangeType.TOKEN_EXCHANGE:
                     throw new NotImplementedException();
@@ -31,7 +31,7 @@ namespace CSPS.Manager
             return null;
         }
 
-        public static int GetHiveUserFromToken(string authToken)
+        public static AuthToken DecodeHiveToken(string authToken)
         {
             var decoded = JwtBuilder.Create()
                         .WithAlgorithm(new HMACSHA256Algorithm())
@@ -40,7 +40,19 @@ namespace CSPS.Manager
                         .WithJsonSerializer(new JsonNetSerializer())
                         .Decode<AuthToken>(authToken);
 
-            return decoded.User_Id;
+            return decoded;
+        }
+
+        public static GameToken DecodeGameToken(string authToken)
+        {
+            var decoded = JwtBuilder.Create()
+                        .WithAlgorithm(new HMACSHA256Algorithm())
+                        .WithSecret(ChainStrike.Instance.GameSecret)
+                        .WithVerifySignature(true)
+                        .WithJsonSerializer(new JsonNetSerializer())
+                        .Decode<GameToken>(authToken);
+
+            return decoded;
         }
     }
 }

@@ -8,6 +8,7 @@ namespace CSPS
             {
                 "CheckPatch" => ChainStrike.RequestType.CheckPatch,
                 "Login" => ChainStrike.RequestType.Login,
+                "GetAuthServer" => ChainStrike.RequestType.GetAuthServer,
                 _ => ChainStrike.RequestType.NoneType
             };
         }

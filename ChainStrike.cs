@@ -94,15 +94,26 @@ namespace CSPS
                 switch (api)
                 {
                     case ChainStrike.RequestType.CheckPatch:
-                        result = HandleRequestInternal(CheckPatch.HandleRequest(AbstractRequest<CheckPatchRequest>.ParseRequestData(headersJson, bodyJson), _provider));
+                        result = HandleRequestInternal<CheckPatchRequest, CheckPatchResponse>(CheckPatch.HandleRequest, headersJson, bodyJson, authenticated: false);
                         break;
                     case ChainStrike.RequestType.Login:
-                        result = HandleRequestInternal(Login.HandleRequest(AbstractRequest<LoginRequest>.ParseRequestData(headersJson, bodyJson), _provider));
+                        result = HandleRequestInternal<LoginRequest, LoginResponse>(Login.HandleRequest, headersJson, bodyJson, authenticated: false);
                         break;
                     case ChainStrike.RequestType.GetAuthServer:
-                        result = HandleRequestInternal(GetAuthServer.HandleRequest(AbstractRequest<GetAuthServerRequest>.ParseRequestData(headersJson, bodyJson), _provider));
+                        result = HandleRequestInternal<GetAuthServerRequest, GetAuthServerResponse>(GetAuthServer.HandleRequest, headersJson, bodyJson, authenticated: false);
+                        break;
+                    case ChainStrike.RequestType.SetUserNickName:
+                        result = HandleRequestInternal<SetUserNickNameRequest, SetUserNickNameResponse>(SetUserNickName.HandleRequest, headersJson, bodyJson);
                         break;
                     default:
+                        result = JsonConvert.SerializeObject(new AbstractResponse<ErrorResponse>()
+                        {
+                            ErrorCode = (int) ESERVER_ERROR_CUSTOM_ACTION_AND_RESTART.DATA_PAGE_NOT_EXIST,
+                            Result = new()
+                            {
+                                ErrorMessage = $"Unknown API request type {api}"
+                            }
+                        }, serializer);
                         break;
                 }
             } catch (Exception e)
@@ -121,6 +132,44 @@ namespace CSPS
             return result;
         }
 
+        public string HandleRequestInternal<T1, T2>(Func<AbstractRequest<T1>, AbstractDataProvider, AbstractResponse<T2>> handler, string headers, string body, bool authenticated = true) 
+            where T1 : GenericRequestParams, new()
+            where T2 : GenericResponseParams, new()
+        {
+            var request = AbstractRequest<T1>.ParseRequestData(headers, body);
+
+            if (authenticated)
+            {
+                if (string.IsNullOrEmpty(request.Headers.Key))
+                {
+                    return JsonConvert.SerializeObject(new AbstractResponse<T2>()
+                    {
+                        ErrorCode = (int) ESERVER_ERROR_CUSTOM_ACTION_AND_RESTART.SYSTEM_ERROR
+                    }, serializer);
+                }
+
+                var gameToken = AuthManager.DecodeGameToken(request.Headers.Key);
+                if (gameToken == null)
+                {
+                    return JsonConvert.SerializeObject(new AbstractResponse<T2>()
+                    {
+                        ErrorCode = (int)ESERVER_ERROR_CUSTOM_ACTION_AND_RESTART.AUTH_V4_ERROR
+                    }, serializer);
+                }
+
+                request.Token = gameToken;
+            }
+
+            var response = handler(request, _provider);
+
+            if (response.UserID != 0)
+            {
+                response.Goods = ItemManager.GetGoodsByUserID(response.UserID, _provider);
+            }
+
+            return JsonConvert.SerializeObject(response, serializer);
+        }
+
         public string HandleRequestInternal<T>(AbstractResponse<T> response) where T : GenericResponseParams, new()
         {
             // apply user-specific response elements if the user exists
@@ -132,12 +181,19 @@ namespace CSPS
             return JsonConvert.SerializeObject(response, serializer);
         }
 
+        public void Shutdown()
+        {
+            _provider.Shutdown();
+        }
+
         public enum RequestType
         {
             NoneType,
             CheckPatch,
             GetAuthServer,
             Login,
+            SetUserNickName,
+
         }
     }
 }

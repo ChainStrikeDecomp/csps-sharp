@@ -1,3 +1,4 @@
+using CSPS.Data.DBO;
 using MiniJSON;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
@@ -11,6 +12,7 @@ namespace CSPS.Data.Request
 
         public GenericRequestHeader Headers { get; set; }
         public GenericRequestBody<T> Data { get; set; }
+        public GameToken Token { get; set; } = null;
 
         public AbstractRequest() { }
 

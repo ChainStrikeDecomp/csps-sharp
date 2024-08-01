@@ -28,5 +28,7 @@ namespace CSPS
         public abstract void Connect();
 
         public abstract void StartUpgrade();
+
+        public abstract void Shutdown();
     }
 }

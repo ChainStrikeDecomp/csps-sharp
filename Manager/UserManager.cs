@@ -127,5 +127,16 @@ namespace CSPS.Manager
             if (points.Count != 1) throw new Exception($"Could not retrieve summon points for user {userID}");
             return points[0];
         }
+
+        public static bool IsNickNameInUse(string nickname, AbstractDataProvider provider)
+        {
+            var count = provider.ExecuteQuery<int>($"SELECT COUNT(*) FROM game_users WHERE nickname = {provider.Parameter}", nickname);
+            return count.Count > 0;
+        }
+
+        public static void SetUserNickName(int userID, string nickname, AbstractDataProvider provider)
+        {
+            provider.ExecuteQueryNoResult($"UPDATE game_users SET nickname = {provider.Parameter} where user_id = {provider.Parameter}", nickname, userID);
+        }
     }
 }

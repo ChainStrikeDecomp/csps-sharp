@@ -8,4 +8,11 @@ namespace CSPS.Data.DBO
         public int User_Id { get; set; }
         public int Exp { get; set; }
     }
+
+    public class GameToken
+    {
+        public int User_Id { get; set; }
+        public int Hive_User { get; set; }
+        public int Exp { get; set; }
+    }
 }
