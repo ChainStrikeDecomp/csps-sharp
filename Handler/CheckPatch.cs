@@ -5,9 +5,9 @@ using CSPS.Shared;
 
 namespace CSPS.Handler
 {
-    public class CheckPatch
+    public class CheckPatch : GenericHandler<CheckPatchRequest, CheckPatchResponse>
     {
-        public static AbstractResponse<CheckPatchResponse> HandleRequest(AbstractRequest<CheckPatchRequest> request, AbstractDataProvider provider)
+        public override AbstractResponse<CheckPatchResponse> HandleRequest(AbstractRequest<CheckPatchRequest> request, AbstractDataProvider provider)
         {
             var patch = provider.ExecuteQuery<ServerPatch>("SELECT * FROM server_patch WHERE id IN (SELECT MAX(id) FROM server_patch);");
 

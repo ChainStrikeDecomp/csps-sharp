@@ -6,9 +6,9 @@ using UnityEditor.PackageManager;
 
 namespace CSPS.Handler
 {
-    public class GetAuthServer
+    public class GetAuthServer : GenericHandler<GetAuthServerRequest, GetAuthServerResponse>
     {
-        public static AbstractResponse<GetAuthServerResponse> HandleRequest(AbstractRequest<GetAuthServerRequest> request, AbstractDataProvider provider)
+        public override AbstractResponse<GetAuthServerResponse> HandleRequest(AbstractRequest<GetAuthServerRequest> request, AbstractDataProvider provider)
         {
             var config = provider.ExecuteQuery<ServerConfigItem>("SELECT * FROM server_config WHERE config_name = 'auth_url';");
 

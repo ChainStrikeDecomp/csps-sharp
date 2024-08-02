@@ -8,9 +8,9 @@ using System.Linq;
 
 namespace CSPS.Handler
 {
-    public class Login
+    public class Login : GenericHandler<LoginRequest, LoginResponse>
     {
-        public static AbstractResponse<LoginResponse> HandleRequest(AbstractRequest<LoginRequest> request, AbstractDataProvider provider)
+        public override AbstractResponse<LoginResponse> HandleRequest(AbstractRequest<LoginRequest> request, AbstractDataProvider provider)
         {
             // handle authentication/token-exchange
             // this new game token will be sent back to the client as the new access token.

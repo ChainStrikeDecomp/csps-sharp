@@ -42,6 +42,11 @@ namespace CSPS
             DoSingleUpgrade(_provider, "AddBattleSeasonTable", AddBattleSeasonTable(_provider));
 
             DoSingleUpgrade(_provider, "AddGoodsTable", AddGoodsTable(_provider));
+
+            DoSingleUpgrade(_provider, "AddStageProgressTable", AddStageProgressTable(_provider));
+            DoSingleUpgrade(_provider, "AddStageClearTable", AddStageClearTable(_provider));
+
+            DoSingleUpgrade(_provider, "AddChatServerTable", AddChatServerTable(_provider));
         }
 
         private static void DoSingleUpgrade(AbstractDataProvider _provider, string upgradeName, List<AbstractDataProvider.DataQuery> queries)
@@ -391,6 +396,58 @@ namespace CSPS
                     {_provider.ForeignKey("goods", "user_id", "game_users", "user_id")});
                 ",
                 args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddStageClearTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE stage_clear
+                    (user_id INTEGER, stage_id INTEGER, stage_grade INTEGER, chapter_id INTEGER, best_turn_count INTEGER, 
+                    best_clear_time INTEGER, clear_rank INTEGER, rank_reward_item_id INTEGER, first_clear_reward INTEGER,
+                    dungeon_unique_key STRING,
+                    {_provider.PrimaryKey("stage_clear", "user_id", "stage_id")},
+                    {_provider.ForeignKey("stage_clear", "user_id", "game_users", "user_id")},
+                    {_provider.ForeignKey("stage_clear", "dungeon_unique_key", "stage_progress", "dungeon_unique_key")});
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddStageProgressTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE stage_progress
+                    (dungeon_unique_key STRING, user_id INTEGER, stage_id INTEGER, continue_count INTEGER, 
+                    use_friend_char INTEGER, start_time INTEGER, end_time INTEGER,
+                    {_provider.PrimaryKey("stage_progress", "dungeon_unique_key")},
+                    {_provider.ForeignKey("stage_progress", "user_id", "game_users", "user_id")});
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddChatServerTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE chat_server
+                    (server_name STRING, chat_server_url STRING, chat_server_ip STRING, chat_server_port STRING,
+                    {_provider.PrimaryKey("chat_server", "server_name")});
+                ",
+                args = new object[] { }
+            },
+            new()
+            {
+                query = $@"
+                    INSERT INTO chat_server
+                    VALUES('chainstrike', 'chat.cspserver.com', '1.2.3.4', '5555');
+                "
             }
         };
 

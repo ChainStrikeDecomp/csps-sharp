@@ -30,5 +30,27 @@ namespace CSPS.Manager
         {
             return provider.ExecuteQuery<ChapterStarRewardInfo>($"SELECT * FROM chapter_rewards WHERE user_id = {provider.Parameter}", userID);
         }
+
+        public static List<StageClearInfo> GetStageClearListByUserID(int userID, AbstractDataProvider provider)
+        {
+            return provider.ExecuteQuery<StageClearInfo>($"SELECT * FROM stage_clear WHERE user_id = {provider.Parameter}", userID);
+        }
+
+        public static List<StageProgressInfo> GetStageProgressListByUserID(int userID, AbstractDataProvider provider)
+        {
+            return provider.ExecuteQuery<StageProgressInfo>($"SELECT * FROM stage_progress WHERE user_id = {provider.Parameter}", userID);
+        }
+
+        public static List<CombinedStageClearInfo> GetStageClearListWithProgressByUserID(int userID, AbstractDataProvider provider)
+        {
+            return provider.ExecuteQuery<CombinedStageClearInfo>($@"
+                SELECT c.user_id, c.stage_id, c.stage_grade, c.chapter_id, c.best_turn_count, c.best_clear_time, c.clear_rank,
+                c.rank_reward_item_id, c.first_clear_reward, p.dungeon_unique_key, p.continue_count, p.use_friend_char,
+                p.start_time, p.end_time
+                FROM stage_clear c 
+                INNER JOIN stage_progress p ON c.dungeon_unique_key = p.dungeon_unique_key 
+                WHERE user_id = {provider.Parameter}
+            ", userID);
+        }
     }
 }

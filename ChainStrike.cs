@@ -94,16 +94,22 @@ namespace CSPS
                 switch (api)
                 {
                     case ChainStrike.RequestType.CheckPatch:
-                        result = HandleRequestInternal<CheckPatchRequest, CheckPatchResponse>(CheckPatch.HandleRequest, headersJson, bodyJson, authenticated: false);
+                        result = HandleRequestInternal(new CheckPatch(), headersJson, bodyJson, authenticated: false);
                         break;
                     case ChainStrike.RequestType.Login:
-                        result = HandleRequestInternal<LoginRequest, LoginResponse>(Login.HandleRequest, headersJson, bodyJson, authenticated: false);
+                        result = HandleRequestInternal(new Login(), headersJson, bodyJson, authenticated: false);
                         break;
                     case ChainStrike.RequestType.GetAuthServer:
-                        result = HandleRequestInternal<GetAuthServerRequest, GetAuthServerResponse>(GetAuthServer.HandleRequest, headersJson, bodyJson, authenticated: false);
+                        result = HandleRequestInternal(new GetAuthServer(), headersJson, bodyJson, authenticated: false);
                         break;
                     case ChainStrike.RequestType.SetUserNickName:
-                        result = HandleRequestInternal<SetUserNickNameRequest, SetUserNickNameResponse>(SetUserNickName.HandleRequest, headersJson, bodyJson);
+                        result = HandleRequestInternal(new SetUserNickName(), headersJson, bodyJson, authenticated: false);
+                        break;
+                    case ChainStrike.RequestType.GetStageClearList:
+                        result = HandleRequestInternal(new GetStageClearList(), headersJson, bodyJson, authenticated: false);
+                        break;
+                    case ChainStrike.RequestType.GetChatServerInfo:
+                        result = HandleRequestInternal(new GetChatServerInfo(), headersJson, bodyJson, authenticated: false);
                         break;
                     default:
                         result = JsonConvert.SerializeObject(new AbstractResponse<ErrorResponse>()
@@ -132,7 +138,7 @@ namespace CSPS
             return result;
         }
 
-        public string HandleRequestInternal<T1, T2>(Func<AbstractRequest<T1>, AbstractDataProvider, AbstractResponse<T2>> handler, string headers, string body, bool authenticated = true) 
+        public string HandleRequestInternal<T1, T2>(GenericHandler<T1, T2> handler, string headers, string body, bool authenticated = true) 
             where T1 : GenericRequestParams, new()
             where T2 : GenericResponseParams, new()
         {
@@ -160,7 +166,7 @@ namespace CSPS
                 request.Token = gameToken;
             }
 
-            var response = handler(request, _provider);
+            var response = handler.HandleRequest(request, _provider);
 
             if (response.UserID != 0)
             {
@@ -193,6 +199,9 @@ namespace CSPS
             GetAuthServer,
             Login,
             SetUserNickName,
+            GetStageClearList,
+            GetChatServerInfo,
+            GmsNoticeFix,
 
         }
     }

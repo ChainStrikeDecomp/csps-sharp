@@ -1,0 +1,34 @@
+using CSPS.Data.DBO;
+using CSPS.Data.Request;
+using CSPS.Data.Response;
+using CSPS.Manager;
+using CSPS.Shared;
+using System.Linq;
+
+namespace CSPS.Handler
+{
+    public class GetStageClearList : GenericHandler<GetStageClearListRequest, GetStageClearListResponse>
+    {
+        public override AbstractResponse<GetStageClearListResponse> HandleRequest(AbstractRequest<GetStageClearListRequest> request, AbstractDataProvider provider)
+        {
+            var targetUser = request.Data.Params.UserID == 0 ? request.Token.User_Id : request.Data.Params.UserID;
+
+            var clearedStages = DungeonManager.GetStageClearListWithProgressByUserID(targetUser, provider);
+
+            // the number of stages which can be returned is small enough to filter here after retrieving
+            if (request.Data.Params.StageGrade != 0)
+            {
+                clearedStages = clearedStages.Where(x => x.StageGrade == request.Data.Params.StageGrade).ToList();
+            }
+
+            return new()
+            {
+                ErrorCode = (int)ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK,
+                Result = new()
+                {
+                    StageClearList = clearedStages
+                }
+            };
+        }
+    }
+}

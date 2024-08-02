@@ -6,9 +6,9 @@ using CSPS.Shared;
 
 namespace CSPS.Handler
 {
-    public class SetUserNickName
+    public class SetUserNickName : GenericHandler<SetUserNickNameRequest, SetUserNickNameResponse>
     {
-        public static AbstractResponse<SetUserNickNameResponse> HandleRequest(AbstractRequest<SetUserNickNameRequest> request, AbstractDataProvider provider)
+        public override AbstractResponse<SetUserNickNameResponse> HandleRequest(AbstractRequest<SetUserNickNameRequest> request, AbstractDataProvider provider)
         {
             if (string.IsNullOrEmpty(request.Data.Params.Nickname))
             {
