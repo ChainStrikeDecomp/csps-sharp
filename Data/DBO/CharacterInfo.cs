@@ -48,4 +48,10 @@ namespace CSPS.Data.DBO
         public int EquipmentAwaken1 { get; set; }
         public int EquipmentAwaken2 { get; set; }
     }
+
+    public class CharacterCollectionInfo
+    {
+        public int UserID { get; set; }
+        public int ID { get; set; }
+    }
 }

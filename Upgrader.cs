@@ -47,6 +47,10 @@ namespace CSPS
             DoSingleUpgrade(_provider, "AddStageClearTable", AddStageClearTable(_provider));
 
             DoSingleUpgrade(_provider, "AddChatServerTable", AddChatServerTable(_provider));
+
+            DoSingleUpgrade(_provider, "AddCharacterCollectionTable", AddCharacterCollectionTable(_provider));
+
+            DoSingleUpgrade(_provider, "AddBattleDeckTable", AddBattleDeckTable(_provider));
         }
 
         private static void DoSingleUpgrade(AbstractDataProvider _provider, string upgradeName, List<AbstractDataProvider.DataQuery> queries)
@@ -448,6 +452,34 @@ namespace CSPS
                     INSERT INTO chat_server
                     VALUES('chainstrike', 'chat.cspserver.com', '1.2.3.4', '5555');
                 "
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddCharacterCollectionTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE character_collection
+                    (user_id INTEGER, id INTEGER,
+                    {_provider.PrimaryKey("character_collection", "user_id", "id")},
+                    {_provider.ForeignKey("character_collection", "user_id", "game_users", "user_id")});
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddBattleDeckTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE battle_decks
+                    (user_id INTEGER, uid INTEGER, type INTEGER, x_location INTEGER, y_location INTEGER, is_leader INTEGER,
+                    {_provider.PrimaryKey("battle_decks", "user_id", "uid", "type")},
+                    {_provider.ForeignKey("battle_decks", "user_id", "game_users", "user_id")});
+                ",
+                args = new object[] { }
             }
         };
 

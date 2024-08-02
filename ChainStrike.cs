@@ -111,6 +111,23 @@ namespace CSPS
                     case ChainStrike.RequestType.GetChatServerInfo:
                         result = HandleRequestInternal(new GetChatServerInfo(), headersJson, bodyJson, authenticated: false);
                         break;
+                    case ChainStrike.RequestType.GmsNoticeFix:
+                        result = HandleRequestInternal(new GmsNoticeFix(), headersJson, bodyJson, authenticated: false);
+                        break;
+                    case ChainStrike.RequestType.CollectionInfo:
+                        result = HandleRequestInternal(new CollectionInfo(), headersJson, bodyJson, authenticated: false);
+                        break;
+                    case ChainStrike.RequestType.GetBattleDeck:
+                        result = HandleRequestInternal(new GetBattleDeck(), headersJson, bodyJson, authenticated: false);
+                        break;
+                    case ChainStrike.RequestType.SetCalculateAllBattle:
+                    case ChainStrike.RequestType.SetTutorialPveTicket:
+                        // unknown or unimplemented functions.
+                        result = JsonConvert.SerializeObject(new AbstractResponse<DefaultResponse>()
+                        {
+                            ErrorCode = (int) ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK
+                        }, serializer);
+                        break;
                     default:
                         result = JsonConvert.SerializeObject(new AbstractResponse<ErrorResponse>()
                         {
@@ -202,6 +219,10 @@ namespace CSPS
             GetStageClearList,
             GetChatServerInfo,
             GmsNoticeFix,
+            SetCalculateAllBattle,
+            SetTutorialPveTicket,
+            CollectionInfo,
+            GetBattleDeck,
 
         }
     }

@@ -42,8 +42,8 @@ namespace CSPS.Manager
                 var gameUserID = CreateGameUser(hiveInfo, provider);
 
                 // create base characters
-                var representativeID = CharacterManager.CreateCharacter(gameUserID, 158043, 15810, provider);
-                CharacterManager.CreateCharacter(gameUserID, 159044, 15910, provider);
+                var representativeID = CharacterManager.CreateCharacter(gameUserID, 158043, 158033, 15810, provider);
+                CharacterManager.CreateCharacter(gameUserID, 159044, 159034, 15910, provider);
                 UpdateRepresentativeID(gameUserID, representativeID, provider);
 
                 // create nexus information

@@ -19,7 +19,13 @@ namespace CSPS.Handler
                 ErrorCode = (int)ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK,
                 Result = new()
                 {
-                    Result = ChatServerAccessInfo.FromServerInfo(serverDetails, chatServerToken)
+                    ChatServerIP = serverDetails.ChatServerIP,
+                    ChatServerPort = serverDetails.ChatServerPort,
+                    ChatServerURL = serverDetails.ChatServerURL,
+                    LoginKey = chatServerToken,
+                    GameServerID = 1019,
+                    GameServerName = "chainstrike",
+                    Result = 100
                 }
             };
         }

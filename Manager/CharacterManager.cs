@@ -7,7 +7,7 @@ namespace CSPS.Manager
 {
     public class CharacterManager
     {
-        public static int CreateCharacter(int playerID, int characterID, int leaderID, AbstractDataProvider provider)
+        public static int CreateCharacter(int playerID, int characterID, int baseCharacterID, int leaderID, AbstractDataProvider provider)
         {
             // create a new character for the provider player/character combination
             var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
@@ -19,6 +19,8 @@ namespace CSPS.Manager
 
             // TODO: lookup the SkillLeader here instead of using a parameter
             var result = provider.Insert("characters", character, new[] { "uid" });
+            // TODO: lookup the base ID here instead of using a parameter
+            provider.Insert("character_collection", new CharacterCollectionInfo() { UserID = playerID, ID = baseCharacterID });
 
             return result.UID;
         }
@@ -42,6 +44,11 @@ namespace CSPS.Manager
         public static List<CharacterEquipmentInfo> GetCharacterEquipmentByUserID(int userID, AbstractDataProvider provider)
         {
             return provider.ExecuteQuery<CharacterEquipmentInfo>($"SELECT * FROM character_equipment INNER JOIN characters ON characters.uid = character_equipment.uid WHERE characters.owner_id = {provider.Parameter}", userID);
+        }
+
+        public static List<CharacterCollectionInfo> GetCollectionInfo(int userID, AbstractDataProvider provider)
+        {
+            return provider.ExecuteQuery<CharacterCollectionInfo>($"SELECT * FROM character_collection WHERE user_id = {provider.Parameter}", userID);
         }
     }
 }

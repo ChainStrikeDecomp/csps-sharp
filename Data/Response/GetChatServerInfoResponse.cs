@@ -4,6 +4,12 @@ namespace CSPS.Data.Response
 {
     public class GetChatServerInfoResponse : GenericResponseParams
     {
-        public ChatServerAccessInfo Result { get; set; }
+        public int Result { get; set; }
+        public string ChatServerURL { get; set; }
+        public string ChatServerIP { get; set; }
+        public string ChatServerPort { get; set; }
+        public int GameServerID { get; set; }
+        public string GameServerName { get; set; }
+        public string LoginKey { get; set; }
     }
 }

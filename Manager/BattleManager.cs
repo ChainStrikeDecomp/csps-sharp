@@ -21,5 +21,10 @@ namespace CSPS.Manager
             var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
             return provider.ExecuteQuery<BattleSeasonInfo>($"SELECT * FROM battle_seasons WHERE start_time <= {provider.Parameter} AND end_time >= {provider.Parameter}", timestamp, timestamp);
         }
+
+        public static List<BattleDeckInfo> GetBattleDecksByUserID(int userID, AbstractDataProvider provider)
+        {
+            return provider.ExecuteQuery<BattleDeckInfo>($"SELECT * FROM battle_decks WHERE user_id = {provider.Parameter}", userID);
+        }
     }
 }
