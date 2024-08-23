@@ -103,22 +103,22 @@ namespace CSPS
                         result = HandleRequestInternal(new GetAuthServer(), headersJson, bodyJson, authenticated: false);
                         break;
                     case ChainStrike.RequestType.SetUserNickName:
-                        result = HandleRequestInternal(new SetUserNickName(), headersJson, bodyJson, authenticated: false);
-                        break;
+                        result = HandleRequestInternal(new SetUserNickName(), headersJson, bodyJson);
+                        break; 
                     case ChainStrike.RequestType.GetStageClearList:
-                        result = HandleRequestInternal(new GetStageClearList(), headersJson, bodyJson, authenticated: false);
+                        result = HandleRequestInternal(new GetStageClearList(), headersJson, bodyJson);
                         break;
                     case ChainStrike.RequestType.GetChatServerInfo:
-                        result = HandleRequestInternal(new GetChatServerInfo(), headersJson, bodyJson, authenticated: false);
+                        result = HandleRequestInternal(new GetChatServerInfo(), headersJson, bodyJson);
                         break;
                     case ChainStrike.RequestType.GmsNoticeFix:
                         result = HandleRequestInternal(new GmsNoticeFix(), headersJson, bodyJson, authenticated: false);
                         break;
                     case ChainStrike.RequestType.CollectionInfo:
-                        result = HandleRequestInternal(new CollectionInfo(), headersJson, bodyJson, authenticated: false);
+                        result = HandleRequestInternal(new CollectionInfo(), headersJson, bodyJson);
                         break;
                     case ChainStrike.RequestType.GetBattleDeck:
-                        result = HandleRequestInternal(new GetBattleDeck(), headersJson, bodyJson, authenticated: false);
+                        result = HandleRequestInternal(new GetBattleDeck(), headersJson, bodyJson);
                         break;
                     case ChainStrike.RequestType.SetCalculateAllBattle:
                     case ChainStrike.RequestType.SetTutorialPveTicket:

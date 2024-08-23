@@ -451,7 +451,8 @@ namespace CSPS
                 query = $@"
                     INSERT INTO chat_server
                     VALUES('chainstrike', 'chat.cspserver.com', '1.2.3.4', '5555');
-                "
+                ",
+                args = new object[] { }
             }
         };
 

@@ -25,7 +25,9 @@ namespace CSPS.Handler
                     LoginKey = chatServerToken,
                     GameServerID = 1019,
                     GameServerName = "chainstrike",
-                    Result = 100
+                    Result = 101, // TODO: make this 100 when chat is implemented :)
+                    RemainSec = 0,
+                    Message = ""
                 }
             };
         }

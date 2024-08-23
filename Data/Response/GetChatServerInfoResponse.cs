@@ -11,5 +11,7 @@ namespace CSPS.Data.Response
         public int GameServerID { get; set; }
         public string GameServerName { get; set; }
         public string LoginKey { get; set; }
+        public int RemainSec { get; set; }
+        public string Message { get; set; }
     }
 }

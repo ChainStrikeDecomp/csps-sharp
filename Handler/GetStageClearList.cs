@@ -26,7 +26,8 @@ namespace CSPS.Handler
                 ErrorCode = (int)ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK,
                 Result = new()
                 {
-                    StageClearList = clearedStages
+                    StageClearList = clearedStages,
+                    IsOpenAwakenDungeon = true // TODO
                 }
             };
         }

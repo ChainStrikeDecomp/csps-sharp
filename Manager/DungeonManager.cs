@@ -49,7 +49,7 @@ namespace CSPS.Manager
                 p.start_time, p.end_time
                 FROM stage_clear c 
                 INNER JOIN stage_progress p ON c.dungeon_unique_key = p.dungeon_unique_key 
-                WHERE user_id = {provider.Parameter}
+                WHERE c.user_id = {provider.Parameter}
             ", userID);
         }
     }
