@@ -13,7 +13,12 @@ namespace CSPS.Handler
         {
             return new()
             {
-                ErrorCode = (int)ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK
+                ErrorCode = (int)ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK,
+                Result = new()
+                {
+                    GmsNoticeDisplay = null,
+                    GmsNoticeFix = null
+                }
             };
         }
     }

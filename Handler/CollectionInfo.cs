@@ -20,7 +20,7 @@ namespace CSPS.Handler
                 ErrorCode = (int)ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK,
                 Result = new()
                 {
-                    CharacterIDList = collected.Select(x => x.ID).ToList()
+                    CharacterIdList = collected.Select(x => x.ID).ToList()
                 }
             };
         }

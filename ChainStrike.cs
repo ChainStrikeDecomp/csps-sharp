@@ -121,12 +121,16 @@ namespace CSPS
                         result = HandleRequestInternal(new GetBattleDeck(), headersJson, bodyJson);
                         break;
                     case ChainStrike.RequestType.SetCalculateAllBattle:
+                        // currently unimplemented, has server-side action only
+                        result = HandleRequestInternal(new SetCalculateAllBattle(), headersJson, bodyJson);
+                        break;
                     case ChainStrike.RequestType.SetTutorialPveTicket:
-                        // unknown or unimplemented functions.
-                        result = JsonConvert.SerializeObject(new AbstractResponse<DefaultResponse>()
-                        {
-                            ErrorCode = (int) ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK
-                        }, serializer);
+                        // currently unimplemented, has server-side action only
+                        result = HandleRequestInternal(new SetTutorialPveTicket(), headersJson, bodyJson);
+                        break;
+                    case ChainStrike.RequestType.PrequelSkip:
+                        // currently unimplemented, has server-side action only
+                        result = HandleRequestInternal(new PrequelSkip(), headersJson, bodyJson);
                         break;
                     default:
                         result = JsonConvert.SerializeObject(new AbstractResponse<ErrorResponse>()
@@ -221,9 +225,9 @@ namespace CSPS
             GmsNoticeFix,
             SetCalculateAllBattle,
             SetTutorialPveTicket,
+            PrequelSkip,
             CollectionInfo,
             GetBattleDeck,
-
         }
     }
 }

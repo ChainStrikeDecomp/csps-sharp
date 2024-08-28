@@ -130,7 +130,7 @@ namespace CSPS.Manager
 
         public static bool IsNickNameInUse(string nickname, AbstractDataProvider provider)
         {
-            var count = provider.ExecuteQuery<int>($"SELECT COUNT(*) FROM game_users WHERE nickname = {provider.Parameter}", nickname);
+            var count = provider.ExecuteQuery<int>($"SELECT nickname FROM game_users WHERE nickname = {provider.Parameter}", nickname);
             return count.Count > 0;
         }
 
