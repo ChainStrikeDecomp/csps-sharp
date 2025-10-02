@@ -23,7 +23,7 @@ namespace CSPS
 
         public abstract void ExecuteQueryBatch(List<DataQuery> queries);
 
-        public abstract T Insert<T>(string table, T data, string[] skipColumns = null) where T : new();
+        public abstract T Insert<T>(string table, T data, string[]? skipColumns = null) where T : new();
 
         public abstract void Connect();
 

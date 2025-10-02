@@ -18,12 +18,14 @@ namespace CSPS
 {
     public class ChainStrike
     {
-        // ChainStrike server can be run with 2 authentication modes.
-        // PRE_SHARED_KEY means the secret key for FakeHive JWT tokens is shared between both the game server and the auth server. This is intended for local/offline server case (so that csps-sharp does not need to interface with csps-fh).
+        // ChainStrike server can be run with 3 authentication modes.
+        // LOCAL_KEY means the secret key is shared between the game client and the game server, and FakeHive does not need to run at all. THIS IS INSECURE.
+        // PRE_SHARED_KEY means the secret key for FakeHive JWT tokens is shared between both the game server and the auth server.
         // TOKEN_EXCHANGE means the game server needs to forward the auth token to the auth server to verify it and exchange for a game token. This is intended for live service (as it is more secure overall than pre-shared keys).
         public enum AuthExchangeType
         {
             NONE,
+            LOCAL_KEY,
             PRE_SHARED_KEY,
             TOKEN_EXCHANGE
         }
@@ -62,6 +64,12 @@ namespace CSPS
             Instance = this;
         }
 
+        public void SetLocalKey(string key)
+        {
+            authServerKey = key;
+            _exchangeType = AuthExchangeType.LOCAL_KEY;
+        }
+
         public void SetAuthServerKey(string key)
         {
             authServerKey = key;
@@ -88,6 +96,7 @@ namespace CSPS
         {
             string result = "";
             Console.WriteLine($"CSPS backend received packet with API name {api}");
+            Console.WriteLine(bodyJson);
 
             try
             {

@@ -14,6 +14,18 @@ namespace CSPS.Manager
             {
                 case ChainStrike.AuthExchangeType.NONE:
                     throw new NotImplementedException();
+                case ChainStrike.AuthExchangeType.LOCAL_KEY:
+                    if (authToken != ChainStrike.Instance.AuthSecret)
+                    {
+                        throw new UnauthorizedAccessException();
+                    }
+                    return JwtBuilder.Create()
+                        .WithAlgorithm(new HMACSHA256Algorithm())
+                        .WithSecret(ChainStrike.Instance.GameSecret)
+                        .AddClaim("exp", DateTimeOffset.UtcNow.AddHours(24).ToUnixTimeSeconds())
+                        .AddClaim("user_id", user.UserID)
+                        .AddClaim("hive_user", user.UserID)
+                        .Encode();
                 case ChainStrike.AuthExchangeType.PRE_SHARED_KEY:
                     // first verify and decode the incoming token, and retrieve the hive user ID
                     var hiveToken = DecodeHiveToken(authToken);
