@@ -45,6 +45,14 @@ namespace CSPS.Manager
 
         public static AuthToken DecodeHiveToken(string authToken)
         {
+            if (ChainStrike.Instance.ExchangeType == ChainStrike.AuthExchangeType.LOCAL_KEY && authToken == ChainStrike.Instance.AuthSecret)
+            {
+                return new()
+                {
+                    User_Id = 0,
+                    Exp = int.MaxValue
+                };
+            }
             var decoded = JwtBuilder.Create()
                         .WithAlgorithm(new HMACSHA256Algorithm())
                         .WithSecret(ChainStrike.Instance.AuthSecret)
