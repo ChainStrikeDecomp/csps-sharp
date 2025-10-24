@@ -17,6 +17,7 @@ namespace CSPS.Manager
             {
                 // create new hive user
                 var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                var newUserInfo = new HiveUserInfo(userInfo);
                 userInfo.UpdateTime = timestamp;
                 userInfo.InsertTime = timestamp;
 

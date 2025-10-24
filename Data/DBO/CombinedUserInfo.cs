@@ -140,6 +140,28 @@ namespace CSPS.Data.DBO
             IsRepackaged = loginRequest.IsRepackaged;
             Funnels = loginRequest.Funnels;
         }
+
+        public HiveUserInfo(HiveUserInfo other)
+        {
+            PlayerID = other.PlayerID;
+            Channel = other.Channel ?? "hive";
+            ChannelID = other.ChannelID ?? "0";
+            ChannelDID = other.ChannelDID;
+            HubPicture = other.HubPicture ?? "";
+            GameIndex = other.GameIndex ?? "2829";
+            AppVersion = other.AppVersion ?? "0.1";
+            PatchVersion = other.PatchVersion ?? "";
+            ServerVersion = other.ServerVersion ?? "";
+            NetworkType = other.NetworkType;
+            Country = other.Country ?? "US";
+            DeviceLanguage = other.DeviceLanguage ?? "English";
+            DeviceModel = other.DeviceModel ?? "";
+            OsVersion = other.OsVersion ?? "";
+            GameLanguage = other.GameLanguage ?? "en";
+            IsEmulator = other.IsEmulator;
+            IsRepackaged = other.IsRepackaged;
+            Funnels = other.Funnels ?? "";
+        }
     }
 
     public class GameUserInfo

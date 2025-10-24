@@ -26,7 +26,7 @@ namespace CSPS.Handler
                     GameServerID = 1019,
                     GameServerName = "chainstrike",
                     Result = 101, // TODO: make this 100 when chat is implemented :)
-                    RemainSec = 0,
+                    RemainSec = 300,
                     Message = ""
                 }
             };

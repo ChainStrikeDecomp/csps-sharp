@@ -50,7 +50,8 @@ namespace CSPS
             {
                 NamingStrategy = new CustomSnakeCaseStrategy()
             },
-            Formatting = Formatting.None
+            Formatting = Formatting.None,
+            NullValueHandling = NullValueHandling.Ignore
         };
 
         public ChainStrike(AbstractDataProvider provider)

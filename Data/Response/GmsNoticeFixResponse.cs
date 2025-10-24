@@ -5,7 +5,7 @@ namespace CSPS.Data.Response
 {
     public class GmsNoticeFixResponse : GenericResponseParams
     {
-        public object GmsNoticeFix { get; set; }
-        public object GmsNoticeDisplay { get; set; }
+        public GmsNoticeFixObj GmsNoticeFix { get; set; } = new();
+        public GmsNoticeDisplayObj GmsNoticeDisplay { get; set; } = new();
     }
 }
