@@ -110,6 +110,7 @@ namespace CSPS
                         result = HandleRequestInternal(new Login(), headersJson, bodyJson, authenticated: false);
                         break;
                     case ChainStrike.RequestType.GetAuthServer:
+                        // extension for Hive forging
                         result = HandleRequestInternal(new GetAuthServer(), headersJson, bodyJson, authenticated: false);
                         break;
                     case ChainStrike.RequestType.SetUserNickName:
@@ -238,6 +239,7 @@ namespace CSPS
             PrequelSkip,
             CollectionInfo,
             GetBattleDeck,
+            GetHiveAuthServer
         }
     }
 }

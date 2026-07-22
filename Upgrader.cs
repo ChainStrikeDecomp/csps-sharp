@@ -95,7 +95,7 @@ namespace CSPS
             },
             new()
             {
-                query = $"INSERT INTO server_config (config_name, config_value) VALUES ('auth_url', 'https://fakehive.cspserver.com');",
+                query = $"INSERT INTO server_config (config_name, config_value) VALUES ('auth_url', 'http://localhost:8080/Auth');",
                 args = new object[] { }
             }
         };
