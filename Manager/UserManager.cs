@@ -21,7 +21,7 @@ namespace CSPS.Manager
                 userInfo.UpdateTime = timestamp;
                 userInfo.InsertTime = timestamp;
 
-                provider.Insert("hive_users", userInfo);
+                provider.Insert("hive_users", newUserInfo);
             }
             else
             {

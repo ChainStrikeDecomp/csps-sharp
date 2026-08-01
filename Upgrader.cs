@@ -81,7 +81,7 @@ namespace CSPS
             },
             new()
             {
-                query = $"INSERT INTO server_patch (patch_version, cdn_url) VALUES ('r1.0.0', 'https://csps-dev-bundles.s3.amazonaws.com');",
+                query = $"INSERT INTO server_patch (patch_version, cdn_url) VALUES ('r1.0.1', 'https://csps-dev-bundles.s3.amazonaws.com');",
                 args = new object[] { }
             }
         };
