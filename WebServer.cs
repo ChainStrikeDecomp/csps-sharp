@@ -93,7 +93,7 @@ namespace CSPS
 
         private static string CreateHeader(long seq, int error = 200, int type = 0)
         {
-            return $"{{ \"key\": \"generic-key\", \"seq\": {seq + 1}, \"error\": {error}, \"type\": {type} }}";
+            return $"{{ \"seq\": {seq + 1}, \"error\": {error}, \"type\": {type} }}";
         }
 
         public async ValueTask<IResponse?> HandleAsync(IRequest request)

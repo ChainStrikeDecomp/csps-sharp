@@ -6,6 +6,7 @@ namespace CSPS.Data.DBO
     { 
         public int UserID { get; set; }
         public int TutorialID { get; set; }
+        public int OrderID { get; set; }
     }
 
     public class QuestInfo

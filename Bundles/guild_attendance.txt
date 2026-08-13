@@ -1,0 +1,4 @@
+101,5,guild_attendance_11,1000001,1000002,
+102,10,guild_attendance_12,1000003,1000004,
+103,15,guild_attendance_13,1000005,1000006,
+104,25,guild_attendance_14,1000007,1000008,

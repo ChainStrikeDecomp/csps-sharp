@@ -1,0 +1,3 @@
+1,http://test-chat-gsp.qpyou.cn/chat_api/show_user_whisper_last_count.php,https://cli-api-chat-gsp.qpyou.cn/show_user_whisper_last_count.php,
+2,http://test-chat-gsp.qpyou.cn/chat_api/show_user_whisper.php,https://cli-api-chat-gsp.qpyou.cn/show_user_whisper.php,
+3,http://test-chat-gsp.qpyou.cn/chat_api/show_user_guild_chat.php,https://cli-api-chat-gsp.qpyou.cn/show_user_guild_chat.php,

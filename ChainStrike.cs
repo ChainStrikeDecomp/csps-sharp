@@ -143,6 +143,9 @@ namespace CSPS
                         // currently unimplemented, has server-side action only
                         result = HandleRequestInternal(new PrequelSkip(), headersJson, bodyJson);
                         break;
+                    case ChainStrike.RequestType.SetTutorial:
+                        result = HandleRequestInternal(new SetTutorial(), headersJson, bodyJson);
+                        break;
                     default:
                         result = JsonConvert.SerializeObject(new AbstractResponse<ErrorResponse>()
                         {
@@ -239,7 +242,8 @@ namespace CSPS
             PrequelSkip,
             CollectionInfo,
             GetBattleDeck,
-            GetHiveAuthServer
+            GetHiveAuthServer,
+            SetTutorial
         }
     }
 }

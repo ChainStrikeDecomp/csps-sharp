@@ -309,8 +309,8 @@ namespace CSPS
             {
                 query = $@"
                     CREATE TABLE tutorials
-                    (user_id INTEGER, tutorial_id INTEGER,
-                    {_provider.PrimaryKey("tutorials", "user_id", "tutorial_id")},
+                    (user_id INTEGER, tutorial_id INTEGER, order_id INTEGER,
+                    {_provider.PrimaryKey("tutorials", "user_id", "tutorial_id", "order_id")},
                     {_provider.ForeignKey("tutorials", "user_id", "game_users", "user_id")});
                 ",
                 args = new object[] { }

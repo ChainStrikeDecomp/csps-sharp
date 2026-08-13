@@ -1,0 +1,8 @@
+1,etc,FALSE/0/0/0/0,
+2,androidDefault,FALSE/0/0/0/0,
+3,iosDefault,FALSE/0/0/0/0,
+4,iphone10_3/iphone10_6,TRUE/0/0/38/-68,
+5,iphone11_8,TRUE/0/0/38/-68,
+6,iphone11_2,TRUE/0/0/38/-68,
+7,iphone11_4/iphone11_6,TRUE/0/0/38/-68,
+10001,SM-G960,True,

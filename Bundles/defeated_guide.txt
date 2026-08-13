@@ -1,0 +1,7 @@
+1,119,0,5,0,guide_01,219,8,211,8,defeated_guide_1,
+2,0,0,6,0,guide_02,0,3,2,5,defeated_guide_2,
+3,139,0,0,0,guide_03,0,8,5010,1,defeated_guide_3,
+4,219,0,5,0,guide_04,319,8,311,8,defeated_guide_4,
+5,145,0,7,0,guide_05,0,3,2,5,defeated_guide_5,
+6,0,0,2,0,guide_06,0,1,-1,1,defeated_guide_6,
+7,0,0,8,0,guide_07,3,1,-1,10,defeated_guide_7,

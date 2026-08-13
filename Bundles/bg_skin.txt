@@ -1,0 +1,3 @@
+1,bg_skin_title_0001,bg_skin_target_0001,bg_skin_detail_0001,ui_costume_bg_normal,normal,
+2,bg_skin_title_0002,bg_skin_target_0001,bg_skin_detail_0002,ui_costume_bg_christmas,christmas,
+3,bg_skin_title_0003,bg_skin_target_0001,bg_skin_detail_0003,ui_costume_bg_halloween,halloween,

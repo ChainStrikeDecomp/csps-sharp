@@ -1,0 +1,1 @@
+14011,goods_53,goods_description_53,legend_select_summon_ticket,0,goods_27,goods_description_27,ancient_summon_ticket,0,932,char_info_932,c_skillbook00_awk00,0,item_10010,item_description_10010,world_boss_equip,0,
