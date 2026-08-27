@@ -36,27 +36,27 @@ namespace CSPS.Handler
                 }
             }
 
+            List<RewardItem.Object> rewardList = new();
             RewardItem reward = null;
             if (allRewards.Count > 0)
             {
-                var rewardsForId = allRewards.Where(x => x.id == allRewards[0].id).ToList();
-                var nextReward = CSPSUtil.GetRandomItem(rewardsForId, x => x.weight);
-
                 reward = new()
                 {
-                    RewardId = nextReward.id,
-                    ItemType = nextReward.type,
-                    ItemId = nextReward.output,
-                    ItemIndex = rewardsForId.IndexOf(nextReward),
+                    RewardId = allRewards[0].id,
+                    ItemType = allRewards[0].type,
+                    ItemId = allRewards[0].output,
+                    ItemIndex = 0,
                     RewardItemObjList = new()
-                    {
-                        new()
-                        {
-                            ItemId = nextReward.output,
-                            Count = nextReward.value
-                        }
-                    }
                 };
+
+                foreach (var rewardId in allRewards.Select(x => x.id).Distinct())
+                {
+                    var rewardsForId = allRewards.Where(x => x.id == rewardId).ToList();
+                    var nextReward = CSPSUtil.GetRandomItem(rewardsForId, x => x.weight);
+                    var rewardData = UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
+
+                    reward.RewardItemObjList.Add(rewardData);
+                }
             }
 
             return new()
@@ -64,7 +64,8 @@ namespace CSPS.Handler
                 Result = new()
                 {
                     RewardItem = reward,
-                    StoryRemainReward = Math.Max(0, allRewards.Count - 1)
+                    // this is a guess! idk how this is calculated!
+                    StoryRemainReward = Math.Max(0, allRewards.DistinctBy(x => x.id).Count() - 1)
                 },
                 ErrorCode = (int)ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK
             };

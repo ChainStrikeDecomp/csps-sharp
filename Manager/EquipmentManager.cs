@@ -1,3 +1,4 @@
+using CSPS.Data.CSV;
 using CSPS.Data.DBO;
 using System;
 using System.Collections.Generic;
@@ -14,6 +15,56 @@ namespace CSPS.Manager
         public static List<EquipmentSubPropertyInfo> GetEquipmentSubPropertiesByEquipmentUID(int equipmentUID, AbstractDataProvider provider)
         {
             return provider.ExecuteQuery<EquipmentSubPropertyInfo>($"SELECT * FROM equipment_subs WHERE equipment_uid = {provider.Parameter}", equipmentUID);
+        }
+
+        public static void CreateEquipment(int userID, int equipmentID, AbstractDataProvider provider)
+        {
+            var equipmentData = CSVManager.Equipment[equipmentID];
+            var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+
+            var skipColumns = new[] { "uid" };
+
+            var equipment = new EquipmentInfo()
+            {
+                OwnerID = userID,
+                ID = equipmentID,
+                Type = equipmentData.type,
+                Grade = equipmentData.grade,
+                MainOptType = equipmentData.mainStat,
+                MainOptValue = equipmentData.mainValue,
+                InsertTime = timestamp
+            };
+
+            if (CSPSUtil.RandomChoice(equipmentData.prefixRate))
+            {
+                var prefixOption = CSPSUtil.GetRandomItem(equipmentData.PropertyOptions, x => 1);
+                equipment.PrefixOptType = prefixOption.target;
+                equipment.PrefixOptValue = Random.Shared.Next(prefixOption.min, prefixOption.max + 1);
+            }
+            else
+            {
+                skipColumns = new[] { "uid", "prefix_opt_type", "prefix_opt_value" };
+            }
+
+            var insertedEquipment = provider.Insert("equipment", equipment, skipColumns);
+
+            var affixCount = CSPSUtil.GetRandomItem(equipmentData.Rates, x => x.weight).count;
+            for (var index = 0; index < affixCount; index++) 
+            {
+                CreateEquipmentSubProperty(userID, insertedEquipment.UID, equipmentData.PropertyOptions, provider);
+            }
+        }
+
+        private static void CreateEquipmentSubProperty(int userID, int equipmentID, List<EquipmentData.OptionData> options, AbstractDataProvider provider)
+        {
+            var propertyOption = CSPSUtil.GetRandomItem(options, x => 1);
+            var property = new EquipmentSubPropertyInfo()
+            {
+                EquipmentUID = equipmentID,
+                OptType = propertyOption.target,
+                OptValue = Random.Shared.Next(propertyOption.min, propertyOption.max + 1)
+            };
+            provider.Insert("equipment_subs", property, new[] { "uid" });
         }
     }
 }

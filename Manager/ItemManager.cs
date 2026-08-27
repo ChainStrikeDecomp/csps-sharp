@@ -30,6 +30,13 @@ namespace CSPS.Manager
             });
         }
 
+        public static void UpdateItem(int userID, int itemID, int count, AbstractDataProvider provider)
+        {
+            var items = GetItemsByUserID(userID, provider);
+            if (!items.Any(x => x.ItemId == itemID)) CreateItem(userID, itemID, provider);
+            provider.ExecuteQueryNoResult($"UPDATE items SET count = count + {provider.Parameter} WHERE user_id = {provider.Parameter} AND item_id = {provider.Parameter}", count, userID, itemID);
+        }
+
         public static void CreateSummonPoints(int userID, AbstractDataProvider provider)
         {
             provider.Insert("summon_points", new SummonPointsInfo() { UserID = userID });
@@ -39,6 +46,12 @@ namespace CSPS.Manager
         {
             var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
             provider.Insert("goods", new GoodsInfo() { UserID = userID, UpdateTime = timestamp });
+        }
+
+        public static void UpdateGoods(int userID, int itemID, int count, AbstractDataProvider provider)
+        {
+            var itemName = CSVManager.Goods[itemID].name;
+            provider.ExecuteQueryNoResult($"UPDATE goods SET {itemName} = {itemName} + {provider.Parameter} WHERE user_id = {provider.Parameter}", count, userID);
         }
     }
 }

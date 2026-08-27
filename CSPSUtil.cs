@@ -22,5 +22,7 @@ namespace CSPS
 
             return items.First(item => (sum += weightSelector(item)) >= roll);
         }
+
+        public static bool RandomChoice(int weight) => (_rand.NextDouble() * 100) <= weight;
     }
 }

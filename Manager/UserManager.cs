@@ -1,4 +1,6 @@
+using CSPS.Data.CSV;
 using CSPS.Data.DBO;
+using CSPS.Shared;
 using JWT.Algorithms;
 using JWT.Builder;
 using JWT.Serializers;
@@ -43,8 +45,8 @@ namespace CSPS.Manager
                 var gameUserID = CreateGameUser(hiveInfo, provider);
 
                 // create base characters
-                var representativeID = CharacterManager.CreateCharacter(gameUserID, 158043, 158033, 15810, provider);
-                CharacterManager.CreateCharacter(gameUserID, 159044, 159034, 15910, provider);
+                var representativeID = CharacterManager.CreateCharacter(gameUserID, 158043, provider);
+                CharacterManager.CreateCharacter(gameUserID, 159044, provider);
                 UpdateRepresentativeID(gameUserID, representativeID, provider);
 
                 // create nexus information
@@ -138,6 +140,35 @@ namespace CSPS.Manager
         public static void SetUserNickName(int userID, string nickname, AbstractDataProvider provider)
         {
             provider.ExecuteQueryNoResult($"UPDATE game_users SET nickname = {provider.Parameter} where user_id = {provider.Parameter}", nickname, userID);
+        }
+
+        public static RewardItem.Object GrantReward(int userID, RewardData reward, AbstractDataProvider provider)
+        {
+            var itemType = reward.type;
+            var itemId = reward.output;
+            var count = reward.value;
+
+            switch(itemType)
+            {
+                case ItemConstants.GOODS_CHAR:
+                    CharacterManager.CreateCharacter(userID, itemId, provider);
+                    break;
+                case ItemConstants.GOODS_EQUIPMENT:
+                    EquipmentManager.CreateEquipment(userID, itemId, provider);
+                    break;
+                case ItemConstants.GOODS_ITEM:
+                    ItemManager.UpdateItem(userID, itemId, count, provider);
+                    break;
+                default:
+                    ItemManager.UpdateGoods(userID, itemId, count, provider);
+                    break;
+            }
+
+            return new()
+            {
+                Count = reward.value,
+                ItemId = reward.output
+            };
         }
     }
 }

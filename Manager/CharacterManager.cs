@@ -6,20 +6,21 @@ namespace CSPS.Manager
 {
     public class CharacterManager
     {
-        public static int CreateCharacter(int playerID, int characterID, int baseCharacterID, int leaderID, AbstractDataProvider provider)
+        public static int CreateCharacter(int playerID, int characterID, AbstractDataProvider provider)
         {
             // create a new character for the provider player/character combination
+            var characterData = CSVManager.Characters[characterID];
             var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             var character = new CharacterInfo
             {
                 OwnerID = playerID, ID = characterID, InsertTime = timestamp,
-                SkillLeader = leaderID
+                SkillLeader = characterData.leaderSkillId
             };
 
             // TODO: lookup the SkillLeader here instead of using a parameter
             var result = provider.Insert("characters", character, new[] { "uid" });
             // TODO: lookup the base ID here instead of using a parameter
-            provider.Insert("character_collection", new CharacterCollectionInfo() { UserID = playerID, ID = baseCharacterID });
+            provider.Insert("character_collection", new CharacterCollectionInfo() { UserID = playerID, ID = characterData.baseCharacterId });
 
             return result.UID;
         }
