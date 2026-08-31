@@ -44,7 +44,7 @@ namespace CSPS.Manager
 
         public static void CreateGoods(int userID, AbstractDataProvider provider)
         {
-            var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            var timestamp = CSPSUtil.GetTimestamp();
             provider.Insert("goods", new GoodsInfo() { UserID = userID, UpdateTime = timestamp });
         }
 

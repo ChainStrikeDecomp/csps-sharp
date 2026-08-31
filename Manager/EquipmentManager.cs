@@ -20,7 +20,7 @@ namespace CSPS.Manager
         public static void CreateEquipment(int userID, int equipmentID, AbstractDataProvider provider)
         {
             var equipmentData = CSVManager.Equipment[equipmentID];
-            var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            var timestamp = CSPSUtil.GetTimestamp();
 
             var skipColumns = new[] { "uid" };
 

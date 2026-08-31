@@ -9,7 +9,7 @@ namespace CSPS.Data.Response
     {
         public int UserID { get; set; } = 0;
         public int ErrorCode { get; set; } = (int) ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK;
-        public long ServerTick { get => DateTimeOffset.UtcNow.ToUnixTimeSeconds(); }
+        public long ServerTick { get => CSPSUtil.GetTimestamp(); }
 
         // TODO: goods, quest_achievement_update_list, dungeon_enter_limit_list, shop_list
         public GoodsInfo Goods { get; set; } = null;

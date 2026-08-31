@@ -104,6 +104,85 @@ namespace CSPS.Manager
             }
         }
 
+        private static Dictionary<int, GuardianMissionRewardData> _guardianMissionRewards = null;
+        public static Dictionary<int, GuardianMissionRewardData> GuardianMissionRewards
+        {
+            get
+            {
+                if (_guardianMissionRewards == null)
+                {
+                    _guardianMissionRewards = new();
+                    var content = LoadCSV("Bundles/guardian_mission_reward.txt");
+                    foreach (var item in content)
+                    {
+                        _guardianMissionRewards[int.Parse(item[0])] = new()
+                        {
+                            id = int.Parse(item[0]),
+                            setID = int.Parse(item[1]),
+                            groupID = int.Parse(item[2]),
+                            rewardID = int.Parse(item[5]),
+                            rewardPoint = int.Parse(item[6])
+                        };
+                    }
+                }
+                return _guardianMissionRewards;
+            }
+        }
+
+        private static List<GuardianMissionData> _guardianMissions = null;
+        public static List<GuardianMissionData> GuardianMissions
+        {
+            get
+            {
+                if (_guardianMissions == null)
+                {
+                    _guardianMissions = new();
+                    var content = LoadCSV("Bundles/guardian_mission.txt");
+                    foreach (var item in content)
+                    {
+                        _guardianMissions.Add(new()
+                        {
+                            id = int.Parse(item[0]),
+                            setID = int.Parse(item[1]),
+                            groupID = int.Parse(item[2]),
+                            openCondition = int.Parse(item[5]),
+                            openValue = int.Parse(item[6]),
+                            conditionMode = int.Parse(item[7]),
+                            conditionType = int.Parse(item[8]),
+                            conditionValue = int.Parse(item[9]),
+                            rewardID = int.Parse(item[10]),
+                            rewardPoint = int.Parse(item[11])
+                        });
+                    }
+                }
+                return _guardianMissions;
+            }
+        }
+
+        private static List<SpecialMissionData> _specialMissions = null;
+        public static List<SpecialMissionData> SpecialMissions
+        {
+            get
+            {
+                if (_specialMissions == null)
+                {
+                    _specialMissions = new();
+                    var content = LoadCSV("Bundles/special_mission.txt");
+                    foreach (var item in content)
+                    {
+                        _specialMissions.Add(new()
+                        {
+                            id = int.Parse(item[0]),
+                            clearValue = int.Parse(item[1]),
+                            rewardId = int.Parse(item[6]),
+                            packageId = int.Parse(item[7])
+                        });
+                    }
+                }
+                return _specialMissions;
+            }
+        }
+
         private static Dictionary<int, EquipmentData> _equipment = null;
         private static List<EquipmentData.OptionRateData> _equipmentOptionRates = null;
         private static List<EquipmentData.OptionData> _equipmentOptions = null;

@@ -10,7 +10,7 @@ namespace CSPS.Manager
         {
             // create a new character for the provider player/character combination
             var characterData = CSVManager.Characters[characterID];
-            var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            var timestamp = CSPSUtil.GetTimestamp();
             var character = new CharacterInfo
             {
                 OwnerID = playerID, ID = characterID, InsertTime = timestamp,
@@ -23,6 +23,15 @@ namespace CSPS.Manager
             provider.Insert("character_collection", new CharacterCollectionInfo() { UserID = playerID, ID = characterData.baseCharacterId });
 
             return result.UID;
+        }
+
+        public static void SetLobbyCharNum(int playerID, int characterUID, int lobbyNumber, AbstractDataProvider provider)
+        {
+            provider.ExecuteQueryBatch(new()
+            {
+                new() { query = $"UPDATE characters SET lobby_char_num = 0 WHERE lobby_char_num = {provider.Parameter} AND owner_id = {provider.Parameter}", args = [lobbyNumber, playerID]},
+                new() { query = $"UPDATE characters SET lobby_char_num = {provider.Parameter} WHERE uid = {provider.Parameter} AND owner_id = {provider.Parameter}", args = [lobbyNumber, characterUID, playerID]}
+            });
         }
 
         public static List<CharacterInfo> GetCharacters(int userID, AbstractDataProvider provider)

@@ -21,7 +21,7 @@ namespace CSPS.Manager
 
         public static void TryResetDungeonLimits(int userID, AbstractDataProvider provider)
         {
-            var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            var timestamp = CSPSUtil.GetTimestamp();
             provider.ExecuteQueryNoResult($"UPDATE dungeon_limits SET purchase_count = 0, reset_time = {provider.Parameter} WHERE user_id = {provider.Parameter} AND reset_time < {provider.Parameter}",
                 timestamp, userID, timestamp);
         }

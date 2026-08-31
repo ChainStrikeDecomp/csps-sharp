@@ -20,5 +20,21 @@ namespace CSPS.Manager
             if (guild.Count == 0) return new();
             return guild[0];
         }
+
+        public static GuildMembershipInfo GetGuildMemberInfo(int userID, AbstractDataProvider provider)
+        {
+            var guild = provider.ExecuteQuery<GuildMembershipInfo>($"SELECT * FROM guild_users WHERE user_id = {provider.Parameter}", userID);
+            if (guild.Count == 0)
+            {
+                return new() { UserId = userID };
+            }
+            return guild[0];
+        }
+
+        public static int GetPendingGuildRequestCount(int userID, AbstractDataProvider provider)
+        {
+            // TODO: don't currently know if this is user's pending requests to join, or pending requests on a guild the user is an owner of!
+            return 0;
+        }
     }
 }

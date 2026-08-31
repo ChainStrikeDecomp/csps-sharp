@@ -146,6 +146,18 @@ namespace CSPS
                     case ChainStrike.RequestType.SetTutorial:
                         result = HandleRequestInternal(new SetTutorial(), headersJson, bodyJson);
                         break;
+                    case ChainStrike.RequestType.GetGuardianMissionInfo:
+                        result = HandleRequestInternal(new GetGuardianMissionInfo(), headersJson, bodyJson);
+                        break;
+                    case ChainStrike.RequestType.SetRefreshLobbyInfo:
+                        result = HandleRequestInternal(new SetRefreshLobbyInfo(), headersJson, bodyJson);
+                        break;
+                    case ChainStrike.RequestType.SetRefreshSpecialMissionInfo:
+                        result = HandleRequestInternal(new SetRefreshSpecialMissionInfo(), headersJson, bodyJson);
+                        break;
+                    case ChainStrike.RequestType.SetRefreshServerInfo:
+                        result = HandleRequestInternal(new SetRefreshServerInfo(), headersJson, bodyJson);
+                        break;
                     default:
                         result = JsonConvert.SerializeObject(new AbstractResponse<ErrorResponse>()
                         {
@@ -243,7 +255,14 @@ namespace CSPS
             CollectionInfo,
             GetBattleDeck,
             GetHiveAuthServer,
-            SetTutorial
+            SetTutorial,
+
+            GetGuardianMissionInfo,
+            SetRefreshLobbyInfo,
+            SetRefreshSpecialMissionInfo,
+            SetRefreshServerInfo,
+            StartDungeon,
+            EndDungeon
         }
     }
 }

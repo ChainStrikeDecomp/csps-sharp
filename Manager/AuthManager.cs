@@ -24,7 +24,7 @@ namespace CSPS.Manager
                         .WithSecret(ChainStrike.Instance.GameSecret)
                         .AddClaim("exp", DateTimeOffset.UtcNow.AddHours(24).ToUnixTimeSeconds())
                         .AddClaim("user_id", user.UserID)
-                        .AddClaim("hive_user", user.UserID)
+                        .AddClaim("hive_user", user.HiveID)
                         .Encode();
                 case ChainStrike.AuthExchangeType.PRE_SHARED_KEY:
                     // first verify and decode the incoming token, and retrieve the hive user ID

@@ -22,9 +22,9 @@ public class SQLiteDataProvider : AbstractDataProvider
         return $"PRIMARY KEY({string.Join(',', columns)})";
     }
 
-    public override string Unique(string table, string column)
+    public override string Unique(string table, params string[] columns)
     {
-        return $"UNIQUE({column})";
+        return $"UNIQUE({string.Join(',', columns)})";
     }
 
     public SQLiteDataProvider(string databaseLocation)

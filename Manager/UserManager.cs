@@ -18,7 +18,7 @@ namespace CSPS.Manager
             if (hiveUserCount.Count == 0)
             {
                 // create new hive user
-                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                var timestamp = CSPSUtil.GetTimestamp();
                 var newUserInfo = new HiveUserInfo(userInfo);
                 userInfo.UpdateTime = timestamp;
                 userInfo.InsertTime = timestamp;
@@ -28,7 +28,7 @@ namespace CSPS.Manager
             else
             {
                 // update timestamps on existing hive user
-                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                var timestamp = CSPSUtil.GetTimestamp();
                 provider.ExecuteQueryNoResult($"UPDATE hive_users SET update_time = {provider.Parameter}, hub_picture = {provider.Parameter}, app_version = {provider.Parameter}, patch_version = {provider.Parameter} where player_id = {provider.Parameter}",
                 timestamp, userInfo.HubPicture, userInfo.AppVersion, userInfo.PatchVersion, userInfo.PlayerID);
             }
@@ -46,8 +46,10 @@ namespace CSPS.Manager
 
                 // create base characters
                 var representativeID = CharacterManager.CreateCharacter(gameUserID, 158043, provider);
-                CharacterManager.CreateCharacter(gameUserID, 159044, provider);
+                var secondCharID = CharacterManager.CreateCharacter(gameUserID, 159044, provider);
                 UpdateRepresentativeID(gameUserID, representativeID, provider);
+                CharacterManager.SetLobbyCharNum(gameUserID, representativeID, 1, provider);
+                CharacterManager.SetLobbyCharNum(gameUserID, secondCharID, 2, provider);
 
                 // create nexus information
                 var nexusUID = NexusManager.CreateNexus(gameUserID, NexusManager.DEFAULT_NEXUS_ID, provider);
@@ -75,12 +77,16 @@ namespace CSPS.Manager
                 // create base goods for the player
                 ItemManager.CreateGoods(gameUserID, provider);
 
+                // create guardian mission info.
+                // TODO: these should probably come from some server config option instead of having hardcoded reward ID and start/end times.
+                MissionManager.CreateGuardianMission(gameUserID, 1019, 1, 0, int.MaxValue, provider);
+
                 return true;
             }
             else
             {
                 // update timestamps on existing game user
-                var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                var timestamp = CSPSUtil.GetTimestamp();
                 provider.ExecuteQueryNoResult($"UPDATE game_users SET last_login_time = {provider.Parameter} where hive_id = {provider.Parameter}",
                 timestamp, hiveInfo.PlayerID);
             }
@@ -98,7 +104,7 @@ namespace CSPS.Manager
         public static int CreateGameUser(HiveUserInfo hiveInfo, AbstractDataProvider provider)
         {
             // create new game user
-            var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            var timestamp = CSPSUtil.GetTimestamp();
             var gameUser = new GameUserInfo
             {
                 HiveID = hiveInfo.PlayerID, Nickname = "", Exp = 0, Level = 1, ActingCnt = 0, WorldBossMaxPoint = 0, CharSlotCnt = 100, EquipmentSlotCnt = 600,
@@ -121,6 +127,13 @@ namespace CSPS.Manager
         {
             var user = provider.ExecuteQuery<GameUserInfo>($"SELECT * FROM game_users WHERE hive_id = {provider.Parameter}", hiveUserID);
             if (user.Count != 1) throw new Exception($"Could not identify game user with hive ID {hiveUserID}, {user.Count} matching records found");
+            return user[0];
+        }
+
+        public static GameUserInfo GetGameUserByUserID(int userID, AbstractDataProvider provider)
+        {
+            var user = provider.ExecuteQuery<GameUserInfo>($"SELECT * FROM game_users WHERE user_id = {provider.Parameter}", userID);
+            if (user.Count != 1) throw new Exception($"Could not identify game user with user ID {userID}, {user.Count} matching records found");
             return user[0];
         }
 
@@ -169,6 +182,36 @@ namespace CSPS.Manager
                 Count = reward.value,
                 ItemId = reward.output
             };
+        }
+
+        public static int GetMailCount(int userID, AbstractDataProvider provider)
+        {
+            // TODO: implement this when mail structure is understood.
+            return 0;
+        }
+
+        public static int GetPendingFriendRequestCount(int userID, AbstractDataProvider provider)
+        {
+            var requests = provider.ExecuteQuery<FriendRequestInfo>($"SELECT * FROM friend_requests WHERE receiver_id = {provider.Parameter} AND NOT is_accepted", userID);
+            return requests.Count;
+        }
+
+        public static List<SpecialAttendanceInfo> GetSpecialAttendanceData(int userID, AbstractDataProvider provider)
+        {
+            var rewards = provider.ExecuteQuery<SpecialAttendanceInfo>($"SELECT * FROM special_attendance_rewards WHERE user_id = {provider.Parameter}", userID);
+            return rewards;
+        }
+
+        public static MagicShopInfo GetMagicShopData(int userID, AbstractDataProvider provider)
+        {
+            var shop = provider.ExecuteQuery<MagicShopInfo>($"SELECT * FROM magic_shop WHERE user_id = {provider.Parameter}", userID);
+            return shop[0];
+        }
+
+        public static List<UserBoostInfo> GetActiveBoosts(int userID, AbstractDataProvider provider)
+        {
+            var results = provider.ExecuteQuery<UserBoostInfo>($"SELECT * FROM player_boosts WHERE user_id = {provider.Parameter} AND end_time >= {provider.Parameter}", userID, CSPSUtil.GetTimestamp());
+            return results;
         }
     }
 }

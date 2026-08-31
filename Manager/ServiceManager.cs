@@ -29,5 +29,18 @@ namespace CSPS.Manager
             if (result.Count != 1) throw new Exception($"Could not find a chat server for game server with name {gameServerName}");
             return result[0];
         }
+
+        public static List<HotTimeEventInfo> GetHotTimeEvents(AbstractDataProvider provider)
+        {
+            var timestamp = CSPSUtil.GetTimestamp();
+            var result = provider.ExecuteQuery<HotTimeEventInfo>($"SELECT * FROM server_hot_time_events WHERE start_time <= {provider.Parameter} AND end_time >= {provider.Parameter}", timestamp, timestamp);
+            return result;
+        }
+
+        public static int GetCurrentEventGoodsType(AbstractDataProvider provider)
+        {
+            // TODO: come from server configuration options
+            return 0;
+        }
     }
 }

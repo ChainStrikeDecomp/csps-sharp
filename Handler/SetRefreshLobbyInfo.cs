@@ -1,0 +1,119 @@
+﻿using CSPS.Data.DBO;
+using CSPS.Data.Request;
+using CSPS.Data.Response;
+using CSPS.Manager;
+using CSPS.Shared;
+
+namespace CSPS.Handler
+{
+    public class SetRefreshLobbyInfo : GenericHandler<SetRefreshLobbyInfoRequest, SetRefreshLobbyInfoResponse>
+    {
+        public override AbstractResponse<SetRefreshLobbyInfoResponse> HandleRequest(AbstractRequest<SetRefreshLobbyInfoRequest> request, AbstractDataProvider provider)
+        {
+            var gameUser = UserManager.GetGameUserByHiveID(request.Token.Hive_User, provider);
+            var userInfo = new CombinedUserInfo(UserManager.GetHiveUser(request.Token.Hive_User, provider), gameUser);
+            var guildInfo = new GuildUserInfo(userInfo, GuildManager.GetGuildInfoByUserID(gameUser.UserID, provider));
+
+            var guildMemberInfo = GuildManager.GetGuildMemberInfo(request.Token.User_Id, provider);
+
+            var specialAttendanceData = UserManager.GetSpecialAttendanceData(request.Token.User_Id, provider);
+            var magicShopData = UserManager.GetMagicShopData(request.Token.User_Id, provider);
+            var boosterData = UserManager.GetActiveBoosts(request.Token.User_Id, provider);
+
+            var serverEventsList = ServiceManager.GetHotTimeEvents(provider);
+            var worldBossData = WorldBossManager.GetAttackInfo(provider);
+
+            var response = new SetRefreshLobbyInfoResponse()
+            {
+                MailCount = UserManager.GetMailCount(request.Token.User_Id, provider),
+                FriendRequestReceiveCount = UserManager.GetPendingFriendRequestCount(request.Token.User_Id, provider),
+                GuildRequestReceiveCount = GuildManager.GetPendingGuildRequestCount(request.Token.User_Id, provider),
+                GuildAttendance = guildMemberInfo.GuildAttendance,
+                BlueSword = guildMemberInfo.BlueSword,
+                RedSword = guildMemberInfo.RedSword,
+                ExpeditionRewardCount = ExpeditionManager.GetPendingRewardCount(request.Token.User_Id, provider),
+                GuildUser = guildInfo,
+                SpecialAttendanceList = new(),
+                LevelUpPackageList = new(), // TODO: implementation?
+                MagicShop = new()
+                {
+                    OpenSlotCount = magicShopData.SlotCount,
+                    NextUpdateTime = magicShopData.UpdateTime
+                },
+                ShopList = new(), // TODO: implementation?
+                GmsHotTimeEventList = new(),
+                BoosterList = new(),
+                EventGoodsType = ServiceManager.GetCurrentEventGoodsType(provider),
+                WorldBossAttackInfo = worldBossData.EndTime == 0 ? null : new()
+                {
+                    Season = worldBossData.Id,
+                    StartTime = worldBossData.StartTime,
+                    EndTime = worldBossData.EndTime,
+                    IconTime = worldBossData.IconTime,
+                    BossId = worldBossData.BossId,
+                    CurrentStep = worldBossData.CurrentStep,
+                    NextStepTime = worldBossData.NextStepTime,
+                    MaxHp = worldBossData.BossHp,
+                    FromDamage = worldBossData.Damage,
+                    LastUserId = worldBossData.LastUserId,
+                    LastUserNickname = string.Empty,
+                    BanInfo = new()
+                }
+            };
+
+            foreach(var attendance in specialAttendanceData)
+            {
+                var rewardId = 0;
+                if (attendance.StartTime <= CSPSUtil.GetTimestamp()) rewardId = attendance.RewardId;
+                if (attendance.RewardReceived) rewardId = 255;
+
+                response.SpecialAttendanceList.Add(new()
+                {
+                    TypeId = attendance.TypeId,
+                    AttendanceDay = attendance.AttendanceDay,
+                    AttendanceTime = attendance.StartTime,
+                    RewardId = rewardId,
+                    UpdateTime = attendance.UpdateTime
+                });
+            }
+
+            foreach(var timedEvent in serverEventsList)
+            {
+                response.GmsHotTimeEventList.Add(new()
+                {
+                    Idx = timedEvent.Id,
+                    DungeonChapterType = timedEvent.ChapterType,
+                    EventType = timedEvent.EventType,
+                    StartTime = timedEvent.StartTime,
+                    EndTime = timedEvent.EndTime
+                });
+            }
+
+            foreach(var booster in boosterData)
+            {
+                response.BoosterList.Add(new()
+                {
+                    BoosterType = booster.BoosterType,
+                    StartTime = booster.StartTime,
+                    EndTime = booster.EndTime
+                });
+            }
+
+            if (response.WorldBossAttackInfo != null)
+            {
+                var attackingUser = UserManager.GetGameUserByUserID(worldBossData.LastUserId, provider);
+                response.WorldBossAttackInfo.LastUserNickname = attackingUser.Nickname;
+                foreach(var banInfo in WorldBossManager.GetBanList(worldBossData.Id, provider))
+                {
+                    response.WorldBossAttackInfo.BanInfo.Add(banInfo.BanId);
+                }
+            }
+
+            return new()
+            {
+                ErrorCode = (int)ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK,
+                Result = response
+            };
+        }
+    }
+}

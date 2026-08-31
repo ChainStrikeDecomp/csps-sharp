@@ -15,7 +15,7 @@ namespace CSPS
 
         public abstract string PrimaryKey(string table, params string[] columns);
         public abstract string ForeignKey(string fromTable, string fromColumn, string toTable, string toColumn);
-        public abstract string Unique(string table, string column);
+        public abstract string Unique(string table, params string[] columns);
 
         public abstract List<T> ExecuteQuery<T>(string query, params object[] args) where T : new();
 

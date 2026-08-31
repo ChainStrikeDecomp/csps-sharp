@@ -69,6 +69,7 @@ namespace CSPS.Data.DBO
 
             UserID = game.UserID;
             Nickname = game.Nickname;
+            Level = game.Level;
             Exp = game.Exp;
             LastLoginTime = game.LastLoginTime;
             ActingCnt = game.ActingCnt;

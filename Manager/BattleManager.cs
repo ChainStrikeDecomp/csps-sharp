@@ -18,7 +18,7 @@ namespace CSPS.Manager
 
         public static List<BattleSeasonInfo> GetActiveBattleSeasons(AbstractDataProvider provider)
         {
-            var timestamp = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+            var timestamp = CSPSUtil.GetTimestamp();
             return provider.ExecuteQuery<BattleSeasonInfo>($"SELECT * FROM battle_seasons WHERE start_time <= {provider.Parameter} AND end_time >= {provider.Parameter}", timestamp, timestamp);
         }
 
