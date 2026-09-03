@@ -36,21 +36,70 @@ namespace CSPS.Manager
             return provider.ExecuteQuery<StageClearInfo>($"SELECT * FROM stage_clear WHERE user_id = {provider.Parameter}", userID);
         }
 
+        public static StageClearInfo? GetStageClearInfoByUserID(int userID, int stageID, AbstractDataProvider provider)
+        {
+            var clear = provider.ExecuteQuery<StageClearInfo>($"SELECT * FROM stage_clear WHERE user_id = {provider.Parameter} AND stage_id = {provider.Parameter}", userID, stageID);
+            if (clear.Count == 0) return null;
+            return clear[0];
+        }
+
+        public static StageClearInfo CreateStageClearInfoByUserID(int userID, int stageID, AbstractDataProvider provider)
+        {
+            var result = provider.ExecuteQuery<StageClearInfo>(@$"
+                INSERT INTO stage_clear (user_id, stage_id, best_turn_count, best_clear_time, clear_rank, dungeon_unique_key)
+                VALUES ({provider.Parameter}, {provider.Parameter}, 0, 0, 0, '')
+                RETURNING *",
+                userID, stageID);
+            return result[0];
+        }
+
+        public static void UpdateStageClearDungeonKey(int userID, int stageID, string dungeonKey, AbstractDataProvider provider)
+        {
+            provider.ExecuteQueryNoResult($"UPDATE stage_clear SET dungeon_unique_key = {provider.Parameter} WHERE user_id = {provider.Parameter} AND stage_id = {provider.Parameter}", dungeonKey, userID, stageID);
+        }
+
         public static List<StageProgressInfo> GetStageProgressListByUserID(int userID, AbstractDataProvider provider)
         {
             return provider.ExecuteQuery<StageProgressInfo>($"SELECT * FROM stage_progress WHERE user_id = {provider.Parameter}", userID);
         }
 
+        public static StageProgressInfo GetStageProgressInfo(string dungeonKey, AbstractDataProvider provider)
+        {
+            var results = provider.ExecuteQuery<StageProgressInfo>($"SELECT * FROM stage_progress WHERE dungeon_unique_key = {provider.Parameter}", dungeonKey);
+            if (results.Count == 0) return new();
+            return results[0];
+        }
+
         public static List<CombinedStageClearInfo> GetStageClearListWithProgressByUserID(int userID, AbstractDataProvider provider)
         {
             return provider.ExecuteQuery<CombinedStageClearInfo>($@"
-                SELECT c.user_id, c.stage_id, c.stage_grade, c.chapter_id, c.best_turn_count, c.best_clear_time, c.clear_rank,
-                c.rank_reward_item_id, c.first_clear_reward, p.dungeon_unique_key, p.continue_count, p.use_friend_char,
+                SELECT c.user_id, c.stage_id, c.best_turn_count, c.best_clear_time, c.clear_rank,
+                p.dungeon_unique_key, p.continue_count, p.use_friend_char,
                 p.start_time, p.end_time
                 FROM stage_clear c 
                 INNER JOIN stage_progress p ON c.dungeon_unique_key = p.dungeon_unique_key 
                 WHERE c.user_id = {provider.Parameter}
             ", userID);
+        }
+
+        public static StageClearInfo CreateNewDungeonAttempt(int userID, int stageID, bool useFriendChar, AbstractDataProvider provider)
+        {
+            var dungeonKey = Guid.NewGuid().ToString();
+            var timestamp = CSPSUtil.GetShortTimestamp();
+            provider.ExecuteQueryNoResult(@$"
+                INSERT INTO stage_progress (dungeon_unique_key, user_id, stage_id, continue_count, use_friend_char, start_time, end_time)
+                VALUES ({provider.Parameter}, {provider.Parameter}, {provider.Parameter}, 0, {provider.Parameter}, {provider.Parameter}, 0)",
+                dungeonKey, userID, stageID, useFriendChar, timestamp);
+
+            var clearData = GetStageClearInfoByUserID(userID, stageID, provider);
+            if (clearData == null)
+            {
+                clearData = CreateStageClearInfoByUserID(userID, stageID, provider);
+            }
+
+            UpdateStageClearDungeonKey(userID, stageID, dungeonKey, provider);
+            clearData.DungeonUniqueKey = dungeonKey;
+            return clearData;
         }
     }
 }

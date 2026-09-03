@@ -14,6 +14,15 @@ namespace CSPS.Handler
             var targetUser = request.Data.Params.UserID == 0 ? request.Token.User_Id : request.Data.Params.UserID;
 
             var clearedStages = DungeonManager.GetStageClearListWithProgressByUserID(targetUser, provider);
+            foreach(var stage in clearedStages)
+            {
+                var stageDetails = CSVManager.DungeonStages[stage.StageID];
+                var chapterDetails = CSVManager.DungeonChapters[stageDetails.chapterId];
+                stage.StageGrade = chapterDetails.grade;
+                stage.ChapterID = stageDetails.chapterId;
+                stage.RankRewardItemID = stageDetails.rankMissionId;
+                stage.FirstClearReward = stageDetails.clearMissionId;
+            }
 
             // the number of stages which can be returned is small enough to filter here after retrieving
             if (request.Data.Params.StageGrade != 0)

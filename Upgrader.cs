@@ -424,9 +424,7 @@ namespace CSPS
             {
                 query = $@"
                     CREATE TABLE stage_clear
-                    (user_id INTEGER, stage_id INTEGER, stage_grade INTEGER, chapter_id INTEGER, best_turn_count INTEGER, 
-                    best_clear_time INTEGER, clear_rank INTEGER, rank_reward_item_id INTEGER, first_clear_reward INTEGER,
-                    dungeon_unique_key STRING,
+                    (user_id INTEGER, stage_id INTEGER, best_turn_count INTEGER, best_clear_time INTEGER, clear_rank INTEGER, dungeon_unique_key STRING,
                     {_provider.PrimaryKey("stage_clear", "user_id", "stage_id")},
                     {_provider.ForeignKey("stage_clear", "user_id", "game_users", "user_id")},
                     {_provider.ForeignKey("stage_clear", "dungeon_unique_key", "stage_progress", "dungeon_unique_key")});

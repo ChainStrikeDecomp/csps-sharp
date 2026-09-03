@@ -196,6 +196,18 @@ namespace CSPS.Manager
             return requests.Count;
         }
 
+        public static List<FriendRequestInfo> GetFriends(int userID, AbstractDataProvider provider)
+        {
+            var requests = provider.ExecuteQuery<FriendRequestInfo>($"SELECT * FROM friend_requests WHERE sender_id = {provider.Parameter} OR receiver_id = {provider.Parameter}", userID, userID);
+            return requests;
+        }
+
+        public static bool AreUsersFriends(int userID, int otherID, AbstractDataProvider provider)
+        {
+            var friends = GetFriends(userID, provider).Where(x => x.IsAccepted);
+            return friends.Any(x => x.SenderId == userID && x.ReceiverId == otherID) || friends.Any(x => x.ReceiverId == userID && x.SenderId == otherID);
+        }
+
         public static List<SpecialAttendanceInfo> GetSpecialAttendanceData(int userID, AbstractDataProvider provider)
         {
             var rewards = provider.ExecuteQuery<SpecialAttendanceInfo>($"SELECT * FROM special_attendance_rewards WHERE user_id = {provider.Parameter}", userID);

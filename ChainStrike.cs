@@ -158,6 +158,9 @@ namespace CSPS
                     case ChainStrike.RequestType.SetRefreshServerInfo:
                         result = HandleRequestInternal(new SetRefreshServerInfo(), headersJson, bodyJson);
                         break;
+                    case ChainStrike.RequestType.StartDungeon:
+                        result = HandleRequestInternal(new StartDungeon(), headersJson, bodyJson);
+                        break;
                     default:
                         result = JsonConvert.SerializeObject(new AbstractResponse<ErrorResponse>()
                         {
@@ -215,9 +218,15 @@ namespace CSPS
 
             var response = handler.HandleRequest(request, _provider);
 
-            if (response.UserID != 0)
+            var userID = 0;
+            if (userID == 0 && request.Token != null)
+                userID = request.Token.User_Id;
+
+            if (userID != 0)
             {
-                response.Goods = ItemManager.GetGoodsByUserID(response.UserID, _provider);
+                // try to update any goods which are updated by time (e.g. tickets)
+                ItemManager.CheckUpdateGoodsByTimestamp(userID, _provider);
+                response.Goods = ItemManager.GetGoodsByUserID(userID, _provider);
             }
 
             return JsonConvert.SerializeObject(response, serializer);

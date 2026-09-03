@@ -246,6 +246,120 @@ namespace CSPS.Manager
         public static List<EquipmentData.OptionRateData> EquipmentOptionRates => _equipmentOptionRates;
         public static List<EquipmentData.OptionData> EquipmentOptions => _equipmentOptions;
 
+        private static Dictionary<int, DungeonStageData> _dungeonStages = null;
+        public static Dictionary<int, DungeonStageData> DungeonStages
+        {
+            get
+            {
+                if (_dungeonStages == null)
+                {
+                    _dungeonStages = new();
+                    var content = LoadCSV("Bundles/dungeon_stage.txt");
+                    foreach (var item in content)
+                    {
+                        _dungeonStages[int.Parse(item[0])] = new()
+                        {
+                            id = int.Parse(item[0]),
+                            chapterId = int.Parse(item[1]),
+                            season = int.Parse(item[2]),
+                            prevStage = int.Parse(item[9]),
+                            nextStage = int.Parse(item[10]),
+                            ticketType = int.Parse(item[19]),
+                            ticketValue = int.Parse(item[20]),
+                            loseGold = int.Parse(item[33]),
+                            winGold = int.Parse(item[34]),
+                            winMoonstones = int.Parse(item[35]),
+                            loseCharacterExp = int.Parse(item[29]),
+                            winCharacterExp = int.Parse(item[30]),
+                            loseUserExp = int.Parse(item[31]),
+                            winUserExp = int.Parse(item[32]),
+                            winTickets = int.Parse(item[36]),
+                            additionalReward1 = int.Parse(item[37]),
+                            additionalReward2 = int.Parse(item[38]),
+                            additionalReward3 = int.Parse(item[39]),
+                            sRankReward = int.Parse(item[40]),
+                            clearMissionId = int.Parse(item[24]),
+                            rankMissionId = int.Parse(item[25])
+                        };
+                    }
+                }
+                return _dungeonStages;
+            }
+        }
+
+        private static Dictionary<int, DungeonChapterData> _dungeonChapters = null;
+        public static Dictionary<int, DungeonChapterData> DungeonChapters
+        {
+            get
+            {
+                if (_dungeonChapters == null)
+                {
+                    _dungeonChapters = new();
+                    var content = LoadCSV("Bundles/dungeon_chapter.txt");
+                    foreach (var item in content)
+                    {
+                        _dungeonChapters[int.Parse(item[0])] = new()
+                        {
+                            id = int.Parse(item[0]),
+                            grade = int.Parse(item[2]),
+                            type = int.Parse(item[3])
+                        };
+                    }
+                }
+                return _dungeonChapters;
+            }
+        }
+
+        private static Dictionary<int, UserLevelData> _userLevels = null;
+        public static Dictionary<int, UserLevelData> UserLevels
+        {
+            get
+            {
+                if (_userLevels == null)
+                {
+                    _userLevels = new();
+                    var content = LoadCSV("Bundles/user_level.txt");
+                    foreach (var item in content)
+                    {
+                        _userLevels[int.Parse(item[0])] = new()
+                        {
+                            level = int.Parse(item[0]),
+                            maxLevel = int.Parse(item[1]),
+                            nextLevelExp = int.Parse(item[2]),
+                            maxPveTickets = int.Parse(item[3]),
+                            maxPvpTickets = int.Parse(item[4])
+                        };
+                    }
+                }
+                return _userLevels;
+            }
+        }
+
+        private static Dictionary<(int, int), GameData> _gameData = null;
+        public static Dictionary<(int, int), GameData> GameData
+        {
+            get
+            {
+                if (_gameData == null)
+                {
+                    _gameData = new();
+                    var content = LoadCSV("Bundles/game.txt");
+                    foreach (var item in content)
+                    {
+                        _gameData[(int.Parse(item[0]), int.Parse(item[1]))] = new()
+                        {
+                            tableId = int.Parse(item[0]),
+                            dataType = int.Parse(item[1]),
+                            value01 = int.Parse(item[2]),
+                            value02 = int.Parse(item[3]),
+                            value03 = int.Parse(item[4])
+                        };
+                    }
+                }
+                return _gameData;
+            }
+        }
+
         private static List<List<string>> LoadCSV(string filename)
         {
             var result = new List<List<string>>();

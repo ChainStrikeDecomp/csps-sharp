@@ -26,5 +26,7 @@ namespace CSPS
         public static bool RandomChoice(int weight) => (_rand.NextDouble() * 100) <= weight;
 
         public static long GetTimestamp() => (DateTime.UtcNow - DateTime.UnixEpoch).Ticks;
+
+        public static int GetShortTimestamp() => (int)DateTimeOffset.UtcNow.ToUnixTimeSeconds();
     }
 }

@@ -1,0 +1,13 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace CSPS.Shared;
+
+public class GameConstants
+{
+    public const int GAME_DATA_PVE_TICKET_INTERVAL = 200104;
+    public const int GAME_DATA_PVP_TICKET_INTERVAL = 200103;
+}

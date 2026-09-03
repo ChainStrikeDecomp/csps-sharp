@@ -4,13 +4,9 @@ namespace CSPS.Data.DBO
     {
         public int UserID { get; set; }
         public int StageID { get; set; }
-        public int StageGrade { get; set; }
-        public int ChapterID { get; set; }
         public int BestTurnCount { get; set; }
         public int BestClearTime { get; set; }
         public int ClearRank { get; set; }
-        public int RankRewardItemID { get; set; }
-        public int FirstClearReward { get; set; }
         public string DungeonUniqueKey { get; set; }
     }
 
