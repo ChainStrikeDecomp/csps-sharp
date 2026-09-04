@@ -15,7 +15,7 @@ namespace CSPS.Data.Response
         public List<CharacterInfo> StageCharList { get; set; }
         public int EventGoodsType { get; set; }
         public List<RewardItem> AdditionalRewardList { get; set; }
-        public RewardItem SRankRewardItem { get; set; }
+        public RewardItem sRankRewardItem { get; set; }
         public RewardItem FirstClearReward { get; set; }
         public List<RewardItem> DailyMissionRewardList { get; set; }
         public List<RewardItem> RewardItemList { get; set; }

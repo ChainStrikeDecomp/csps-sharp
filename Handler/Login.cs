@@ -29,6 +29,8 @@ namespace CSPS.Handler
             var gameUser = UserManager.GetGameUserByHiveID(request.Data.Params.UserID, provider);
             var gameToken = AuthManager.DoAuthExchange(request.Data.Params.AccessToken, gameUser);
 
+            if (string.IsNullOrEmpty(gameUser.Nickname)) isNewUser = true;
+
             var userInfo = new CombinedUserInfo(UserManager.GetHiveUser(request.Data.Params.UserID, provider), gameUser);
             var guildInfo = new GuildUserInfo(userInfo, GuildManager.GetGuildInfoByUserID(gameUser.UserID, provider));
             var characters = CharacterManager.GetCharacters(gameUser.UserID, provider);

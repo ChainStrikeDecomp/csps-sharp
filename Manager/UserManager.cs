@@ -79,7 +79,11 @@ namespace CSPS.Manager
 
                 // create guardian mission info.
                 // TODO: these should probably come from some server config option instead of having hardcoded reward ID and start/end times.
-                MissionManager.CreateGuardianMission(gameUserID, 1019, 1, 0, int.MaxValue, provider);
+                var timestamp = CSPSUtil.GetTimestamp(DateTime.UtcNow.AddYears(5));
+                MissionManager.CreateGuardianMission(gameUserID, 1019, 1, 0, timestamp, provider);
+
+                // create magic shop details
+                CreateMagicShopData(gameUserID, provider);
 
                 return true;
             }
@@ -241,6 +245,12 @@ namespace CSPS.Manager
         {
             var shop = provider.ExecuteQuery<MagicShopInfo>($"SELECT * FROM magic_shop WHERE user_id = {provider.Parameter}", userID);
             return shop[0];
+        }
+
+        public static void CreateMagicShopData(int userID, AbstractDataProvider provider)
+        {
+            var timestamp = CSPSUtil.GetTimestamp();
+            provider.ExecuteQuery<MagicShopInfo>($"INSERT INTO magic_shop (user_id, slot_count, update_time) VALUES ({provider.Parameter}, {provider.Parameter}, {provider.Parameter})", userID, 4, timestamp);
         }
 
         public static List<UserBoostInfo> GetActiveBoosts(int userID, AbstractDataProvider provider)

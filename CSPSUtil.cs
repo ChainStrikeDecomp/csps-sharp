@@ -29,6 +29,8 @@ namespace CSPS
 
         public static long GetTimestamp() => (DateTime.UtcNow - DateTime.UnixEpoch).Ticks;
 
+        public static long GetTimestamp(DateTime time) => (time - DateTime.UnixEpoch).Ticks;
+
         public static long GetMidnightTimestamp() => (DateTime.UtcNow.Date - DateTime.UnixEpoch).Ticks;
 
         public static int GetShortTimestamp() => (int)DateTimeOffset.UtcNow.ToUnixTimeSeconds();

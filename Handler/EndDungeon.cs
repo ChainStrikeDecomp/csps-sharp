@@ -63,7 +63,7 @@ namespace CSPS.Handler
                 StageCharList = new(),
                 EventGoodsType = 0,
                 AdditionalRewardList = new(),
-                SRankRewardItem = null,
+                sRankRewardItem = null,
                 FirstClearReward = null,
                 DailyMissionRewardList = new(), // this field is unknown.
                 RewardItemList = new(),
@@ -187,7 +187,7 @@ namespace CSPS.Handler
                 if (nextReward.value != 0)
                 {
                     var rewardData = UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
-                    result.SRankRewardItem = new()
+                    result.sRankRewardItem = new()
                     {
                         RewardId = 0,
                         ItemType = nextReward.type,

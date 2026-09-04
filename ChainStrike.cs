@@ -113,7 +113,7 @@ namespace CSPS
                         // extension for Hive forging
                         result = HandleRequestInternal(new GetAuthServer(), headersJson, bodyJson, authenticated: false);
                         break;
-                    case ChainStrike.RequestType.SetUserNickName:
+                    case ChainStrike.RequestType.SetUserNickname:
                         result = HandleRequestInternal(new SetUserNickName(), headersJson, bodyJson);
                         break; 
                     case ChainStrike.RequestType.GetStageClearList:
@@ -260,7 +260,7 @@ namespace CSPS
             CheckPatch,
             GetAuthServer,
             Login,
-            SetUserNickName,
+            SetUserNickname,
             GetStageClearList,
             GetChatServerInfo,
             GmsNoticeFix,
