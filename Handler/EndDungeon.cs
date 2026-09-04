@@ -1,0 +1,365 @@
+﻿using CSPS.Data.DBO;
+using CSPS.Data.Request;
+using CSPS.Data.Response;
+using CSPS.Manager;
+using CSPS.Shared;
+using GenHTTP.Api.Protocol;
+using GenHTTP.Engine.Shared.Types;
+using System.Security.Cryptography;
+
+namespace CSPS.Handler
+{
+    public class EndDungeon : GenericHandler<EndDungeonRequest, EndDungeonResponse>
+    {
+        public override AbstractResponse<EndDungeonResponse> HandleRequest(AbstractRequest<EndDungeonRequest> request, AbstractDataProvider provider)
+        {
+            if (!CSVManager.DungeonStages.ContainsKey(request.Data.Params.StageId))
+            {
+                return new()
+                {
+                    ErrorCode = (int)ESERVER_ERROR_CUSTOM_ACTION_AND_RESTART.GAME_DATA_NOT_EXIST
+                };
+            }
+
+            // check character ownership
+            var playerCharacters = CharacterManager.GetCharacters(request.Token.User_Id, provider);
+            if (request.Data.Params.CharUidList.Any(x => !playerCharacters.Exists(y => y.UID == x)))
+            {
+                return new()
+                {
+                    ErrorCode = (int)ESERVER_ERROR_CUSTOM_ACTION_AND_RESTART.GAME_DATA_NOT_EXIST
+                };
+            }
+
+            // check friend ownership
+            if (request.Data.Params.FriendCharUid != 0)
+            {
+                if (!UserManager.AreUsersFriends(request.Token.User_Id, request.Data.Params.FriendUserId, provider))
+                {
+                    return new()
+                    {
+                        ErrorCode = (int)ESERVER_ERROR_CUSTOM_ACTION_AND_RESTART.GAME_DATA_NOT_EXIST
+                    };
+                }
+
+                var friendCharacters = CharacterManager.GetCharacters(request.Data.Params.FriendUserId, provider);
+                if (!friendCharacters.Exists(y => y.UID == request.Data.Params.FriendCharUid))
+                {
+                    return new()
+                    {
+                        ErrorCode = (int)ESERVER_ERROR_CUSTOM_ACTION_AND_RESTART.GAME_DATA_NOT_EXIST
+                    };
+                }
+            }
+
+            var result = new EndDungeonResponse()
+            {
+                DungeonEnterLimitLogObj = null,
+                StoryRemainReward = 0,
+                GmsHotTimeEventList = new(),
+                BoosterList = new(),
+                DungeonClearRank = 0,
+                DungeonStageInfo = null,
+                StageCharList = new(),
+                EventGoodsType = 0,
+                AdditionalRewardList = new(),
+                SRankRewardItem = null,
+                FirstClearReward = null,
+                DailyMissionRewardList = new(), // this field is unknown.
+                RewardItemList = new(),
+                UserExp = 0,
+                UserLevel = 0
+            };
+
+            var playerDetails = UserManager.GetGameUserByUserID(request.Token.User_Id, provider);
+            var dungeonDetails = DungeonManager.GetStageProgressInfo(request.Data.Params.DungeonUniqueKey, provider);
+            var clearDetails = DungeonManager.GetStageClearInfoByUserID(request.Token.User_Id, dungeonDetails.StageID, provider);
+            // check this dungeon exists and is not ended.
+            if (dungeonDetails.DungeonUniqueKey != request.Data.Params.DungeonUniqueKey || dungeonDetails.EndTime != 0 || dungeonDetails.StageID != request.Data.Params.StageId || clearDetails == null)
+            {
+                return new()
+                {
+                    ErrorCode = (int)ESERVER_ERROR_CUSTOM_ACTION_AND_RESTART.GAME_DATA_NOT_EXIST
+                };
+            }
+
+            var stageDetails = CSVManager.DungeonStages[dungeonDetails.StageID];
+            var chapterDetails = CSVManager.DungeonChapters[stageDetails.chapterId];
+            var clearMissions = CSVManager.DungeonClearMissions.Where(x => x.id == stageDetails.clearMissionId);
+            var rankMissions = CSVManager.DungeonRankMissions.Where(x => x.id == stageDetails.rankMissionId);
+
+            // check if the stage was a) cleared, and b) s-ranked
+            var isWin = clearMissions.All(x => request.Data.Params.ClearMissionList.Contains(x.clearType));
+            var isSRank = rankMissions.All(x => request.Data.Params.RankMissionList.Contains(x.type));
+
+            // grant exp to characters which participated, based on win or lose
+            var characterExpGain = isWin ? stageDetails.winCharacterExp : stageDetails.loseCharacterExp;
+            characterExpGain = characterExpGain / request.Data.Params.CharUidList.Count;
+            foreach (var uid in request.Data.Params.CharUidList)
+            {
+                var character = CharacterManager.GetCharacterByID(uid, provider);
+                var characterDetails = CSVManager.Characters[character.ID];
+                var experienceDetails = CSVManager.CharacterLevels.First(x => x.grade == characterDetails.currentGrade && x.level == character.Level);
+
+                // increase the character's level each time they reach an exp threshold.
+                character.Exp += characterExpGain;
+                while(character.Exp >= experienceDetails.nextLevelExp)
+                {
+                    // check if the level is maxed for the current grade.
+                    if (experienceDetails.nextLevelExp == 0)
+                    {
+                        character.Exp = 0;
+                        break;
+                    }
+
+                    // increase level, remove required exp
+                    character.Exp -= experienceDetails.nextLevelExp;
+                    character.Level += 1;
+                    experienceDetails = CSVManager.CharacterLevels.First(x => x.grade == characterDetails.currentGrade && x.level == character.Level);
+                }
+
+                // update
+                CharacterManager.SetCharacterExperience(uid, character.Level, character.Exp, provider);
+                result.StageCharList.Add(character);
+            }
+
+            // grant the base gold amount
+            var goldReward = isWin ? stageDetails.winGold : stageDetails.loseGold;
+            result.RewardItemList.Add(new()
+            {
+                RewardId = 0,
+                ItemType = ItemConstants.GOODS_GOLD,
+                ItemId = 0,
+                ItemIndex = -1,
+                RewardItemObjList = new() 
+                {
+                    new RewardItem.Object()
+                    {
+                        ItemId = 0,
+                        Count = goldReward
+                    }
+                }
+            });
+            ItemManager.UpdateGoods(request.Token.User_Id, ItemConstants.GOODS_GOLD, goldReward, provider);
+
+            // grant moonstones/tickets based on win and random chance
+            if (isWin && stageDetails.winMoonstones != 0)
+            {
+                var rewardDetail = CSVManager.Rewards.Where(x => x.id == stageDetails.winMoonstones).ToList();
+                var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
+                if (nextReward.value != 0)
+                {
+                    var rewardData = UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
+                    result.RewardItemList.Add(new()
+                    {
+                        RewardId = 0,
+                        ItemType = ItemConstants.GOODS_ELYON,
+                        ItemId = 0,
+                        ItemIndex = -1,
+                        RewardItemObjList = new() { rewardData }
+                    });
+                }
+            }
+
+            if (isWin && stageDetails.winTickets != 0)
+            {
+                var rewardDetail = CSVManager.Rewards.Where(x => x.id == stageDetails.winTickets).ToList();
+                var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
+                if (nextReward.value != 0)
+                {
+                    var rewardData = UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
+                    result.RewardItemList.Add(new()
+                    {
+                        RewardId = 0,
+                        ItemType = stageDetails.ticketType,
+                        ItemId = 0,
+                        ItemIndex = -1,
+                        RewardItemObjList = new() { rewardData }
+                    });
+                }
+            }
+
+            // check if s-rank reward has been granted previously. if not, grant it now.
+            if (isWin && isSRank && clearDetails.ClearRank < 3 && stageDetails.sRankReward != 0)
+            {
+                var rewardDetail = CSVManager.Rewards.Where(x => x.id == stageDetails.sRankReward).ToList();
+                var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
+                if (nextReward.value != 0)
+                {
+                    var rewardData = UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
+                    result.SRankRewardItem = new()
+                    {
+                        RewardId = 0,
+                        ItemType = nextReward.type,
+                        ItemId = 0,
+                        ItemIndex = -1,
+                        RewardItemObjList = new() { rewardData }
+                    };
+                }
+            }
+
+            // calculate rank based on missions cleared
+            var clearRank = isWin ? 1 : 0;
+            clearRank += request.Data.Params.RankMissionList.Count;
+            result.DungeonClearRank = Math.Clamp(clearRank, 0, 3);
+
+            // TODO: check if we need to provide first clear reward
+            // there's no indication of what this is supposed to be. maybe a dead feature?
+
+            // grant user exp
+            var userExpGain = isWin ? stageDetails.winUserExp : stageDetails.loseUserExp;
+            var userExperienceDetails = CSVManager.UserLevels[playerDetails.Level];
+
+            // increase the character's level each time they reach an exp threshold.
+            playerDetails.Exp += userExpGain;
+            while (playerDetails.Exp >= userExperienceDetails.nextLevelExp)
+            {
+                // check if the level is maxed for the current grade.
+                if (userExperienceDetails.nextLevelExp == 0)
+                {
+                    playerDetails.Exp = 0;
+                    break;
+                }
+
+                // increase level, remove required exp
+                playerDetails.Exp -= userExperienceDetails.nextLevelExp;
+                playerDetails.Level += 1;
+
+                userExperienceDetails = CSVManager.UserLevels[playerDetails.Level];
+                UserManager.SetTickets(request.Token.User_Id, userExperienceDetails.maxPveTickets, userExperienceDetails.maxPvpTickets, provider);
+            }
+
+            // update
+            UserManager.SetExperience(request.Token.User_Id, playerDetails.Level, playerDetails.Exp, provider);
+
+            result.UserLevel = playerDetails.Level;
+            result.UserExp = playerDetails.Exp;
+
+            // grant any additional rewards
+            result.AdditionalRewardList = new List<RewardItem>();
+            if (isWin && stageDetails.additionalReward1 != 0)
+            {
+                var rewardDetail = CSVManager.Rewards.Where(x => x.id == stageDetails.additionalReward1).ToList();
+                var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
+                if (nextReward.value != 0)
+                {
+                    var rewardData = UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
+                    result.AdditionalRewardList.Add(new()
+                    {
+                        RewardId = 0,
+                        ItemType = nextReward.type,
+                        ItemId = 0,
+                        ItemIndex = -1,
+                        RewardItemObjList = new() { rewardData }
+                    });
+                }
+            }
+            if (isWin && stageDetails.additionalReward2 != 0)
+            {
+                var rewardDetail = CSVManager.Rewards.Where(x => x.id == stageDetails.additionalReward2).ToList();
+                var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
+                if (nextReward.value != 0)
+                {
+                    var rewardData = UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
+                    result.AdditionalRewardList.Add(new()
+                    {
+                        RewardId = 0,
+                        ItemType = nextReward.type,
+                        ItemId = 0,
+                        ItemIndex = -1,
+                        RewardItemObjList = new() { rewardData }
+                    });
+                }
+            }
+            if (isWin && stageDetails.additionalReward3 != 0)
+            {
+                var rewardDetail = CSVManager.Rewards.Where(x => x.id == stageDetails.additionalReward3).ToList();
+                var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
+                if (nextReward.value != 0)
+                {
+                    var rewardData = UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
+                    result.AdditionalRewardList.Add(new()
+                    {
+                        RewardId = 0,
+                        ItemType = nextReward.type,
+                        ItemId = 0,
+                        ItemIndex = -1,
+                        RewardItemObjList = new() { rewardData }
+                    });
+                }
+            }
+
+            // event goods - TODO
+            var turnCount = Math.Min(request.Data.Params.StageTurnCount + 1, clearDetails.BestTurnCount);
+            if (clearDetails.BestTurnCount == 0) turnCount = request.Data.Params.StageTurnCount;
+
+            var timestamp = CSPSUtil.GetShortTimestamp();
+            var clearTime = timestamp - dungeonDetails.StartTime;
+            var bestClearTime = Math.Min(clearTime, clearDetails.BestClearTime);
+            if (clearDetails.BestClearTime == 0) bestClearTime = clearTime;
+
+            DungeonManager.CompleteDungeon(request.Data.Params.DungeonUniqueKey, turnCount, Math.Max(result.DungeonClearRank, clearDetails.ClearRank), (int)bestClearTime, provider);
+
+            // refetch clear and progress details
+            dungeonDetails = DungeonManager.GetStageProgressInfo(request.Data.Params.DungeonUniqueKey, provider);
+            clearDetails = DungeonManager.GetStageClearInfoByUserID(request.Token.User_Id, dungeonDetails.StageID, provider);
+
+            // TODO: update limits if this dungeon has a limit.
+            var dungeonLimits = DungeonManager.GetDungeonLimitsByUserID(request.Token.User_Id, provider);
+            if (dungeonLimits.Any(x => x.LimitID == chapterDetails.limitId))
+            {
+                var limit = dungeonLimits.First(x => x.LimitID == chapterDetails.limitId);
+                result.DungeonEnterLimitLogObj = new()
+                {
+                    LimitId = limit.LimitID,
+                    LimitCount = limit.LimitCount,
+                    PurchaseCount = limit.PurchaseCount,
+                    ResetTime = limit.ResetTime
+                };
+            }
+
+            var serverEventsList = ServiceManager.GetHotTimeEvents(provider);
+            foreach (var timedEvent in serverEventsList)
+            {
+                result.GmsHotTimeEventList.Add(new()
+                {
+                    Idx = timedEvent.Id,
+                    DungeonChapterType = timedEvent.ChapterType,
+                    EventType = timedEvent.EventType,
+                    StartTime = timedEvent.StartTime,
+                    EndTime = timedEvent.EndTime
+                });
+            }
+
+            var boosterData = UserManager.GetActiveBoosts(request.Token.User_Id, provider);
+            foreach (var booster in boosterData)
+            {
+                result.BoosterList.Add(new()
+                {
+                    BoosterType = booster.BoosterType,
+                    StartTime = booster.StartTime,
+                    EndTime = booster.EndTime
+                });
+            }
+
+            result.DungeonStageInfo = new()
+            {
+                DungeonUniqueKey = dungeonDetails.DungeonUniqueKey,
+                ChapterId = stageDetails.chapterId,
+                StageId = stageDetails.id,
+                StageGrade = chapterDetails.grade,
+                BestTurnCount = clearDetails.BestTurnCount,
+                ClearRank = clearDetails.ClearRank,
+                BestClearTime = clearDetails.BestClearTime,
+                StartTime = (int)dungeonDetails.StartTime,
+                EndTime = (int)dungeonDetails.EndTime
+            };
+
+            return new()
+            {
+                ErrorCode = (int)ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK,
+                Result = result
+            };
+        }
+    }
+}

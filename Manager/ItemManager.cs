@@ -62,7 +62,7 @@ namespace CSPS.Manager
 
         public static void UpdateGoods(int userID, int itemID, int count, AbstractDataProvider provider)
         {
-            var itemName = CSVManager.Goods[itemID].name;
+            var itemName = CSPSUtil.MakeGoodsName(itemID);
             provider.ExecuteQueryNoResult($"UPDATE goods SET {itemName} = {itemName} + {provider.Parameter} WHERE user_id = {provider.Parameter}", count, userID);
         }
 

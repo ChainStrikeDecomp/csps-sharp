@@ -161,6 +161,12 @@ namespace CSPS
                     case ChainStrike.RequestType.StartDungeon:
                         result = HandleRequestInternal(new StartDungeon(), headersJson, bodyJson);
                         break;
+                    case ChainStrike.RequestType.EndDungeon:
+                        result = HandleRequestInternal(new EndDungeon(), headersJson, bodyJson);
+                        break;
+                    case ChainStrike.RequestType.GetSpecialAttendanceReward:
+                        result = HandleRequestInternal(new GetSpecialAttendanceReward(), headersJson, bodyJson);
+                        break;
                     default:
                         result = JsonConvert.SerializeObject(new AbstractResponse<ErrorResponse>()
                         {
@@ -265,13 +271,13 @@ namespace CSPS
             GetBattleDeck,
             GetHiveAuthServer,
             SetTutorial,
-
             GetGuardianMissionInfo,
             SetRefreshLobbyInfo,
             SetRefreshSpecialMissionInfo,
             SetRefreshServerInfo,
             StartDungeon,
-            EndDungeon
+            EndDungeon,
+            GetSpecialAttendanceReward
         }
     }
 }

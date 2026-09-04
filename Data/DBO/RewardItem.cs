@@ -8,7 +8,8 @@ namespace CSPS.Data.DBO
         public int ItemType { get; set; }
         public int ItemId { get; set; }
         public int ItemIndex { get; set; }
-        public List<RewardItem.Object> RewardItemObjList { get; set; }
+        // this can be an item, character, equipment, or costume.
+        public List<object> RewardItemObjList { get; set; }
 
         public class Object
         {

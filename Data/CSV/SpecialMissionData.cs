@@ -12,4 +12,5 @@ public class SpecialMissionData
     public int clearValue;
     public int rewardId;
     public int packageId;
+    public int day;
 }

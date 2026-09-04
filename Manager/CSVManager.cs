@@ -75,6 +75,31 @@ namespace CSPS.Manager
             }
         }
 
+        private static List<PackageData> _packages = null;
+        public static List<PackageData> Packages
+        {
+            get
+            {
+                if (_packages == null)
+                {
+                    _packages = new();
+                    var content = LoadCSV("Bundles/package.txt");
+                    foreach (var item in content)
+                    {
+                        _packages.Add(new()
+                        {
+                            id = int.Parse(item[0]),
+                            rewardId = int.Parse(item[1]),
+                            rewardValue = int.Parse(item[2]),
+                            quantity = int.Parse(item[3]),
+                            randomBoxId = int.Parse(item[6])
+                        });
+                    }
+                }
+                return _packages;
+            }
+        }
+
         private static Dictionary<int, CharacterData> _characters = null;
         public static Dictionary<int, CharacterData> Characters
         {
@@ -175,7 +200,8 @@ namespace CSPS.Manager
                             id = int.Parse(item[0]),
                             clearValue = int.Parse(item[1]),
                             rewardId = int.Parse(item[6]),
-                            packageId = int.Parse(item[7])
+                            packageId = int.Parse(item[7]),
+                            day = int.Parse(item[9])
                         });
                     }
                 }
@@ -266,20 +292,20 @@ namespace CSPS.Manager
                             nextStage = int.Parse(item[10]),
                             ticketType = int.Parse(item[19]),
                             ticketValue = int.Parse(item[20]),
-                            loseGold = int.Parse(item[33]),
-                            winGold = int.Parse(item[34]),
-                            winMoonstones = int.Parse(item[35]),
-                            loseCharacterExp = int.Parse(item[29]),
-                            winCharacterExp = int.Parse(item[30]),
-                            loseUserExp = int.Parse(item[31]),
-                            winUserExp = int.Parse(item[32]),
-                            winTickets = int.Parse(item[36]),
-                            additionalReward1 = int.Parse(item[37]),
-                            additionalReward2 = int.Parse(item[38]),
-                            additionalReward3 = int.Parse(item[39]),
-                            sRankReward = int.Parse(item[40]),
-                            clearMissionId = int.Parse(item[24]),
-                            rankMissionId = int.Parse(item[25])
+                            loseGold = int.Parse(item[38]),
+                            winGold = int.Parse(item[39]),
+                            winMoonstones = int.Parse(item[40]),
+                            loseCharacterExp = int.Parse(item[34]),
+                            winCharacterExp = int.Parse(item[35]),
+                            loseUserExp = int.Parse(item[36]),
+                            winUserExp = int.Parse(item[37]),
+                            winTickets = int.Parse(item[41]),
+                            additionalReward1 = int.Parse(item[42]),
+                            additionalReward2 = int.Parse(item[43]),
+                            additionalReward3 = int.Parse(item[44]),
+                            sRankReward = int.Parse(item[45]),
+                            clearMissionId = int.Parse(item[29]),
+                            rankMissionId = int.Parse(item[30])
                         };
                     }
                 }
@@ -302,11 +328,61 @@ namespace CSPS.Manager
                         {
                             id = int.Parse(item[0]),
                             grade = int.Parse(item[2]),
-                            type = int.Parse(item[3])
+                            type = int.Parse(item[3]),
+                            limitId = int.Parse(item[19])
                         };
                     }
                 }
                 return _dungeonChapters;
+            }
+        }
+
+        private static List<DungeonRankMissionData> _dungeonRankMissions = null;
+        public static List<DungeonRankMissionData> DungeonRankMissions
+        {
+            get
+            {
+                if (_dungeonRankMissions == null)
+                {
+                    _dungeonRankMissions = new();
+                    var content = LoadCSV("Bundles/dungeon_rank_mission.txt");
+                    foreach (var item in content)
+                    {
+                        _dungeonRankMissions.Add(new()
+                        {
+                            id = int.Parse(item[0]),
+                            type = int.Parse(item[1]),
+                            turnLimit = int.Parse(item[2]),
+                            value1 = int.Parse(item[3]),
+                            value2 = int.Parse(item[4])
+                        });
+                    }
+                }
+                return _dungeonRankMissions;
+            }
+        }
+
+        private static List<DungeonClearMissionData> _dungeonClearMissions = null;
+        public static List<DungeonClearMissionData> DungeonClearMissions
+        {
+            get
+            {
+                if (_dungeonClearMissions == null)
+                {
+                    _dungeonClearMissions = new();
+                    var content = LoadCSV("Bundles/dungeon_clear_mission.txt");
+                    foreach (var item in content)
+                    {
+                        _dungeonClearMissions.Add(new()
+                        {
+                            id = int.Parse(item[0]),
+                            roundNumber = int.Parse(item[1]),
+                            clearType = int.Parse(item[2]),
+                            defeatType = int.Parse(item[3])
+                        });
+                    }
+                }
+                return _dungeonClearMissions;
             }
         }
 
@@ -332,6 +408,29 @@ namespace CSPS.Manager
                     }
                 }
                 return _userLevels;
+            }
+        }
+
+        private static List<CharacterLevelData> _charLevels = null;
+        public static List<CharacterLevelData> CharacterLevels
+        {
+            get
+            {
+                if (_charLevels == null)
+                {
+                    _charLevels = new();
+                    var content = LoadCSV("Bundles/char_exp.txt");
+                    foreach (var item in content)
+                    {
+                        _charLevels.Add(new()
+                        {
+                            grade = int.Parse(item[0]),
+                            level = int.Parse(item[1]),
+                            nextLevelExp = int.Parse(item[2])
+                        });
+                    }
+                }
+                return _charLevels;
             }
         }
 

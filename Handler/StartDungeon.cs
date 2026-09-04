@@ -69,15 +69,18 @@ namespace CSPS.Handler
 
             var result = new StartDungeonResponse()
             {
-                DungeonUniqueKey = clearDetails.DungeonUniqueKey,
-                ChapterId = stageDetails.chapterId,
-                StageId = request.Data.Params.StageId,
-                StageGrade = chapterDetails.grade,
-                BestTurnCount = clearDetails.BestTurnCount,
-                ClearRank = clearDetails.ClearRank,
-                BestClearTime = clearDetails.BestClearTime,
-                StartTime = progressDetails.StartTime,
-                EndTime = progressDetails.EndTime
+                DungeonStageInfo = new()
+                {
+                    DungeonUniqueKey = clearDetails.DungeonUniqueKey,
+                    ChapterId = stageDetails.chapterId,
+                    StageId = request.Data.Params.StageId,
+                    StageGrade = chapterDetails.grade,
+                    BestTurnCount = clearDetails.BestTurnCount,
+                    ClearRank = clearDetails.ClearRank,
+                    BestClearTime = clearDetails.BestClearTime,
+                    StartTime = (int)progressDetails.StartTime,
+                    EndTime = (int)progressDetails.EndTime
+                }
             };
             return new()
             {

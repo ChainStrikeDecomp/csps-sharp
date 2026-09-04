@@ -17,6 +17,21 @@ namespace CSPS.Handler
             var guildMemberInfo = GuildManager.GetGuildMemberInfo(request.Token.User_Id, provider);
 
             var specialAttendanceData = UserManager.GetSpecialAttendanceData(request.Token.User_Id, provider);
+            // update special attendance data if we've reached the next day, or if there is no attendance data
+            if (specialAttendanceData.Count == 0)
+            {
+                specialAttendanceData.Add(UserManager.AddSpecialAttendanceData(request.Token.User_Id, CSVManager.SpecialMissions.Find(x => x.id == 1012 && x.day == 1), provider));
+            }
+            else
+            {
+                var mostRecentAttendanceData = specialAttendanceData.MaxBy(x => x.AttendanceDay);
+                var startTimestamp = CSPSUtil.GetMidnightTimestamp();
+                if (mostRecentAttendanceData != null && mostRecentAttendanceData.RewardReceived && mostRecentAttendanceData.AttendanceDay != 7 && mostRecentAttendanceData.UpdateTime < startTimestamp)
+                {
+                    specialAttendanceData.Add(UserManager.AddSpecialAttendanceData(request.Token.User_Id, CSVManager.SpecialMissions.Find(x => x.id == 1012 && x.day == mostRecentAttendanceData.AttendanceDay + 1), provider));
+                }
+            }
+
             var magicShopData = UserManager.GetMagicShopData(request.Token.User_Id, provider);
             var boosterData = UserManager.GetActiveBoosts(request.Token.User_Id, provider);
 

@@ -50,6 +50,11 @@ namespace CSPS.Manager
             return results[0];
         }
 
+        public static void SetCharacterExperience(int characterID, int level, int experience, AbstractDataProvider provider)
+        {
+            provider.ExecuteQueryNoResult($"UPDATE characters SET level = {provider.Parameter}, exp = {provider.Parameter} WHERE uid = {provider.Parameter}", level, experience, characterID);
+        }
+
         public static List<CharacterEquipmentInfo> GetCharacterEquipmentByUserID(int userID, AbstractDataProvider provider)
         {
             return provider.ExecuteQuery<CharacterEquipmentInfo>($"SELECT * FROM character_equipment INNER JOIN characters ON characters.uid = character_equipment.uid WHERE characters.owner_id = {provider.Parameter}", userID);

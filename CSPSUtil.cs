@@ -1,3 +1,5 @@
+using CSPS.Manager;
+
 namespace CSPS
 {
     public class CSPSUtil
@@ -27,6 +29,27 @@ namespace CSPS
 
         public static long GetTimestamp() => (DateTime.UtcNow - DateTime.UnixEpoch).Ticks;
 
+        public static long GetMidnightTimestamp() => (DateTime.UtcNow.Date - DateTime.UnixEpoch).Ticks;
+
         public static int GetShortTimestamp() => (int)DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+
+        public static string MakeGoodsName(int itemID)
+        {
+            var goodsName = CSVManager.Goods[itemID].name;
+            if (itemID == 30)
+            {
+                goodsName = "fourstar_summon_ticket";
+            }
+            else if (itemID == 43)
+            {
+                goodsName = "fivestar_select_summon_ticket";
+            }
+            else if (itemID == 52)
+            {
+                goodsName = "fourstar_select_summon_ticket";
+            }
+
+            return goodsName;
+        }
     }
 }

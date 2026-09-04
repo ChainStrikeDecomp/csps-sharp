@@ -155,7 +155,7 @@ namespace CSPS.Manager
             provider.ExecuteQueryNoResult($"UPDATE game_users SET nickname = {provider.Parameter} where user_id = {provider.Parameter}", nickname, userID);
         }
 
-        public static RewardItem.Object GrantReward(int userID, RewardData reward, AbstractDataProvider provider)
+        public static object GrantReward(int userID, RewardData reward, AbstractDataProvider provider)
         {
             var itemType = reward.type;
             var itemId = reward.output;
@@ -164,20 +164,20 @@ namespace CSPS.Manager
             switch(itemType)
             {
                 case ItemConstants.GOODS_CHAR:
-                    CharacterManager.CreateCharacter(userID, itemId, provider);
-                    break;
+                    var characterId = CharacterManager.CreateCharacter(userID, itemId, provider);
+                    return CharacterManager.GetCharacterByID(characterId, provider);
                 case ItemConstants.GOODS_EQUIPMENT:
-                    EquipmentManager.CreateEquipment(userID, itemId, provider);
-                    break;
+                    var equipmentId = EquipmentManager.CreateEquipment(userID, itemId, provider);
+                    return EquipmentManager.GetEquipmentByID(equipmentId, provider);
                 case ItemConstants.GOODS_ITEM:
                     ItemManager.UpdateItem(userID, itemId, count, provider);
                     break;
                 default:
-                    ItemManager.UpdateGoods(userID, itemId, count, provider);
+                    ItemManager.UpdateGoods(userID, itemType, count, provider);
                     break;
             }
 
-            return new()
+            return new RewardItem.Object()
             {
                 Count = reward.value,
                 ItemId = reward.output
@@ -214,6 +214,29 @@ namespace CSPS.Manager
             return rewards;
         }
 
+        public static void CompleteSpecialAttendanceData(int userID, int typeID, int day, AbstractDataProvider provider)
+        {
+            var timestamp = CSPSUtil.GetTimestamp();
+            provider.ExecuteQuery<SpecialAttendanceInfo>($"UPDATE special_attendance_rewards SET update_time = {provider.Parameter}, reward_received = true WHERE user_id = {provider.Parameter} AND type_id = {provider.Parameter} AND attendance_day = {provider.Parameter}", timestamp, userID, typeID, day);
+        }
+
+        public static SpecialAttendanceInfo AddSpecialAttendanceData(int userID, SpecialMissionData mission, AbstractDataProvider provider)
+        {
+            SpecialAttendanceInfo item = new()
+            {
+                UserId = userID,
+                AttendanceDay = mission.day,
+                TypeId = mission.id,
+                StartTime = CSPSUtil.GetMidnightTimestamp(),
+                RewardId = mission.rewardId,
+                RewardReceived = false,
+                UpdateTime = CSPSUtil.GetTimestamp()
+            };
+            provider.Insert("special_attendance_rewards", item);
+
+            return item;
+        }
+
         public static MagicShopInfo GetMagicShopData(int userID, AbstractDataProvider provider)
         {
             var shop = provider.ExecuteQuery<MagicShopInfo>($"SELECT * FROM magic_shop WHERE user_id = {provider.Parameter}", userID);
@@ -224,6 +247,16 @@ namespace CSPS.Manager
         {
             var results = provider.ExecuteQuery<UserBoostInfo>($"SELECT * FROM player_boosts WHERE user_id = {provider.Parameter} AND end_time >= {provider.Parameter}", userID, CSPSUtil.GetTimestamp());
             return results;
+        }
+
+        public static void SetExperience(int userID, int level, int experience, AbstractDataProvider provider)
+        {
+            provider.ExecuteQueryNoResult($"UPDATE game_users SET level = {provider.Parameter}, exp = {provider.Parameter} WHERE user_id = {provider.Parameter}", level, experience, userID);
+        }
+
+        public static void SetTickets(int userID, int pve, int pvp, AbstractDataProvider provider)
+        {
+            provider.ExecuteQueryNoResult($"UPDATE goods SET pve_ticket = {provider.Parameter}, pvp_ticket = {provider.Parameter} WHERE user_id = {provider.Parameter}", pve, pvp, userID);
         }
     }
 }

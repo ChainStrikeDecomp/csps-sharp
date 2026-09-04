@@ -101,5 +101,20 @@ namespace CSPS.Manager
             clearData.DungeonUniqueKey = dungeonKey;
             return clearData;
         }
+
+        public static void CompleteDungeon(string dungeonKey, int turnCount, int clearRank, int clearTime, AbstractDataProvider provider)
+        {
+            var timestamp = CSPSUtil.GetShortTimestamp();
+            provider.ExecuteQueryNoResult(@$"
+                UPDATE stage_progress SET end_time = {provider.Parameter}
+                WHERE dungeon_unique_key = {provider.Parameter}",
+                timestamp, dungeonKey);
+
+            provider.ExecuteQueryNoResult(@$"
+                UPDATE stage_clear
+                SET best_turn_count = {provider.Parameter}, best_clear_time = {provider.Parameter}, clear_rank = {provider.Parameter}
+                WHERE dungeon_unique_key = {provider.Parameter}",
+                turnCount, clearTime, clearRank, dungeonKey);
+        }
     }
 }

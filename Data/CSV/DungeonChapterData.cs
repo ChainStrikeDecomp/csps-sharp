@@ -11,4 +11,5 @@ public class DungeonChapterData
     public int id;
     public int grade;
     public int type;
+    public int limitId;
 }
