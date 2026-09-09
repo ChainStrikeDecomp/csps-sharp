@@ -7,12 +7,14 @@ namespace CSPS.Data.DBO
         public int Count { get; set; } = 0;
     }
 
-    public class SummonPointsInfo
+    public class SummonDataInfo
     {
         public int UserID { get; set; }
         public int SummonPoint { get; set; } = 0;
         public int FivestarSelectPoint { get; set; } = 0;
         public int LegendaryCombinationSelectPoint { get; set; } = 0;
+        public long FreeSummonTime { get; set; } = 0;
+        public long LastFreeSummonTime { get; set; } = 0;
     }
 
     public class GoodsCount

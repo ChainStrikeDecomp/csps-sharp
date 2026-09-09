@@ -24,13 +24,55 @@ namespace CSPS.Manager
 
         public static int GetGoodsCountByType(int userID, int itemID, AbstractDataProvider provider)
         {
-            var itemName = CSVManager.Goods[itemID].name;
+            var itemName = CSPSUtil.MakeGoodsName(itemID);
             var goods = provider.ExecuteQuery<GoodsCount>($"SELECT {itemName} AS count FROM goods WHERE user_id = {provider.Parameter}", userID);
             if (goods.Count != 1)
             {
                 return 0;
             }
             return goods[0].Count;
+        }
+
+        public static int GetTotalGoldCount(int userID, AbstractDataProvider provider)
+        {
+            var goods = GetGoodsByUserID(userID, provider);
+            return goods.Gold + goods.GoldFree;
+        }
+
+        public static void SubtractTotalGold(int userID, int amount, AbstractDataProvider provider)
+        {
+            var goods = GetGoodsByUserID(userID, provider);
+            if (goods.GoldFree > 0)
+            {
+                var takeAmount = Math.Min(goods.GoldFree, amount);
+                provider.ExecuteQueryNoResult($"UPDATE goods SET gold_free = gold_free - {provider.Parameter} WHERE user_id = {provider.Parameter}", takeAmount, userID);
+                amount -= takeAmount;
+            }
+            if (amount > 0)
+            {
+                provider.ExecuteQueryNoResult($"UPDATE goods SET gold = gold - {provider.Parameter} WHERE user_id = {provider.Parameter}", amount, userID);
+            }
+        }
+
+        public static int GetTotalElyonCount(int userID, AbstractDataProvider provider)
+        {
+            var goods = GetGoodsByUserID(userID, provider);
+            return goods.Elyon + goods.ElyonFree;
+        }
+
+        public static void SubtractTotalElyon(int userID, int amount, AbstractDataProvider provider)
+        {
+            var goods = GetGoodsByUserID(userID, provider);
+            if (goods.ElyonFree > 0)
+            {
+                var takeAmount = Math.Min(goods.ElyonFree, amount);
+                provider.ExecuteQueryNoResult($"UPDATE goods SET elyon_free = elyon_free - {provider.Parameter} WHERE user_id = {provider.Parameter}", takeAmount, userID);
+                amount -= takeAmount;
+            }
+            if (amount > 0)
+            {
+                provider.ExecuteQueryNoResult($"UPDATE goods SET elyon = elyon - {provider.Parameter} WHERE user_id = {provider.Parameter}", amount, userID);
+            }
         }
 
         public static void CreateItem(int userID, int itemID, AbstractDataProvider provider)
@@ -51,7 +93,7 @@ namespace CSPS.Manager
 
         public static void CreateSummonPoints(int userID, AbstractDataProvider provider)
         {
-            provider.Insert("summon_points", new SummonPointsInfo() { UserID = userID });
+            provider.Insert("summon_data", new SummonDataInfo() { UserID = userID });
         }
 
         public static void CreateGoods(int userID, AbstractDataProvider provider)

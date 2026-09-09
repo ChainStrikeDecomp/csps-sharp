@@ -29,7 +29,7 @@ namespace CSPS.Manager
             var equipmentData = CSVManager.Equipment[equipmentID];
             var timestamp = CSPSUtil.GetTimestamp();
 
-            var skipColumns = new[] { "uid" };
+            var skipColumns = new[] { "uid", "sub_opt_type_list", "sub_opt_value_list" };
 
             var equipment = new EquipmentInfo()
             {
@@ -50,7 +50,7 @@ namespace CSPS.Manager
             }
             else
             {
-                skipColumns = new[] { "uid", "prefix_opt_type", "prefix_opt_value" };
+                skipColumns = new[] { "uid", "sub_opt_type_list", "sub_opt_value_list", "prefix_opt_type", "prefix_opt_value" };
             }
 
             var insertedEquipment = provider.Insert("equipment", equipment, skipColumns);

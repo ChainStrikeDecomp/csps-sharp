@@ -459,6 +459,36 @@ namespace CSPS.Manager
             }
         }
 
+        private static List<SummonData> _summonData = null;
+        public static List<SummonData> SummonData
+        {
+            get
+            {
+                if (_summonData == null)
+                {
+                    _summonData = new();
+                    var content = LoadCSV("Bundles/summon.txt");
+                    foreach (var item in content)
+                    {
+                        _summonData.Add(new()
+                        {
+                            id = int.Parse(item[0]),
+                            type = int.Parse(item[1]),
+                            rewardList = int.Parse(item[2]),
+                            weight = int.Parse(item[3]),
+                            tutorialFlag = int.Parse(item[7]),
+                            order = int.Parse(item[8]),
+                            tokenType = int.Parse(item[9]),
+                            tokenPrice = int.Parse(item[10]),
+                            goldPrice = int.Parse(item[11]),
+                            gainPoints = int.Parse(item[24])
+                        });
+                    }
+                }
+                return _summonData;
+            }
+        }
+
         private static List<List<string>> LoadCSV(string filename)
         {
             var result = new List<List<string>>();

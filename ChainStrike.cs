@@ -167,6 +167,9 @@ namespace CSPS
                     case ChainStrike.RequestType.GetSpecialAttendanceReward:
                         result = HandleRequestInternal(new GetSpecialAttendanceReward(), headersJson, bodyJson);
                         break;
+                    case ChainStrike.RequestType.GetCharSummon:
+                        result = HandleRequestInternal(new GetCharSummon(), headersJson, bodyJson);
+                        break;
                     default:
                         result = JsonConvert.SerializeObject(new AbstractResponse<ErrorResponse>()
                         {
@@ -277,7 +280,8 @@ namespace CSPS
             SetRefreshServerInfo,
             StartDungeon,
             EndDungeon,
-            GetSpecialAttendanceReward
+            GetSpecialAttendanceReward,
+            GetCharSummon
         }
     }
 }

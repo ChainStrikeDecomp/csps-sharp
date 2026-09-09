@@ -35,7 +35,7 @@ namespace CSPS
             DoSingleUpgrade(_provider, "AddTutorialTable", AddTutorialTable(_provider));
             DoSingleUpgrade(_provider, "AddQuestTable", AddQuestTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddSummonPointsTable", AddSummonPointsTable(_provider));
+            DoSingleUpgrade(_provider, "AddSummonDataTable", AddSummonDataTable(_provider));
 
             DoSingleUpgrade(_provider, "AddChapterRewardTable", AddChapterRewardTable(_provider));
 
@@ -347,13 +347,14 @@ namespace CSPS
             }
         };
 
-        public static List<AbstractDataProvider.DataQuery> AddSummonPointsTable(AbstractDataProvider _provider) => new()
+        public static List<AbstractDataProvider.DataQuery> AddSummonDataTable(AbstractDataProvider _provider) => new()
         {
             new()
             {
                 query = $@"
-                    CREATE TABLE summon_points
+                    CREATE TABLE summon_data
                     (user_id INTEGER, summon_point INTEGER, fivestar_select_point INTEGER, legendary_combination_select_point INTEGER,
+                    free_summon_time INTEGER, last_free_summon_time INTEGER
                     {_provider.PrimaryKey("summon_points", "user_id")},
                     {_provider.ForeignKey("summon_points", "user_id", "game_users", "user_id")});
                 ",

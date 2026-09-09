@@ -141,9 +141,9 @@ namespace CSPS.Manager
             return user[0];
         }
 
-        public static SummonPointsInfo GetSummonPointsByUserID(int userID, AbstractDataProvider provider)
+        public static SummonDataInfo GetSummonPointsByUserID(int userID, AbstractDataProvider provider)
         {
-            var points = provider.ExecuteQuery<SummonPointsInfo>($"SELECT * FROM summon_points WHERE user_id = {provider.Parameter}", userID);
+            var points = provider.ExecuteQuery<SummonDataInfo>($"SELECT * FROM summon_data WHERE user_id = {provider.Parameter}", userID);
             if (points.Count != 1) throw new Exception($"Could not retrieve summon points for user {userID}");
             return points[0];
         }
@@ -267,6 +267,13 @@ namespace CSPS.Manager
         public static void SetTickets(int userID, int pve, int pvp, AbstractDataProvider provider)
         {
             provider.ExecuteQueryNoResult($"UPDATE goods SET pve_ticket = {provider.Parameter}, pvp_ticket = {provider.Parameter} WHERE user_id = {provider.Parameter}", pve, pvp, userID);
+        }
+
+        public static void AddSummonPoints(int userID, int amount, AbstractDataProvider provider)
+        {
+            var pts = GetSummonPointsByUserID(userID, provider);
+            var total = Math.Clamp(pts.SummonPoint + amount, 0, 300);
+            provider.ExecuteQueryNoResult($"UPDATE summon_data SET summon_point = {provider.Parameter} WHERE user_id = {provider.Parameter}", total, userID);
         }
     }
 }
