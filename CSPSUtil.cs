@@ -22,6 +22,8 @@ namespace CSPS
 
         public static long GetMidnightTimestamp() => (DateTime.UtcNow.Date - DateTime.UnixEpoch).Ticks;
 
+        public static long GetYesterdayTimestamp() => GetMidnightTimestamp() - TimeSpan.TicksPerDay;
+
         public static int GetShortTimestamp() => (int)DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
         public static string MakeGoodsName(int itemID)

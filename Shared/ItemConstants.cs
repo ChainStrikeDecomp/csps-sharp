@@ -55,4 +55,12 @@ public class ItemConstants
     public const int GOODS_DIMENSION_ENERGY_ATTACK = 57;
     public const int GOODS_ARENA_HONOR_REWARD_TICKET = 58;
     public const int GOODS_ARENA_THREE_STAR_REWARD_TICKET = 59;
+
+    public const int MAIL_TYPE_NONE = 0;
+    public const int MAIL_TYPE_GMS_CUSTOM_MSG = 10;
+    public const int MAIL_TYPE_PRESENT = 21;
+    public const int MAIL_TYPE_ATTENDANCE = 30;
+    public const int MAIL_TYPE_SHOP = 10003;
+    public const int MAIL_TYPE_GMS = 10012;
+    public const int MAIL_TYPE_EVENT = 10013;
 }

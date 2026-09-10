@@ -115,7 +115,7 @@ namespace CSPS
                         break;
                     case RequestType.SetUserNickname:
                         result = HandleRequestInternal(new SetUserNickName(), headersJson, bodyJson);
-                        break; 
+                        break;
                     case RequestType.GetStageClearList:
                         result = HandleRequestInternal(new GetStageClearList(), headersJson, bodyJson);
                         break;
@@ -170,6 +170,9 @@ namespace CSPS
                     case RequestType.GetCharSummon:
                         result = HandleRequestInternal(new GetCharSummon(), headersJson, bodyJson);
                         break;
+                    case RequestType.AttendanceReward:
+                        result = HandleRequestInternal(new AttendanceReward(), headersJson, bodyJson);
+                        break;
                     default:
                         result = JsonConvert.SerializeObject(new AbstractResponse<ErrorResponse>()
                         {
@@ -193,11 +196,11 @@ namespace CSPS
                     }
                 }, serializer);
             }
-            
+
             return result;
         }
 
-        public string HandleRequestInternal<T1, T2>(GenericHandler<T1, T2> handler, string headers, string body, bool authenticated = true) 
+        public string HandleRequestInternal<T1, T2>(GenericHandler<T1, T2> handler, string headers, string body, bool authenticated = true)
             where T1 : GenericRequestParams, new()
             where T2 : GenericResponseParams, new()
         {
@@ -225,7 +228,18 @@ namespace CSPS
                 request.Token = gameToken;
             }
 
-            var response = handler.HandleRequest(request, _provider);
+            var provider = _provider.StartTransaction();
+            AbstractResponse<T2> response;
+            try
+            {
+                response = handler.HandleRequest(request, provider);
+                provider.Commit();
+            } 
+            catch
+            {
+                provider.Rollback();
+                throw;
+            }
 
             var userID = 0;
             if (userID == 0 && request.Token != null)

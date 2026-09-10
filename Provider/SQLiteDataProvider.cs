@@ -81,4 +81,23 @@ public class SQLiteDataProvider : AbstractDataProvider
     {
         _connection.Close();
     }
+
+    public override AbstractDataProvider StartTransaction()
+    {
+        var subconnection = new SQLiteDataProvider(this._location);
+        subconnection.Connect();
+        subconnection._connection.BeginTransaction();
+
+        return subconnection;
+    }
+
+    public override void Commit()
+    {
+        _connection.Commit();
+    }
+
+    public override void Rollback()
+    {
+        _connection.Rollback();
+    }
 }

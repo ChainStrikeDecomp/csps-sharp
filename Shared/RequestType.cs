@@ -30,5 +30,6 @@ public enum RequestType
     StartDungeon,
     EndDungeon,
     GetSpecialAttendanceReward,
-    GetCharSummon
+    GetCharSummon,
+    AttendanceReward
 }

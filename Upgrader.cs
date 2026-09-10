@@ -59,6 +59,7 @@ namespace CSPS
             DoSingleUpgrade(_provider, "AddFriendRequestsTable", AddFriendRequestsTable(_provider));
 
             DoSingleUpgrade(_provider, "AddPlayerSpecialAttendanceTable", AddPlayerSpecialAttendanceTable(_provider));
+            DoSingleUpgrade(_provider, "AddPlayerAttendanceTable", AddPlayerAttendanceTable(_provider));
 
             DoSingleUpgrade(_provider, "AddPlayerMagicShopTable", AddPlayerMagicShopTable(_provider));
             DoSingleUpgrade(_provider, "AddPlayerBoostsTable", AddPlayerBoostsTable(_provider));
@@ -66,6 +67,8 @@ namespace CSPS
             DoSingleUpgrade(_provider, "AddServerHotTimeEventTable", AddServerHotTimeEventTable(_provider));
             DoSingleUpgrade(_provider, "AddWorldBossSeasonTable", AddWorldBossSeasonTable(_provider));
             DoSingleUpgrade(_provider, "AddWorldBossBansTable", AddWorldBossBansTable(_provider));
+
+            DoSingleUpgrade(_provider, "AddPlayerMailTable", AddPlayerMailTable(_provider));
         }
 
         private static void DoSingleUpgrade(AbstractDataProvider _provider, string upgradeName, List<AbstractDataProvider.DataQuery> queries)
@@ -354,7 +357,7 @@ namespace CSPS
                 query = $@"
                     CREATE TABLE summon_data
                     (user_id INTEGER, summon_point INTEGER, fivestar_select_point INTEGER, legendary_combination_select_point INTEGER,
-                    free_summon_time INTEGER, last_free_summon_time INTEGER
+                    free_summon_time INTEGER, last_free_summon_time INTEGER,
                     {_provider.PrimaryKey("summon_points", "user_id")},
                     {_provider.ForeignKey("summon_points", "user_id", "game_users", "user_id")});
                 ",
@@ -566,6 +569,20 @@ namespace CSPS
             }
         };
 
+        public static List<AbstractDataProvider.DataQuery> AddPlayerAttendanceTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE attendance_rewards
+                    (user_id INTEGER, day INTEGER, month INTEGER, year INTEGER, start_time INTEGER, reward_received BOOLEAN,
+                    {_provider.PrimaryKey("attendance_rewards", "user_id", "day", "month", "year")},
+                    {_provider.ForeignKey("attendance_rewards", "user_id", "game_users", "user_id")});
+                ",
+                args = new object[] { }
+            }
+        };
+
         public static List<AbstractDataProvider.DataQuery> AddPlayerMagicShopTable(AbstractDataProvider _provider) => new()
         {
             new()
@@ -627,6 +644,20 @@ namespace CSPS
                     CREATE TABLE world_boss_bans
                     (season_id INTEGER, ban_id INTEGER,
                     {_provider.ForeignKey("world_boss_bans", "season_id", "world_boss_seasons", "id")});
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddPlayerMailTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE player_mail
+                    (id {_provider.AutoIncrement}, user_id INTEGER, description_id TEXT, message TEXT, item_id INTEGER, goods_type INTEGER,
+                     count INTEGER, state INTEGER, sender_id INTEGER, mail_type INTEGER, limit_time INTEGER, shop_id INTEGER,
+                    {_provider.ForeignKey("player_mail", "user_id", "game_users", "user_id")});
                 ",
                 args = new object[] { }
             }

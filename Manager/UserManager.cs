@@ -6,6 +6,7 @@ using JWT.Builder;
 using JWT.Serializers;
 using System;
 using System.Collections.Generic;
+using System.Reflection;
 
 namespace CSPS.Manager
 {
@@ -188,10 +189,29 @@ namespace CSPS.Manager
             };
         }
 
+        public static MailInfo AddRewardToMailbox(int userID, RewardData reward, int type, AbstractDataProvider provider, long limit = 0, string description = "", string message = "", int sender = 0, int shop = 0)
+        {
+            var mail = new MailInfo()
+            {
+                UserId = userID,
+                DescriptionId = description,
+                Message = message,
+                ItemId = reward.id,
+                GoodsType = reward.type,
+                Count = reward.value,
+                State = 0,
+                SenderId = sender,
+                MailType = type,
+                LimitTime = limit,
+                ShopId = shop
+            };
+            return provider.Insert("player_mail", mail, new[] { "id" });
+        }
+
         public static int GetMailCount(int userID, AbstractDataProvider provider)
         {
-            // TODO: implement this when mail structure is understood.
-            return 0;
+            var items = provider.ExecuteQuery<FriendRequestInfo>($"SELECT * FROM player_mail WHERE user_id = {provider.Parameter}", userID);
+            return items.Count;
         }
 
         public static int GetPendingFriendRequestCount(int userID, AbstractDataProvider provider)
@@ -218,10 +238,36 @@ namespace CSPS.Manager
             return rewards;
         }
 
+        public static List<AttendanceInfo> GetAttendanceDataForMonth(int userID, int month, int year, AbstractDataProvider provider)
+        {
+            var rewards = provider.ExecuteQuery<AttendanceInfo>($"SELECT * FROM attendance_rewards WHERE user_id = {provider.Parameter} AND month = {provider.Parameter} AND year = {provider.Parameter}", userID, month, year);
+            return rewards;
+        }
+
         public static void CompleteSpecialAttendanceData(int userID, int typeID, int day, AbstractDataProvider provider)
         {
             var timestamp = CSPSUtil.GetTimestamp();
             provider.ExecuteQuery<SpecialAttendanceInfo>($"UPDATE special_attendance_rewards SET update_time = {provider.Parameter}, reward_received = true WHERE user_id = {provider.Parameter} AND type_id = {provider.Parameter} AND attendance_day = {provider.Parameter}", timestamp, userID, typeID, day);
+        }
+
+        public static void CompleteAttendanceData(int userID, int day, int month, int year, AbstractDataProvider provider)
+        {
+            provider.ExecuteQuery<AttendanceInfo>($"UPDATE attendance_rewards SET reward_received = true WHERE user_id = {provider.Parameter} AND day = {provider.Parameter} AND month = {provider.Parameter} AND year = {provider.Parameter}", userID, day, month, year);
+        }
+
+        public static AttendanceInfo AddAttendanceData(int userID, int day, int month, int year, AbstractDataProvider provider)
+        {
+            AttendanceInfo item = new()
+            {
+                UserId = userID,
+                Day = day,
+                Month = month,
+                Year = year,
+                StartTime = CSPSUtil.GetMidnightTimestamp(),
+                RewardReceived = false
+            };
+            provider.Insert("attendance_rewards", item);
+            return item;
         }
 
         public static SpecialAttendanceInfo AddSpecialAttendanceData(int userID, SpecialMissionData mission, AbstractDataProvider provider)

@@ -489,6 +489,30 @@ namespace CSPS.Manager
             }
         }
 
+        private static Dictionary<int, LoginRewardData> _loginRewards = null;
+        public static Dictionary<int, LoginRewardData> LoginRewards
+        {
+            get
+            {
+                if (_loginRewards == null)
+                {
+                    _loginRewards = new();
+                    var content = LoadCSV("Bundles/user_level.txt");
+                    foreach (var item in content)
+                    {
+                        _loginRewards[int.Parse(item[0])] = new()
+                        {
+                            day = int.Parse(item[0]),
+                            reward = int.Parse(item[1]),
+                            expire = int.Parse(item[3]),
+                            desc = item[4]
+                        };
+                    }
+                }
+                return _loginRewards;
+            }
+        }
+
         private static List<List<string>> LoadCSV(string filename)
         {
             var result = new List<List<string>>();

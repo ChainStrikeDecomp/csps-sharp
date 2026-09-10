@@ -38,6 +38,32 @@ namespace CSPS.Handler
             var serverEventsList = ServiceManager.GetHotTimeEvents(provider);
             var worldBossData = WorldBossManager.GetAttackInfo(provider);
 
+            // update daily attendance data (for mail count)
+            var timestamp = DateTime.UtcNow;
+            var attendanceData = UserManager.GetAttendanceDataForMonth(request.Token.User_Id, timestamp.Month, timestamp.Year, provider);
+            if (attendanceData.Count == 0)
+            {
+                attendanceData.Add(new()
+                {
+                    Day = 0,
+                    Month = timestamp.Month,
+                    Year = timestamp.Year,
+                    StartTime = CSPSUtil.GetYesterdayTimestamp()
+                });
+            }
+
+            var recentAttendance = attendanceData.MaxBy(x => x.StartTime);
+            if (recentAttendance != null && recentAttendance.StartTime < CSPSUtil.GetMidnightTimestamp() && recentAttendance.Day < 28)
+            {
+                var nextAttendance = UserManager.AddAttendanceData(request.Token.User_Id, recentAttendance.Day + 1, timestamp.Month, timestamp.Year, provider);
+
+                var rewardData = CSVManager.LoginRewards[nextAttendance.Day];
+                var rewardDetail = CSVManager.Rewards.Where(x => x.id == rewardData.reward).ToList();
+                var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
+                var limit = CSPSUtil.GetTimestamp() + (rewardData.expire * TimeSpan.TicksPerDay);
+                UserManager.AddRewardToMailbox(request.Token.User_Id, nextReward, ItemConstants.MAIL_TYPE_ATTENDANCE, provider, description: rewardData.desc, limit: limit);
+            }
+
             var response = new SetRefreshLobbyInfoResponse()
             {
                 MailCount = UserManager.GetMailCount(request.Token.User_Id, provider),

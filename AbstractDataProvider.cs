@@ -30,5 +30,9 @@ namespace CSPS
         public abstract void StartUpgrade();
 
         public abstract void Shutdown();
+
+        public abstract AbstractDataProvider StartTransaction();
+        public abstract void Commit();
+        public abstract void Rollback();
     }
 }

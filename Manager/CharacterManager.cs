@@ -27,11 +27,8 @@ namespace CSPS.Manager
 
         public static void SetLobbyCharNum(int playerID, int characterUID, int lobbyNumber, AbstractDataProvider provider)
         {
-            provider.ExecuteQueryBatch(new()
-            {
-                new() { query = $"UPDATE characters SET lobby_char_num = 0 WHERE lobby_char_num = {provider.Parameter} AND owner_id = {provider.Parameter}", args = [lobbyNumber, playerID]},
-                new() { query = $"UPDATE characters SET lobby_char_num = {provider.Parameter} WHERE uid = {provider.Parameter} AND owner_id = {provider.Parameter}", args = [lobbyNumber, characterUID, playerID]}
-            });
+            provider.ExecuteQueryNoResult($"UPDATE characters SET lobby_char_num = 0 WHERE lobby_char_num = {provider.Parameter} AND owner_id = {provider.Parameter}", lobbyNumber, playerID);
+            provider.ExecuteQueryNoResult($"UPDATE characters SET lobby_char_num = {provider.Parameter} WHERE uid = {provider.Parameter} AND owner_id = {provider.Parameter}", lobbyNumber, characterUID, playerID);
         }
 
         public static List<CharacterInfo> GetCharacters(int userID, AbstractDataProvider provider)
