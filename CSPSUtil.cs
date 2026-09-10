@@ -6,17 +6,6 @@ namespace CSPS
     {
         private static readonly Random _rand = new Random();
 
-        public static ChainStrike.RequestType RequestTypeFromString(string api)
-        {
-            return api switch
-            {
-                "CheckPatch" => ChainStrike.RequestType.CheckPatch,
-                "Login" => ChainStrike.RequestType.Login,
-                "GetAuthServer" => ChainStrike.RequestType.GetAuthServer,
-                _ => ChainStrike.RequestType.NoneType
-            };
-        }
-
         public static T GetRandomItem<T>(IEnumerable<T> items, Func<T, double> weightSelector)
         {
             double roll = _rand.NextDouble() * items.Sum(weightSelector);

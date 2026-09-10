@@ -8,6 +8,7 @@ using GenHTTP.Modules.IO;
 using System.Reflection;
 using System.Text;
 using GenHTTP.Modules.IO.Streaming;
+using CSPS.Shared;
 
 namespace CSPS
 {
@@ -134,7 +135,7 @@ namespace CSPS
                 throw new NotImplementedException("All gateway requests must include api_name.");
 
             var endpointName = content["api_name"] as string;
-            var endpointType = Enum.Parse<ChainStrike.RequestType>(endpointName);
+            var endpointType = Enum.Parse<RequestType>(endpointName);
 
             var resultContent = ChainStrike.Instance.MakeRequestLocal(endpointType, headerString, contentString);
 

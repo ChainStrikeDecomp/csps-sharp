@@ -88,12 +88,12 @@ namespace CSPS
             _secretKey = key;
         }
 
-        public string MakeRequestLocal(ChainStrike.RequestType api, string headersJson, string bodyJson)
+        public string MakeRequestLocal(RequestType api, string headersJson, string bodyJson)
         {
             return MakeRequestInternal(api, headersJson, bodyJson);
         }
 
-        public string MakeRequestInternal(ChainStrike.RequestType api, string headersJson, string bodyJson)
+        public string MakeRequestInternal(RequestType api, string headersJson, string bodyJson)
         {
             string result = "";
             Console.WriteLine($"CSPS backend received packet with API name {api}");
@@ -103,71 +103,71 @@ namespace CSPS
             {
                 switch (api)
                 {
-                    case ChainStrike.RequestType.CheckPatch:
+                    case RequestType.CheckPatch:
                         result = HandleRequestInternal(new CheckPatch(), headersJson, bodyJson, authenticated: false);
                         break;
-                    case ChainStrike.RequestType.Login:
+                    case RequestType.Login:
                         result = HandleRequestInternal(new Login(), headersJson, bodyJson, authenticated: false);
                         break;
-                    case ChainStrike.RequestType.GetAuthServer:
+                    case RequestType.GetAuthServer:
                         // extension for Hive forging
                         result = HandleRequestInternal(new GetAuthServer(), headersJson, bodyJson, authenticated: false);
                         break;
-                    case ChainStrike.RequestType.SetUserNickname:
+                    case RequestType.SetUserNickname:
                         result = HandleRequestInternal(new SetUserNickName(), headersJson, bodyJson);
                         break; 
-                    case ChainStrike.RequestType.GetStageClearList:
+                    case RequestType.GetStageClearList:
                         result = HandleRequestInternal(new GetStageClearList(), headersJson, bodyJson);
                         break;
-                    case ChainStrike.RequestType.GetChatServerInfo:
+                    case RequestType.GetChatServerInfo:
                         result = HandleRequestInternal(new GetChatServerInfo(), headersJson, bodyJson);
                         break;
-                    case ChainStrike.RequestType.GmsNoticeFix:
+                    case RequestType.GmsNoticeFix:
                         result = HandleRequestInternal(new GmsNoticeFix(), headersJson, bodyJson, authenticated: false);
                         break;
-                    case ChainStrike.RequestType.CollectionInfo:
+                    case RequestType.CollectionInfo:
                         result = HandleRequestInternal(new CollectionInfo(), headersJson, bodyJson);
                         break;
-                    case ChainStrike.RequestType.GetBattleDeck:
+                    case RequestType.GetBattleDeck:
                         result = HandleRequestInternal(new GetBattleDeck(), headersJson, bodyJson);
                         break;
-                    case ChainStrike.RequestType.SetCalculateAllBattle:
+                    case RequestType.SetCalculateAllBattle:
                         // currently unimplemented, has server-side action only
                         result = HandleRequestInternal(new SetCalculateAllBattle(), headersJson, bodyJson);
                         break;
-                    case ChainStrike.RequestType.SetTutorialPveTicket:
+                    case RequestType.SetTutorialPveTicket:
                         // currently unimplemented, has server-side action only
                         result = HandleRequestInternal(new SetTutorialPveTicket(), headersJson, bodyJson);
                         break;
-                    case ChainStrike.RequestType.PrequelSkip:
+                    case RequestType.PrequelSkip:
                         // currently unimplemented, has server-side action only
                         result = HandleRequestInternal(new PrequelSkip(), headersJson, bodyJson);
                         break;
-                    case ChainStrike.RequestType.SetTutorial:
+                    case RequestType.SetTutorial:
                         result = HandleRequestInternal(new SetTutorial(), headersJson, bodyJson);
                         break;
-                    case ChainStrike.RequestType.GetGuardianMissionInfo:
+                    case RequestType.GetGuardianMissionInfo:
                         result = HandleRequestInternal(new GetGuardianMissionInfo(), headersJson, bodyJson);
                         break;
-                    case ChainStrike.RequestType.SetRefreshLobbyInfo:
+                    case RequestType.SetRefreshLobbyInfo:
                         result = HandleRequestInternal(new SetRefreshLobbyInfo(), headersJson, bodyJson);
                         break;
-                    case ChainStrike.RequestType.SetRefreshSpecialMissionInfo:
+                    case RequestType.SetRefreshSpecialMissionInfo:
                         result = HandleRequestInternal(new SetRefreshSpecialMissionInfo(), headersJson, bodyJson);
                         break;
-                    case ChainStrike.RequestType.SetRefreshServerInfo:
+                    case RequestType.SetRefreshServerInfo:
                         result = HandleRequestInternal(new SetRefreshServerInfo(), headersJson, bodyJson);
                         break;
-                    case ChainStrike.RequestType.StartDungeon:
+                    case RequestType.StartDungeon:
                         result = HandleRequestInternal(new StartDungeon(), headersJson, bodyJson);
                         break;
-                    case ChainStrike.RequestType.EndDungeon:
+                    case RequestType.EndDungeon:
                         result = HandleRequestInternal(new EndDungeon(), headersJson, bodyJson);
                         break;
-                    case ChainStrike.RequestType.GetSpecialAttendanceReward:
+                    case RequestType.GetSpecialAttendanceReward:
                         result = HandleRequestInternal(new GetSpecialAttendanceReward(), headersJson, bodyJson);
                         break;
-                    case ChainStrike.RequestType.GetCharSummon:
+                    case RequestType.GetCharSummon:
                         result = HandleRequestInternal(new GetCharSummon(), headersJson, bodyJson);
                         break;
                     default:
@@ -255,33 +255,6 @@ namespace CSPS
         public void Shutdown()
         {
             _provider.Shutdown();
-        }
-
-        public enum RequestType
-        {
-            NoneType,
-            CheckPatch,
-            GetAuthServer,
-            Login,
-            SetUserNickname,
-            GetStageClearList,
-            GetChatServerInfo,
-            GmsNoticeFix,
-            SetCalculateAllBattle,
-            SetTutorialPveTicket,
-            PrequelSkip,
-            CollectionInfo,
-            GetBattleDeck,
-            GetHiveAuthServer,
-            SetTutorial,
-            GetGuardianMissionInfo,
-            SetRefreshLobbyInfo,
-            SetRefreshSpecialMissionInfo,
-            SetRefreshServerInfo,
-            StartDungeon,
-            EndDungeon,
-            GetSpecialAttendanceReward,
-            GetCharSummon
         }
     }
 }

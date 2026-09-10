@@ -1,0 +1,34 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace CSPS.Shared;
+
+public enum RequestType
+{
+    NoneType,
+    CheckPatch,
+    GetAuthServer,
+    Login,
+    SetUserNickname,
+    GetStageClearList,
+    GetChatServerInfo,
+    GmsNoticeFix,
+    SetCalculateAllBattle,
+    SetTutorialPveTicket,
+    PrequelSkip,
+    CollectionInfo,
+    GetBattleDeck,
+    GetHiveAuthServer,
+    SetTutorial,
+    GetGuardianMissionInfo,
+    SetRefreshLobbyInfo,
+    SetRefreshSpecialMissionInfo,
+    SetRefreshServerInfo,
+    StartDungeon,
+    EndDungeon,
+    GetSpecialAttendanceReward,
+    GetCharSummon
+}
