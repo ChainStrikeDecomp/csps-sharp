@@ -173,6 +173,12 @@ namespace CSPS
                     case RequestType.AttendanceReward:
                         result = HandleRequestInternal(new AttendanceReward(), headersJson, bodyJson);
                         break;
+                    case RequestType.GetMailBoxList:
+                        result = HandleRequestInternal(new GetMailBoxList(), headersJson, bodyJson);
+                        break;
+                    case RequestType.GetMailBoxItemReward:
+                        result = HandleRequestInternal(new GetMailBoxItemReward(), headersJson, bodyJson);
+                        break;
                     default:
                         result = JsonConvert.SerializeObject(new AbstractResponse<ErrorResponse>()
                         {
@@ -234,7 +240,7 @@ namespace CSPS
             {
                 response = handler.HandleRequest(request, provider);
                 provider.Commit();
-            } 
+            }
             catch
             {
                 provider.Rollback();

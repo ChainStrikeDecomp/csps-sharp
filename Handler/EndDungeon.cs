@@ -331,16 +331,7 @@ namespace CSPS.Handler
                 });
             }
 
-            var boosterData = UserManager.GetActiveBoosts(request.Token.User_Id, provider);
-            foreach (var booster in boosterData)
-            {
-                result.BoosterList.Add(new()
-                {
-                    BoosterType = booster.BoosterType,
-                    StartTime = booster.StartTime,
-                    EndTime = booster.EndTime
-                });
-            }
+            result.BoosterList = CSPSUtil.GetBoosterList(request.Token.User_Id, provider);
 
             result.DungeonStageInfo = new()
             {

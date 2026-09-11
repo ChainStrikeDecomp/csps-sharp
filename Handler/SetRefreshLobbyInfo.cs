@@ -130,15 +130,7 @@ namespace CSPS.Handler
                 });
             }
 
-            foreach(var booster in boosterData)
-            {
-                response.BoosterList.Add(new()
-                {
-                    BoosterType = booster.BoosterType,
-                    StartTime = booster.StartTime,
-                    EndTime = booster.EndTime
-                });
-            }
+            response.BoosterList = CSPSUtil.GetBoosterList(request.Token.User_Id, provider);
 
             if (response.WorldBossAttackInfo != null)
             {

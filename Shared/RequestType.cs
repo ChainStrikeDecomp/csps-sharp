@@ -31,5 +31,7 @@ public enum RequestType
     EndDungeon,
     GetSpecialAttendanceReward,
     GetCharSummon,
-    AttendanceReward
+    AttendanceReward,
+    GetMailBoxList,
+    GetMailBoxItemReward
 }

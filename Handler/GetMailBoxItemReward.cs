@@ -1,0 +1,56 @@
+using CSPS.Data.CSV;
+using CSPS.Data.DBO;
+using CSPS.Data.Request;
+using CSPS.Data.Response;
+using CSPS.Manager;
+using CSPS.Shared;
+
+namespace CSPS.Handler
+{
+    public class GetMailBoxItemReward : GenericHandler<GetMailBoxItemRewardRequest, GetMailBoxItemRewardResponse>
+    {
+        public override AbstractResponse<GetMailBoxItemRewardResponse> HandleRequest(AbstractRequest<GetMailBoxItemRewardRequest> request, AbstractDataProvider provider)
+        {
+            var result = new GetMailBoxItemRewardResponse();
+            result.RewardItemList = new();
+
+            if (request.Data.Params.SwitchRewardIdList != null && request.Data.Params.SwitchRewardIdList.Count != 0)
+            {
+                throw new Exception("GetMailBoxItemRewardResponse cannot currently handle switched rewards.");
+            }
+
+            var userMail = UserManager.GetMail(request.Token.User_Id, provider);
+            foreach(var mailId in request.Data.Params.MailIndexList)
+            {
+                var mailData = userMail.FirstOrDefault(x => x.Id == mailId);
+                if (mailData != null)
+                {
+                    var nextReward = new RewardData() { id = 0, output = mailData.ItemId, type = mailData.GoodsType, value = mailData.Count, weight = 1000000 };
+                    if (nextReward != null)
+                    {
+                        var rewardData = UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
+                        result.RewardItemList.Add(new()
+                        {
+                            RewardId = 0,
+                            ItemType = nextReward.type,
+                            ItemId = 0,
+                            ItemIndex = -1,
+                            RewardItemObjList = new() { rewardData }
+                        });
+                    }
+                }
+            }
+
+            var userData = UserManager.GetGameUserByUserID(request.Token.User_Id, provider);
+            result.MailBoxList = CSPSUtil.GetMailList(request.Token.User_Id, provider);
+            result.BoosterList = CSPSUtil.GetBoosterList(request.Token.User_Id, provider);
+            result.TotalCharSlotCnt = userData.CharSlotCnt;
+
+            return new()
+            {
+                ErrorCode = (int) ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK,
+                Result = result
+            };
+        }
+    }
+}

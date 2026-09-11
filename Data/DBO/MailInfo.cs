@@ -4,6 +4,7 @@ namespace CSPS.Data.DBO
 {
     public class MailInfo
     {
+        public int Id { get; set; }
         public int UserId { get; set; }
         public string DescriptionId { get; set; }
         public string Message { get; set; }
@@ -11,7 +12,7 @@ namespace CSPS.Data.DBO
         public int GoodsType { get; set; }
         public int Count { get; set; }
         public int State { get; set; }
-        public long SenderId { get; set; }
+        public int SenderId { get; set; }
         public int MailType { get; set; }
         public long LimitTime { get; set; }
         public int ShopId { get; set; }

@@ -196,7 +196,7 @@ namespace CSPS.Manager
                 UserId = userID,
                 DescriptionId = description,
                 Message = message,
-                ItemId = reward.id,
+                ItemId = reward.output,
                 GoodsType = reward.type,
                 Count = reward.value,
                 State = 0,
@@ -210,8 +210,14 @@ namespace CSPS.Manager
 
         public static int GetMailCount(int userID, AbstractDataProvider provider)
         {
-            var items = provider.ExecuteQuery<FriendRequestInfo>($"SELECT * FROM player_mail WHERE user_id = {provider.Parameter}", userID);
+            var items = provider.ExecuteQuery<MailInfo>($"SELECT * FROM player_mail WHERE user_id = {provider.Parameter}", userID);
             return items.Count;
+        }
+
+        public static List<MailInfo> GetMail(int userID, AbstractDataProvider provider)
+        {
+            var items = provider.ExecuteQuery<MailInfo>($"SELECT * FROM player_mail WHERE user_id = {provider.Parameter}", userID);
+            return items;
         }
 
         public static int GetPendingFriendRequestCount(int userID, AbstractDataProvider provider)

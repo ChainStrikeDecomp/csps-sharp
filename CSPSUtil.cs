@@ -1,4 +1,6 @@
+using CSPS.Data.Game;
 using CSPS.Manager;
+using GenHTTP.Api.Protocol;
 
 namespace CSPS
 {
@@ -43,6 +45,62 @@ namespace CSPS
             }
 
             return goodsName;
+        }
+
+        public static List<MailBoxObj> GetMailList(int userID, AbstractDataProvider provider)
+        {
+            var result = new List<MailBoxObj>();
+            var playerMail = UserManager.GetMail(userID, provider);
+            foreach (var mail in playerMail)
+            {
+                var representativeId = 0;
+                var costumeId = 0;
+                var senderNickname = "";
+
+                if (mail.SenderId != 0)
+                {
+                    var sender = UserManager.GetGameUserByUserID(mail.SenderId, provider);
+                    representativeId = sender.RepresentativeId;
+                    costumeId = sender.RepresentativeCostumeId;
+                    senderNickname = sender.Nickname;
+                }
+
+                result.Add(new()
+                {
+                    Idx = mail.Id,
+                    MsgId = mail.DescriptionId,
+                    Msg = !string.IsNullOrEmpty(mail.Message) ? mail.Message : null,
+                    UserId = mail.UserId,
+                    ItemId = mail.ItemId,
+                    ItemType = mail.GoodsType,
+                    ItemCount = mail.Count,
+                    State = mail.State,
+                    SenderId = mail.SenderId,
+                    MailType = mail.MailType,
+                    SenderNickname = senderNickname,
+                    MailLimitTime = mail.LimitTime - CSPSUtil.GetTimestamp(),
+                    SenderRepresentativeId = representativeId,
+                    ShopId = mail.ShopId,
+                    RepresentativeCostumeId = costumeId
+                });
+            }
+            return result;
+        }
+
+        public static List<UserBoosterObj> GetBoosterList(int userID, AbstractDataProvider provider)
+        {
+            var result = new List<UserBoosterObj>();
+            var boosterData = UserManager.GetActiveBoosts(userID, provider);
+            foreach (var booster in boosterData)
+            {
+                result.Add(new()
+                {
+                    BoosterType = booster.BoosterType,
+                    StartTime = booster.StartTime,
+                    EndTime = booster.EndTime
+                });
+            }
+            return result;
         }
     }
 }
