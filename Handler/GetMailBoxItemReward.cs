@@ -39,6 +39,7 @@ namespace CSPS.Handler
                         });
                     }
                 }
+                UserManager.DeleteMail(request.Token.User_Id, mailId, provider);
             }
 
             var userData = UserManager.GetGameUserByUserID(request.Token.User_Id, provider);

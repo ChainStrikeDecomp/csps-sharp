@@ -220,6 +220,11 @@ namespace CSPS.Manager
             return items;
         }
 
+        public static void DeleteMail(int userID, int mailId, AbstractDataProvider provider)
+        {
+            provider.ExecuteQueryNoResult($"DELETE FROM player_mail WHERE user_id = {provider.Parameter} AND id = {provider.Parameter}", userID, mailId);
+        }
+
         public static int GetPendingFriendRequestCount(int userID, AbstractDataProvider provider)
         {
             var requests = provider.ExecuteQuery<FriendRequestInfo>($"SELECT * FROM friend_requests WHERE receiver_id = {provider.Parameter} AND NOT is_accepted", userID);
