@@ -497,7 +497,7 @@ namespace CSPS.Manager
                 if (_loginRewards == null)
                 {
                     _loginRewards = new();
-                    var content = LoadCSV("Bundles/user_level.txt");
+                    var content = LoadCSV("Bundles/login_reward.txt");
                     foreach (var item in content)
                     {
                         _loginRewards[int.Parse(item[0])] = new()
