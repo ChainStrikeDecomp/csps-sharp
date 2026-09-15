@@ -8,7 +8,7 @@ namespace CSPS.Manager
 {
     public class ServiceManager
     {
-        public static string GetChatToken(GameToken token)
+        public static string GetChatToken(GameToken token, GameUserInfo user)
         {
             // TODO: this should allow for a different ChatSecret for each ChatServerInfo by server_name
             // either the secret should be pre-shared and stored in the DB, or retrieved from the chat server when needed (exchange game token?)
@@ -16,10 +16,11 @@ namespace CSPS.Manager
 
             return JwtBuilder.Create()
                 .WithAlgorithm(new HMACSHA256Algorithm())
-                .WithSecret(ChainStrike.Instance.GameSecret)
+                .WithSecret(ChainStrike.Instance.ChatSecret)
                 .AddClaim("exp", DateTimeOffset.UtcNow.AddHours(24).ToUnixTimeSeconds())
                 .AddClaim("user_id", token.User_Id)
                 .AddClaim("hive_user", token.Hive_User)
+                .AddClaim("nickname", user.Nickname)
                 .Encode();
         }
 

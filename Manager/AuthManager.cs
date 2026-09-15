@@ -74,5 +74,17 @@ namespace CSPS.Manager
 
             return decoded;
         }
+
+        public static ChatToken DecodeChatToken(string authToken)
+        {
+            var decoded = JwtBuilder.Create()
+                        .WithAlgorithm(new HMACSHA256Algorithm())
+                        .WithSecret(ChainStrike.Instance.ChatSecret)
+                        .WithVerifySignature(true)
+                        .WithJsonSerializer(new JsonNetSerializer())
+                        .Decode<ChatToken>(authToken);
+
+            return decoded;
+        }
     }
 }

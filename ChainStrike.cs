@@ -42,6 +42,9 @@ namespace CSPS
         public string GameSecret { get => _secretKey; }
         private string _secretKey = Guid.NewGuid().ToString();
 
+        public string ChatSecret { get => _chatKey; }
+        private string _chatKey = Guid.NewGuid().ToString();
+
         public static ChainStrike Instance;
 
         private JsonSerializerSettings serializer = new JsonSerializerSettings
@@ -86,6 +89,11 @@ namespace CSPS
         public void SetSecretKey(string key)
         {
             _secretKey = key;
+        }
+
+        public void SetChatKey(string key)
+        {
+            _chatKey = key;
         }
 
         public string MakeRequestLocal(RequestType api, string headersJson, string bodyJson)

@@ -11,21 +11,22 @@ namespace CSPS.Handler
     {
         public override AbstractResponse<GetChatServerInfoResponse> HandleRequest(AbstractRequest<GetChatServerInfoRequest> request, AbstractDataProvider provider)
         {
+            var playerDetails = UserManager.GetGameUserByUserID(request.Token.User_Id, provider);
             var serverDetails = ServiceManager.GetChatServerInfo("chainstrike", provider);
-            var chatServerToken = ServiceManager.GetChatToken(request.Token);
+            var chatServerToken = ServiceManager.GetChatToken(request.Token, playerDetails);
 
             return new()
             {
                 ErrorCode = (int)ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK,
                 Result = new()
                 {
-                    ChatServerIP = serverDetails.ChatServerIP,
-                    ChatServerPort = serverDetails.ChatServerPort,
-                    ChatServerURL = serverDetails.ChatServerURL,
+                    ServerIP = serverDetails.ChatServerIP,
+                    ServerPort = serverDetails.ChatServerPort,
+                    ServerDNS = serverDetails.ChatServerURL,
                     LoginKey = chatServerToken,
                     GameServerID = 1019,
                     GameServerName = "chainstrike",
-                    Result = 101, // TODO: make this 100 when chat is implemented :)
+                    Result = 100,
                     RemainSec = 300,
                     Message = ""
                 }

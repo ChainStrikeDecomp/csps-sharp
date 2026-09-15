@@ -1,4 +1,5 @@
-﻿using CSPS.Data.DBO;
+﻿using CSPS.Chat;
+using CSPS.Data.DBO;
 using CSPS.Data.Game;
 using CSPS.Shared;
 using GenHTTP.Api.Content;
@@ -6,13 +7,11 @@ using GenHTTP.Api.Protocol;
 using GenHTTP.Engine.Internal;
 using GenHTTP.Modules.Basics;
 using GenHTTP.Modules.IO;
-using GenHTTP.Modules.IO.Streaming;
 using GenHTTP.Modules.Layouting;
 using Newtonsoft.Json;
 using Patch;
 using System.Configuration;
 using System.Text;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace CSPS
 {
@@ -38,10 +37,14 @@ namespace CSPS
             var instance = new ChainStrike(provider);
             Console.WriteLine($"Initialized ChainStrike service using {providerType} provider.");
 
+            // spawn chat server
+            _ = Task.Run(ChatServer.RunChatServer);
+
             var patch = provider.ExecuteQuery<ServerPatch>("SELECT * FROM server_patch WHERE id IN (SELECT MAX(id) FROM server_patch);")[0].PatchVersion;
 
             var authenticationKey = ConfigurationManager.AppSettings.Get("AuthenticationKey");
             var gameKey = ConfigurationManager.AppSettings.Get("GameKey");
+            var chatKey = ConfigurationManager.AppSettings.Get("ChatKey");
 
             if (authenticationKey == null || authenticationKey.Length == 0)
                 authenticationKey = Environment.GetEnvironmentVariable("AUTH_SECRET_KEY");
@@ -49,11 +52,17 @@ namespace CSPS
             if (gameKey == null || gameKey.Length == 0)
                 gameKey = Environment.GetEnvironmentVariable("GAME_SECRET_KEY");
 
+            if (chatKey == null || chatKey.Length == 0)
+                chatKey = Environment.GetEnvironmentVariable("CHAT_SECRET_KEY");
+
             if (authenticationKey == null || authenticationKey.Length == 0)
                 throw new Exception("Authentication key secret was not found, either specify a value for AuthenticationKey or provide the AUTH_SECRET_KEY environment variable.");
 
             if (gameKey == null || gameKey.Length == 0)
                 throw new Exception("Game key secret was not found, either specify a value for GameKey or provide the GAME_SECRET_KEY environment variable.");
+
+            if (chatKey == null || chatKey.Length == 0)
+                throw new Exception("Game key secret was not found, either specify a value for ChatKey or provide the CHAT_SECRET_KEY environment variable.");
 
             var authenticationType = ConfigurationManager.AppSettings.Get("AuthenticationProvider");
             switch (authenticationType)
@@ -61,10 +70,12 @@ namespace CSPS
                 case "LOCAL":
                     instance.SetLocalKey(authenticationKey);
                     instance.SetSecretKey(gameKey);
+                    instance.SetChatKey(gameKey);
                     break;
                 case "PRE_SHARED_KEY":
                     instance.SetAuthServerKey(authenticationKey);
                     instance.SetSecretKey(gameKey);
+                    instance.SetChatKey(gameKey);
                     break;
                 default:
                     throw new NotImplementedException($"Unsupported value for AuthenticationProvider: {authenticationType}");
