@@ -60,21 +60,23 @@ namespace CSPS.Handler
             // grant summon points
             UserManager.AddSummonPoints(request.Token.User_Id, selectedSummonData.gainPoints, provider);
 
-            var possibleRewards = CSVManager.Rewards.Where(x => x.id == selectedSummonData.rewardList);
-            var selectedReward = CSPSUtil.GetRandomItem(possibleRewards, x => x.weight);
-            var rewardData = UserManager.GrantReward(request.Token.User_Id, selectedReward, provider);
-
-            result.RewardList = new()
+            result.RewardList = new();
+            var totalCount = selectedSummonData.repeatCount;
+            while (totalCount-- > 0)
             {
-                new()
+                selectedSummonData = CSPSUtil.GetRandomItem(summonData, x => x.weight);
+                var possibleRewards = CSVManager.Rewards.Where(x => x.id == selectedSummonData.rewardList);
+                var selectedReward = CSPSUtil.GetRandomItem(possibleRewards, x => x.weight);
+                var rewardData = UserManager.GrantReward(request.Token.User_Id, selectedReward, provider);
+                result.RewardList.Add(new()
                 {
                     RewardId = selectedSummonData.rewardList,
                     ItemType = ItemConstants.GOODS_CHAR,
                     ItemId = selectedReward.output,
                     ItemIndex = 0,
-                    RewardItemObjList = new() { rewardData }
-                }
-            };
+                    RewardItemObjList = rewardData
+                });
+            }
 
             var summonPoints = UserManager.GetSummonPointsByUserID(request.Token.User_Id, provider);
             var freeSummonReady = CSPSUtil.GetTimestamp() >= summonPoints.FreeSummonTime;

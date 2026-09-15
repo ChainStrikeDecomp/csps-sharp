@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace CSPS.Data.Request
 {
-    public class GetAuthServerRequest : GenericRequestParams
+    public class GetGameUrlsRequest : GenericRequestParams
     {
     }
 }

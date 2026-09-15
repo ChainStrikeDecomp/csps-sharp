@@ -481,6 +481,7 @@ namespace CSPS.Manager
                             tokenType = int.Parse(item[9]),
                             tokenPrice = int.Parse(item[10]),
                             goldPrice = int.Parse(item[11]),
+                            repeatCount = int.Parse(item[12]),
                             gainPoints = int.Parse(item[24])
                         });
                     }

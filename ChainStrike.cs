@@ -109,9 +109,9 @@ namespace CSPS
                     case RequestType.Login:
                         result = HandleRequestInternal(new Login(), headersJson, bodyJson, authenticated: false);
                         break;
-                    case RequestType.GetAuthServer:
-                        // extension for Hive forging
-                        result = HandleRequestInternal(new GetAuthServer(), headersJson, bodyJson, authenticated: false);
+                    case RequestType.GetGameUrls:
+                        // extension for Hive/qpyou forging
+                        result = HandleRequestInternal(new GetGameUrls(), headersJson, bodyJson, authenticated: false);
                         break;
                     case RequestType.SetUserNickname:
                         result = HandleRequestInternal(new SetUserNickName(), headersJson, bodyJson);

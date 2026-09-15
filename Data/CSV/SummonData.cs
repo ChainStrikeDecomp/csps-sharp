@@ -11,6 +11,7 @@ public class SummonData
     public int id;
     public int type;
     public int rewardList;
+    public int repeatCount;
     public int weight;
     public int tutorialFlag;
     public int order;

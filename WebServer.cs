@@ -1,14 +1,17 @@
-﻿using System.Configuration;
-using GenHTTP.Modules.Layouting;
-using GenHTTP.Modules.Functional;
-using GenHTTP.Engine.Internal;
+﻿using CSPS.Data.DBO;
+using CSPS.Shared;
 using GenHTTP.Api.Content;
 using GenHTTP.Api.Protocol;
+using GenHTTP.Engine.Internal;
+using GenHTTP.Modules.Basics;
 using GenHTTP.Modules.IO;
-using System.Reflection;
-using System.Text;
 using GenHTTP.Modules.IO.Streaming;
-using CSPS.Shared;
+using GenHTTP.Modules.Layouting;
+using Newtonsoft.Json;
+using Patch;
+using System.Configuration;
+using System.Text;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace CSPS
 {
@@ -33,6 +36,8 @@ namespace CSPS
             
             var instance = new ChainStrike(provider);
             Console.WriteLine($"Initialized ChainStrike service using {providerType} provider.");
+
+            var patch = provider.ExecuteQuery<ServerPatch>("SELECT * FROM server_patch WHERE id IN (SELECT MAX(id) FROM server_patch);")[0].PatchVersion;
 
             var authenticationKey = ConfigurationManager.AppSettings.Get("AuthenticationKey");
             var gameKey = ConfigurationManager.AppSettings.Get("GameKey");
@@ -71,7 +76,8 @@ namespace CSPS
 
             if (address == "localhost") address = "127.0.0.1";
 
-            var api = Layout.Create().Add("/Game/gateway.php", new GatewayHandler());
+            var bundleLayout = Layout.Create().Add(new BundleHandler(patch));
+            var api = Layout.Create().Add("/Game/gateway.php", new GatewayHandler()).Add("/Bundles", bundleLayout);
 
             Console.WriteLine($"Will launch API service on {address}:{port}");
             await Host.Create()
@@ -80,6 +86,106 @@ namespace CSPS
                 .Bind(System.Net.IPAddress.Parse(address), ushort.Parse(port))
                 .Console()
                 .RunAsync();
+        }
+    }
+
+    class BinaryContent : IResponseContent
+    {
+        byte[] content;
+
+        public BinaryContent(byte[] content)
+        {
+            this.content = content;
+        }
+
+        public ulong? Length => (ulong)content.Length;
+
+        public ValueTask<ulong?> CalculateChecksumAsync()
+        {
+            return new(Length);
+        }
+
+        public ValueTask WriteAsync(Stream target, uint bufferSize)
+        {
+            target.Write(content);
+            return ValueTask.CompletedTask;
+        }
+    }
+
+    public class BundleHandler : IHandler
+    {
+        private VersionIndexer index = new();
+        private BundleDatas bundleData = new();
+        private Information information = new();
+
+        public BundleHandler(string patchVersion)
+        {
+            foreach(var f in Directory.GetFiles("Bundles"))
+            {
+                var fn = Path.GetFileName(f).Replace(".txt", "");
+                if (fn == "bundle_datas") continue;
+                bundleData.asset_list.Add(new()
+                {
+                    path = $"table/{fn}",
+                    bundle_name = $"{fn}.txt"
+                });
+
+                information.AddFileInfo(new(f), patchVersion, null);
+            }
+
+            File.WriteAllText("Bundles/bundle_datas.txt", JsonConvert.SerializeObject(bundleData));
+            information.AddFileInfo(new("Bundles/bundle_datas.txt"), patchVersion, null);
+
+            index.mVersions = new()
+            {
+                { patchVersion, "patch_datas.inf" }
+            };
+
+            Console.WriteLine($"Loaded {information.Count} patch files.");
+        }
+
+        public async ValueTask<IResponse?> HandleAsync(IRequest request)
+        {
+            // for local bundles, we don't really care about the version requested, we just serve whatever bundles are in this server.
+            var targetFile = request.Target.GetRemaining().ToString().Split("/")[^1];
+            Console.WriteLine($"Received bundle request for target file {targetFile}");
+
+            string content = "{}";
+            if (targetFile.EndsWith(".idx"))
+            {
+                content = JsonConvert.SerializeObject(index);
+            }
+            else if (targetFile == "patch_datas.inf")
+            {
+                content = JsonConvert.SerializeObject(information);
+            }
+            else if (targetFile.EndsWith(".txt") && File.Exists($"Bundles/{targetFile}"))
+            {
+                content = File.ReadAllText($"Bundles/{targetFile}");
+            }
+            else if (targetFile.EndsWith(".bytes") && File.Exists($"Bundles/{targetFile}"))
+            {
+                return request.Respond()
+                        .Content(new BinaryContent(File.ReadAllBytes($"Bundles/{targetFile}")))
+                        .Type(ContentType.ApplicationOctetStream)
+                        .Build();
+            }
+            else
+            {
+                throw new Exception($"No such target {targetFile} for bundle download.");
+            }
+
+            return request.Respond()
+                        .Content(content)
+                        .Type(ContentType.ApplicationJson)
+                        .Build();
+        }
+
+        public ValueTask PrepareAsync() => ValueTask.CompletedTask;
+
+        ValueTask<ulong?> checkSumProvider()
+        {
+            return new ValueTask<ulong?>(555);
         }
     }
 

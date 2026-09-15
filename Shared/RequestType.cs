@@ -10,7 +10,7 @@ public enum RequestType
 {
     NoneType,
     CheckPatch,
-    GetAuthServer,
+    GetGameUrls,
     Login,
     SetUserNickname,
     GetStageClearList,

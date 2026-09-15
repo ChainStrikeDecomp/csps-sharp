@@ -17,10 +17,11 @@ namespace CSPS.Manager
                 SkillLeader = characterData.leaderSkillId
             };
 
-            // TODO: lookup the SkillLeader here instead of using a parameter
             var result = provider.Insert("characters", character, new[] { "uid" });
-            // TODO: lookup the base ID here instead of using a parameter
-            provider.Insert("character_collection", new CharacterCollectionInfo() { UserID = playerID, ID = characterData.baseCharacterId });
+
+            var collectionList = GetCollectionInfo(playerID, provider);
+            if (!collectionList.Any(x => x.ID == characterData.baseCharacterId))
+                provider.Insert("character_collection", new CharacterCollectionInfo() { UserID = playerID, ID = characterData.baseCharacterId });
 
             return result.UID;
         }

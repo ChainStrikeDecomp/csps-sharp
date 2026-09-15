@@ -55,7 +55,7 @@ namespace CSPS.Handler
                     var nextReward = CSPSUtil.GetRandomItem(rewardsForId, x => x.weight);
                     var rewardData = UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
 
-                    reward.RewardItemObjList.Add(rewardData);
+                    reward.RewardItemObjList.AddRange(rewardData);
                 }
             }
 

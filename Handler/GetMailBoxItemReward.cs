@@ -35,7 +35,7 @@ namespace CSPS.Handler
                             ItemType = nextReward.type,
                             ItemId = 0,
                             ItemIndex = -1,
-                            RewardItemObjList = new() { rewardData }
+                            RewardItemObjList = rewardData
                         });
                     }
                 }

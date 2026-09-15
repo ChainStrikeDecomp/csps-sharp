@@ -160,20 +160,30 @@ namespace CSPS.Manager
             provider.ExecuteQueryNoResult($"UPDATE game_users SET nickname = {provider.Parameter} where user_id = {provider.Parameter}", nickname, userID);
         }
 
-        public static object GrantReward(int userID, RewardData reward, AbstractDataProvider provider)
+        public static List<object> GrantReward(int userID, RewardData reward, AbstractDataProvider provider)
         {
             var itemType = reward.type;
             var itemId = reward.output;
             var count = reward.value;
 
+            var result = new List<object>();
+
             switch(itemType)
             {
                 case ItemConstants.GOODS_CHAR:
-                    var characterId = CharacterManager.CreateCharacter(userID, itemId, provider);
-                    return CharacterManager.GetCharacterByID(characterId, provider);
+                    while (count-- > 0)
+                    {
+                        var characterId = CharacterManager.CreateCharacter(userID, itemId, provider);
+                        result.Add(CharacterManager.GetCharacterByID(characterId, provider));
+                    }
+                    return result;
                 case ItemConstants.GOODS_EQUIPMENT:
-                    var equipmentId = EquipmentManager.CreateEquipment(userID, itemId, provider);
-                    return EquipmentManager.GetEquipmentByID(equipmentId, provider);
+                    while (count-- > 0)
+                    {
+                        var equipmentId = EquipmentManager.CreateEquipment(userID, itemId, provider);
+                        result.Add(EquipmentManager.GetEquipmentByID(equipmentId, provider));
+                    }
+                    return result;
                 case ItemConstants.GOODS_ITEM:
                     ItemManager.UpdateItem(userID, itemId, count, provider);
                     break;
@@ -182,11 +192,13 @@ namespace CSPS.Manager
                     break;
             }
 
-            return new RewardItem.Object()
+            result.Add(new RewardItem.Object()
             {
                 Count = reward.value,
                 ItemId = reward.output
-            };
+            });
+
+            return result;
         }
 
         public static MailInfo AddRewardToMailbox(int userID, RewardData reward, int type, AbstractDataProvider provider, long limit = 0, string description = "", string message = "", int sender = 0, int shop = 0)

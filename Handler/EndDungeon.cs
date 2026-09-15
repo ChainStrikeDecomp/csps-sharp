@@ -156,7 +156,7 @@ namespace CSPS.Handler
                         ItemType = ItemConstants.GOODS_ELYON,
                         ItemId = 0,
                         ItemIndex = -1,
-                        RewardItemObjList = new() { rewardData }
+                        RewardItemObjList = rewardData
                     });
                 }
             }
@@ -174,7 +174,7 @@ namespace CSPS.Handler
                         ItemType = stageDetails.ticketType,
                         ItemId = 0,
                         ItemIndex = -1,
-                        RewardItemObjList = new() { rewardData }
+                        RewardItemObjList = rewardData
                     });
                 }
             }
@@ -193,7 +193,7 @@ namespace CSPS.Handler
                         ItemType = nextReward.type,
                         ItemId = 0,
                         ItemIndex = -1,
-                        RewardItemObjList = new() { rewardData }
+                        RewardItemObjList = rewardData
                     };
                 }
             }
@@ -250,7 +250,7 @@ namespace CSPS.Handler
                         ItemType = nextReward.type,
                         ItemId = 0,
                         ItemIndex = -1,
-                        RewardItemObjList = new() { rewardData }
+                        RewardItemObjList = rewardData
                     });
                 }
             }
@@ -267,7 +267,7 @@ namespace CSPS.Handler
                         ItemType = nextReward.type,
                         ItemId = 0,
                         ItemIndex = -1,
-                        RewardItemObjList = new() { rewardData }
+                        RewardItemObjList = rewardData
                     });
                 }
             }
@@ -284,7 +284,7 @@ namespace CSPS.Handler
                         ItemType = nextReward.type,
                         ItemId = 0,
                         ItemIndex = -1,
-                        RewardItemObjList = new() { rewardData }
+                        RewardItemObjList = rewardData
                     });
                 }
             }

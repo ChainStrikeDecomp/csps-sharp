@@ -354,6 +354,21 @@
     <None Update="Bundles\package_set_bonus.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="Bundles\prohibitword_name.bytes">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="Bundles\prohibitword_receive.bytes">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="Bundles\prohibitword_receive_1.bytes">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="Bundles\prohibitword_send.bytes">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="Bundles\prohibitword_send_1.bytes">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="Bundles\pvp_daily_reward.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>

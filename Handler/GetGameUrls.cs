@@ -1,0 +1,52 @@
+using CSPS.Data.DBO;
+using CSPS.Data.Request;
+using CSPS.Data.Response;
+using CSPS.Shared;
+
+namespace CSPS.Handler
+{
+    public class GetGameUrls : GenericHandler<GetGameUrlsRequest, GetGameUrlsResponse>
+    {
+        public override AbstractResponse<GetGameUrlsResponse> HandleRequest(AbstractRequest<GetGameUrlsRequest> request, AbstractDataProvider provider)
+        {
+            var config = provider.ExecuteQuery<ServerConfigItem>("SELECT * FROM server_config;");
+
+            if (config.Count == 0)
+            {
+                return new()
+                {
+                    ErrorCode = (int) ESERVER_ERROR_CUSTOM_ACTION_AND_RESTART.DB_FAILED,
+                };
+            }
+
+            var result = new GetGameUrlsResponse();
+            foreach (var item in config)
+            {
+                switch(item.ConfigName)
+                {
+                    case "auth_url":
+                        result.AuthURL = item.ConfigValue;
+                        break;
+                    case "promotion_url":
+                        result.PromotionURL = item.ConfigValue;
+                        break;
+                    case "service_url":
+                        result.ServiceURL = item.ConfigValue;
+                        break;
+                    case "cdn_url":
+                        result.CdnURL = item.ConfigValue;
+                        break;
+                    case "report_url":
+                        result.ReportURL = item.ConfigValue;
+                        break;
+                }
+            }
+
+            return new()
+            {
+                ErrorCode = (int) ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK,
+                Result = result
+            };
+        }
+    }
+}
