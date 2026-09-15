@@ -1,4 +1,5 @@
 ﻿using CSPS.Data.DBO;
+using CSPS.Data.Game;
 using CSPS.Shared;
 using GenHTTP.Api.Content;
 using GenHTTP.Api.Protocol;
@@ -77,7 +78,7 @@ namespace CSPS
             if (address == "localhost") address = "127.0.0.1";
 
             var bundleLayout = Layout.Create().Add(new BundleHandler(patch));
-            var api = Layout.Create().Add("/Game/gateway.php", new GatewayHandler()).Add("/Bundles", bundleLayout);
+            var api = Layout.Create().Add("/Game/gateway.php", new GatewayHandler()).Add("/Report", new ReportHandler()).Add("/Bundles", bundleLayout);
 
             Console.WriteLine($"Will launch API service on {address}:{port}");
             await Host.Create()
@@ -179,6 +180,35 @@ namespace CSPS
                         .Content(content)
                         .Type(ContentType.ApplicationJson)
                         .Build();
+        }
+
+        public ValueTask PrepareAsync() => ValueTask.CompletedTask;
+
+        ValueTask<ulong?> checkSumProvider()
+        {
+            return new ValueTask<ulong?>(555);
+        }
+    }
+
+    public class ReportHandler : IHandler
+    {
+        public async ValueTask<IResponse?> HandleAsync(IRequest request)
+        {
+            if (request.Content != null)
+            {
+                using var memoryStream = new MemoryStream();
+                await request.Content.CopyToAsync(memoryStream);
+                memoryStream.Seek(0, SeekOrigin.Begin);
+                using var reader = new StreamReader(memoryStream, Encoding.UTF8);
+                var content = await reader.ReadToEndAsync();
+                var report = JsonConvert.DeserializeObject<CrashReport>(content);
+                if (report != null)
+                    Console.WriteLine($"Client crash report: {report.DeviceMemory}, {report.GraphicsMemory}:\n{report.Callstack.Replace("\\n", "\n").Replace("\n\n", "\n")}");
+            }
+            return request.Respond()
+                    .Content("OK")
+                    .Type(ContentType.ApplicationJson)
+                    .Build();
         }
 
         public ValueTask PrepareAsync() => ValueTask.CompletedTask;
