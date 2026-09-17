@@ -2,7 +2,7 @@ namespace CSPS.Data.DBO
 {
     public class CharacterInfo
     {
-        public int OwnerID { get; set; }
+        public long OwnerID { get; set; }
         public int UID { get; set; }
         public int ID { get; set; }
         public int Level { get; set; } = 1;
@@ -51,7 +51,7 @@ namespace CSPS.Data.DBO
 
     public class CharacterCollectionInfo
     {
-        public int UserID { get; set; }
+        public long UserID { get; set; }
         public int ID { get; set; }
     }
 }

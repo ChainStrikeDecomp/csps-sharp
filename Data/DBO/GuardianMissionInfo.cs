@@ -3,7 +3,7 @@
     public class GuardianMissionInfo
     {
         public int Id { get; set; }
-        public int UserId { get; set; }
+        public long UserId { get; set; }
         public int RewardId { get; set; }
         public int SetId { get; set; }
         public long StartTime { get; set; }

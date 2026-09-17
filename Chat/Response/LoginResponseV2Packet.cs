@@ -20,11 +20,10 @@ public class LoginResponseV2Packet : AbstractResponsePacket
     {
         var result = base.WriteData(ctx);
 
-        BinaryPrimitives.WriteInt32BigEndian(result.AsSpan()[4..], 0);
-        BinaryPrimitives.WriteInt32BigEndian(result.AsSpan()[8..], ctx.playerID);
+        BinaryPrimitives.WriteInt64BigEndian(result.AsSpan()[4..], ctx.playerID);
         BinaryPrimitives.WriteInt32BigEndian(result.AsSpan()[12..], ctx.channel);
-        BinaryPrimitives.WriteInt32BigEndian(result.AsSpan()[16..], 6);
-        BinaryPrimitives.WriteInt32BigEndian(result.AsSpan()[20..], 0);
+        BinaryPrimitives.WriteInt32BigEndian(result.AsSpan()[16..], ctx.language);
+        BinaryPrimitives.WriteInt32BigEndian(result.AsSpan()[20..], ctx.guildID);
 
         return result;
     }

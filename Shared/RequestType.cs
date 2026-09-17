@@ -33,5 +33,6 @@ public enum RequestType
     GetCharSummon,
     AttendanceReward,
     GetMailBoxList,
-    GetMailBoxItemReward
+    GetMailBoxItemReward,
+    GetUserInfo
 }

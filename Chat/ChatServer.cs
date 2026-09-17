@@ -155,9 +155,11 @@ public class ChatServer
 
     public class PlayerContext
     {
-        public int playerID;
+        public long playerID;
         public string nickname;
         public int channel;
+        public int language = 6;
+        public int guildID = 0;
         public bool authenticated = false;
     }
 

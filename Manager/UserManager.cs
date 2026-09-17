@@ -99,14 +99,14 @@ namespace CSPS.Manager
             return false;
         }
 
-        public static void UpdateRepresentativeID(int userID, int representativeID, AbstractDataProvider provider)
+        public static void UpdateRepresentativeID(long userID, int representativeID, AbstractDataProvider provider)
         {
             var characterInfo = CharacterManager.GetCharacterByID(representativeID, provider);
             provider.ExecuteQueryNoResult($"UPDATE game_users SET representative = {provider.Parameter}, representative_id = {provider.Parameter}, representative_costume_id = {provider.Parameter} WHERE user_id = {provider.Parameter}",
                 representativeID, characterInfo.ID, 0, userID);
         }
 
-        public static int CreateGameUser(HiveUserInfo hiveInfo, AbstractDataProvider provider)
+        public static long CreateGameUser(HiveUserInfo hiveInfo, AbstractDataProvider provider)
         {
             // create new game user
             var timestamp = CSPSUtil.GetTimestamp();
@@ -121,28 +121,28 @@ namespace CSPS.Manager
             return gameUser.UserID;
         }
 
-        public static HiveUserInfo GetHiveUser(int hiveUserID, AbstractDataProvider provider)
+        public static HiveUserInfo GetHiveUser(long hiveUserID, AbstractDataProvider provider)
         {
             var user = provider.ExecuteQuery<HiveUserInfo>($"SELECT * FROM hive_users WHERE player_id = {provider.Parameter}", hiveUserID);
             if (user.Count != 1) throw new Exception($"Could not identify hive user with ID {hiveUserID}, {user.Count} matching records found");
             return user[0];
         }
 
-        public static GameUserInfo GetGameUserByHiveID(int hiveUserID, AbstractDataProvider provider)
+        public static GameUserInfo GetGameUserByHiveID(long hiveUserID, AbstractDataProvider provider)
         {
             var user = provider.ExecuteQuery<GameUserInfo>($"SELECT * FROM game_users WHERE hive_id = {provider.Parameter}", hiveUserID);
             if (user.Count != 1) throw new Exception($"Could not identify game user with hive ID {hiveUserID}, {user.Count} matching records found");
             return user[0];
         }
 
-        public static GameUserInfo GetGameUserByUserID(int userID, AbstractDataProvider provider)
+        public static GameUserInfo GetGameUserByUserID(long userID, AbstractDataProvider provider)
         {
             var user = provider.ExecuteQuery<GameUserInfo>($"SELECT * FROM game_users WHERE user_id = {provider.Parameter}", userID);
             if (user.Count != 1) throw new Exception($"Could not identify game user with user ID {userID}, {user.Count} matching records found");
             return user[0];
         }
 
-        public static SummonDataInfo GetSummonPointsByUserID(int userID, AbstractDataProvider provider)
+        public static SummonDataInfo GetSummonPointsByUserID(long userID, AbstractDataProvider provider)
         {
             var points = provider.ExecuteQuery<SummonDataInfo>($"SELECT * FROM summon_data WHERE user_id = {provider.Parameter}", userID);
             if (points.Count != 1) throw new Exception($"Could not retrieve summon points for user {userID}");
@@ -155,12 +155,12 @@ namespace CSPS.Manager
             return count.Count > 0;
         }
 
-        public static void SetUserNickName(int userID, string nickname, AbstractDataProvider provider)
+        public static void SetUserNickName(long userID, string nickname, AbstractDataProvider provider)
         {
             provider.ExecuteQueryNoResult($"UPDATE game_users SET nickname = {provider.Parameter} where user_id = {provider.Parameter}", nickname, userID);
         }
 
-        public static List<object> GrantReward(int userID, RewardData reward, AbstractDataProvider provider)
+        public static List<object> GrantReward(long userID, RewardData reward, AbstractDataProvider provider)
         {
             var itemType = reward.type;
             var itemId = reward.output;
@@ -201,7 +201,7 @@ namespace CSPS.Manager
             return result;
         }
 
-        public static MailInfo AddRewardToMailbox(int userID, RewardData reward, int type, AbstractDataProvider provider, long limit = 0, string description = "", string message = "", int sender = 0, int shop = 0)
+        public static MailInfo AddRewardToMailbox(long userID, RewardData reward, int type, AbstractDataProvider provider, long limit = 0, string description = "", string message = "", int sender = 0, int shop = 0)
         {
             var mail = new MailInfo()
             {
@@ -220,65 +220,65 @@ namespace CSPS.Manager
             return provider.Insert("player_mail", mail, new[] { "id" });
         }
 
-        public static int GetMailCount(int userID, AbstractDataProvider provider)
+        public static int GetMailCount(long userID, AbstractDataProvider provider)
         {
             var items = provider.ExecuteQuery<MailInfo>($"SELECT * FROM player_mail WHERE user_id = {provider.Parameter}", userID);
             return items.Count;
         }
 
-        public static List<MailInfo> GetMail(int userID, AbstractDataProvider provider)
+        public static List<MailInfo> GetMail(long userID, AbstractDataProvider provider)
         {
             var items = provider.ExecuteQuery<MailInfo>($"SELECT * FROM player_mail WHERE user_id = {provider.Parameter}", userID);
             return items;
         }
 
-        public static void DeleteMail(int userID, int mailId, AbstractDataProvider provider)
+        public static void DeleteMail(long userID, int mailId, AbstractDataProvider provider)
         {
             provider.ExecuteQueryNoResult($"DELETE FROM player_mail WHERE user_id = {provider.Parameter} AND id = {provider.Parameter}", userID, mailId);
         }
 
-        public static int GetPendingFriendRequestCount(int userID, AbstractDataProvider provider)
+        public static int GetPendingFriendRequestCount(long userID, AbstractDataProvider provider)
         {
             var requests = provider.ExecuteQuery<FriendRequestInfo>($"SELECT * FROM friend_requests WHERE receiver_id = {provider.Parameter} AND NOT is_accepted", userID);
             return requests.Count;
         }
 
-        public static List<FriendRequestInfo> GetFriends(int userID, AbstractDataProvider provider)
+        public static List<FriendRequestInfo> GetFriends(long userID, AbstractDataProvider provider)
         {
             var requests = provider.ExecuteQuery<FriendRequestInfo>($"SELECT * FROM friend_requests WHERE sender_id = {provider.Parameter} OR receiver_id = {provider.Parameter}", userID, userID);
             return requests;
         }
 
-        public static bool AreUsersFriends(int userID, int otherID, AbstractDataProvider provider)
+        public static bool AreUsersFriends(long userID, long otherID, AbstractDataProvider provider)
         {
             var friends = GetFriends(userID, provider).Where(x => x.IsAccepted);
             return friends.Any(x => x.SenderId == userID && x.ReceiverId == otherID) || friends.Any(x => x.ReceiverId == userID && x.SenderId == otherID);
         }
 
-        public static List<SpecialAttendanceInfo> GetSpecialAttendanceData(int userID, AbstractDataProvider provider)
+        public static List<SpecialAttendanceInfo> GetSpecialAttendanceData(long userID, AbstractDataProvider provider)
         {
             var rewards = provider.ExecuteQuery<SpecialAttendanceInfo>($"SELECT * FROM special_attendance_rewards WHERE user_id = {provider.Parameter}", userID);
             return rewards;
         }
 
-        public static List<AttendanceInfo> GetAttendanceDataForMonth(int userID, int month, int year, AbstractDataProvider provider)
+        public static List<AttendanceInfo> GetAttendanceDataForMonth(long userID, int month, int year, AbstractDataProvider provider)
         {
             var rewards = provider.ExecuteQuery<AttendanceInfo>($"SELECT * FROM attendance_rewards WHERE user_id = {provider.Parameter} AND month = {provider.Parameter} AND year = {provider.Parameter}", userID, month, year);
             return rewards;
         }
 
-        public static void CompleteSpecialAttendanceData(int userID, int typeID, int day, AbstractDataProvider provider)
+        public static void CompleteSpecialAttendanceData(long userID, int typeID, int day, AbstractDataProvider provider)
         {
             var timestamp = CSPSUtil.GetTimestamp();
             provider.ExecuteQuery<SpecialAttendanceInfo>($"UPDATE special_attendance_rewards SET update_time = {provider.Parameter}, reward_received = true WHERE user_id = {provider.Parameter} AND type_id = {provider.Parameter} AND attendance_day = {provider.Parameter}", timestamp, userID, typeID, day);
         }
 
-        public static void CompleteAttendanceData(int userID, int day, int month, int year, AbstractDataProvider provider)
+        public static void CompleteAttendanceData(long userID, int day, int month, int year, AbstractDataProvider provider)
         {
             provider.ExecuteQuery<AttendanceInfo>($"UPDATE attendance_rewards SET reward_received = true WHERE user_id = {provider.Parameter} AND day = {provider.Parameter} AND month = {provider.Parameter} AND year = {provider.Parameter}", userID, day, month, year);
         }
 
-        public static AttendanceInfo AddAttendanceData(int userID, int day, int month, int year, AbstractDataProvider provider)
+        public static AttendanceInfo AddAttendanceData(long userID, int day, int month, int year, AbstractDataProvider provider)
         {
             AttendanceInfo item = new()
             {
@@ -293,7 +293,7 @@ namespace CSPS.Manager
             return item;
         }
 
-        public static SpecialAttendanceInfo AddSpecialAttendanceData(int userID, SpecialMissionData mission, AbstractDataProvider provider)
+        public static SpecialAttendanceInfo AddSpecialAttendanceData(long userID, SpecialMissionData mission, AbstractDataProvider provider)
         {
             SpecialAttendanceInfo item = new()
             {
@@ -310,35 +310,35 @@ namespace CSPS.Manager
             return item;
         }
 
-        public static MagicShopInfo GetMagicShopData(int userID, AbstractDataProvider provider)
+        public static MagicShopInfo GetMagicShopData(long userID, AbstractDataProvider provider)
         {
             var shop = provider.ExecuteQuery<MagicShopInfo>($"SELECT * FROM magic_shop WHERE user_id = {provider.Parameter}", userID);
             return shop[0];
         }
 
-        public static void CreateMagicShopData(int userID, AbstractDataProvider provider)
+        public static void CreateMagicShopData(long userID, AbstractDataProvider provider)
         {
             var timestamp = CSPSUtil.GetTimestamp();
             provider.ExecuteQuery<MagicShopInfo>($"INSERT INTO magic_shop (user_id, slot_count, update_time) VALUES ({provider.Parameter}, {provider.Parameter}, {provider.Parameter})", userID, 4, timestamp);
         }
 
-        public static List<UserBoostInfo> GetActiveBoosts(int userID, AbstractDataProvider provider)
+        public static List<UserBoostInfo> GetActiveBoosts(long userID, AbstractDataProvider provider)
         {
             var results = provider.ExecuteQuery<UserBoostInfo>($"SELECT * FROM player_boosts WHERE user_id = {provider.Parameter} AND end_time >= {provider.Parameter}", userID, CSPSUtil.GetTimestamp());
             return results;
         }
 
-        public static void SetExperience(int userID, int level, int experience, AbstractDataProvider provider)
+        public static void SetExperience(long userID, int level, int experience, AbstractDataProvider provider)
         {
             provider.ExecuteQueryNoResult($"UPDATE game_users SET level = {provider.Parameter}, exp = {provider.Parameter} WHERE user_id = {provider.Parameter}", level, experience, userID);
         }
 
-        public static void SetTickets(int userID, int pve, int pvp, AbstractDataProvider provider)
+        public static void SetTickets(long userID, int pve, int pvp, AbstractDataProvider provider)
         {
             provider.ExecuteQueryNoResult($"UPDATE goods SET pve_ticket = {provider.Parameter}, pvp_ticket = {provider.Parameter} WHERE user_id = {provider.Parameter}", pve, pvp, userID);
         }
 
-        public static void AddSummonPoints(int userID, int amount, AbstractDataProvider provider)
+        public static void AddSummonPoints(long userID, int amount, AbstractDataProvider provider)
         {
             var pts = GetSummonPointsByUserID(userID, provider);
             var total = Math.Clamp(pts.SummonPoint + amount, 0, 300);

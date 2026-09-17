@@ -4,14 +4,14 @@ namespace CSPS.Data.DBO
 {
     public class TutorialInfo
     { 
-        public int UserID { get; set; }
+        public long UserID { get; set; }
         public int TutorialID { get; set; }
         public int OrderID { get; set; }
     }
 
     public class QuestInfo
     {
-        public int UserID { get; set; }
+        public long UserID { get; set; }
         public int ID { get; set; }
         public int Type { get; set; }
         public int OpenCondition { get; set; }

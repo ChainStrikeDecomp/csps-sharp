@@ -6,7 +6,7 @@ namespace CSPS.Data.Request
 {
     public class EndDungeonRequest : GenericRequestParams
     {
-        public int UserId { get; set; }
+        public long UserId { get; set; }
         public int StageId { get; set; }
         public List<int> ClearMissionList { get; set; }
         public List<int> RankMissionList { get; set; }
@@ -16,7 +16,7 @@ namespace CSPS.Data.Request
         public string DungeonUniqueKey { get; set; }
         public List<QuestAchievementInfo> QuestAchievementList { get; set; }
         public List<int> CharUidList { get; set; }
-        public int FriendUserId { get; set; }
+        public long FriendUserId { get; set; }
         public int FriendCharUid { get; set; }
     }
 }

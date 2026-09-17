@@ -5,6 +5,6 @@ namespace CSPS.Data.Request
 {
     public class GmsNoticeFixRequest : GenericRequestParams
     {
-        public int UserID { get; set; }
+        public long UserID { get; set; }
     }
 }

@@ -2,7 +2,7 @@ namespace CSPS.Data.DBO
 {
     public class StageClearInfo
     {
-        public int UserID { get; set; }
+        public long UserID { get; set; }
         public int StageID { get; set; }
         public int BestTurnCount { get; set; }
         public int BestClearTime { get; set; }
@@ -13,7 +13,7 @@ namespace CSPS.Data.DBO
     public class StageProgressInfo
     {
         public string DungeonUniqueKey { get; set; }
-        public int UserID { get; set; }
+        public long UserID { get; set; }
         public int StageID { get; set; }
         public int ContinueCount { get; set; }
         public int UseFriendChar { get; set; }
@@ -23,7 +23,7 @@ namespace CSPS.Data.DBO
 
     public class CombinedStageClearInfo
     {
-        public int UserID { get; set; }
+        public long UserID { get; set; }
         public int StageID { get; set; }
         public int StageGrade { get; set; }
         public int ChapterID { get; set; }

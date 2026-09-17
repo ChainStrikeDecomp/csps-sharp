@@ -120,7 +120,8 @@ VALUES
 ('promotion_url', 'http://localhost:8080/Promotion'),
 ('service_url', 'http://localhost:8080/Game/gateway.php'),
 ('cdn_url', 'http://localhost:8080/Bundles'),
-('report_url', 'http://localhost:8080/Report');",
+('report_url', 'http://localhost:8080/Report')
+('chat_web_url', 'http://localhost:8080/Chat');",
                 args = new object[] { }
             }
         };

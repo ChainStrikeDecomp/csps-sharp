@@ -4,7 +4,7 @@ namespace CSPS.Manager
 {
     public class MissionManager
     {
-        public static int CreateGuardianMission(int playerID, int rewardID, int setID, long startTime, long endTime, AbstractDataProvider provider)
+        public static int CreateGuardianMission(long playerID, int rewardID, int setID, long startTime, long endTime, AbstractDataProvider provider)
         {
             var mission = new GuardianMissionInfo
             {
@@ -21,7 +21,7 @@ namespace CSPS.Manager
             return result.Id;
         }
 
-        public static GuardianMissionInfo GetActiveGuardianMission(int playerID, AbstractDataProvider provider)
+        public static GuardianMissionInfo GetActiveGuardianMission(long playerID, AbstractDataProvider provider)
         {
             var timestamp = CSPSUtil.GetTimestamp();
             var missions = provider.ExecuteQuery<GuardianMissionInfo>($"SELECT * FROM guardian_missions WHERE user_id = {provider.Parameter} AND start_time <= {provider.Parameter} AND end_time >= {provider.Parameter}", playerID, timestamp, timestamp);
@@ -40,9 +40,9 @@ namespace CSPS.Manager
             return missions;
         }
 
-        public static List<SpecialMissionCompletionInfo> GetInProgressSpecialMissions(int missionID, AbstractDataProvider provider)
+        public static List<SpecialMissionCompletionInfo> GetInProgressSpecialMissions(long userID, AbstractDataProvider provider)
         {
-            var missions = provider.ExecuteQuery<SpecialMissionCompletionInfo>($"SELECT * FROM special_mission_completion WHERE id = {provider.Parameter}", missionID);
+            var missions = provider.ExecuteQuery<SpecialMissionCompletionInfo>($"SELECT * FROM special_mission_completion WHERE user_id = {provider.Parameter}", userID);
             return missions;
         }
     }

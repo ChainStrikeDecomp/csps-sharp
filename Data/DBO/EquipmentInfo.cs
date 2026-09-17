@@ -4,7 +4,7 @@ namespace CSPS.Data.DBO
 {
     public class EquipmentInfo
     {
-        public int OwnerID { get; set; }
+        public long OwnerID { get; set; }
         public int UID { get; set; }
         public int ID { get; set; }
         public int Type { get; set; }

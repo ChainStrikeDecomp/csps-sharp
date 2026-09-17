@@ -5,7 +5,7 @@ namespace CSPS.Manager
 {
     public class ExpeditionManager
     {
-        public static int GetPendingRewardCount(int userID, AbstractDataProvider provider)
+        public static int GetPendingRewardCount(long userID, AbstractDataProvider provider)
         {
             // TODO: expeditions are a black box for now.
             return 0;

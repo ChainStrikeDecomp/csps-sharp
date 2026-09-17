@@ -7,12 +7,12 @@ namespace CSPS.Manager
 {
     public class ItemManager
     {
-        public static List<ItemInfo> GetItemsByUserID(int userID, AbstractDataProvider provider)
+        public static List<ItemInfo> GetItemsByUserID(long userID, AbstractDataProvider provider)
         {
             return provider.ExecuteQuery<ItemInfo>($"SELECT * FROM items WHERE user_id = {provider.Parameter}", userID);
         }
 
-        public static GoodsInfo GetGoodsByUserID(int userID, AbstractDataProvider provider)
+        public static GoodsInfo GetGoodsByUserID(long userID, AbstractDataProvider provider)
         {
             var goods = provider.ExecuteQuery<GoodsInfo>($"SELECT * FROM goods WHERE user_id = {provider.Parameter}", userID);
             if (goods.Count != 1)
@@ -22,7 +22,7 @@ namespace CSPS.Manager
             return goods[0];
         }
 
-        public static int GetGoodsCountByType(int userID, int itemID, AbstractDataProvider provider)
+        public static int GetGoodsCountByType(long userID, int itemID, AbstractDataProvider provider)
         {
             var itemName = CSPSUtil.MakeGoodsName(itemID);
             var goods = provider.ExecuteQuery<GoodsCount>($"SELECT {itemName} AS count FROM goods WHERE user_id = {provider.Parameter}", userID);
@@ -33,13 +33,13 @@ namespace CSPS.Manager
             return goods[0].Count;
         }
 
-        public static int GetTotalGoldCount(int userID, AbstractDataProvider provider)
+        public static int GetTotalGoldCount(long userID, AbstractDataProvider provider)
         {
             var goods = GetGoodsByUserID(userID, provider);
             return goods.Gold + goods.GoldFree;
         }
 
-        public static void SubtractTotalGold(int userID, int amount, AbstractDataProvider provider)
+        public static void SubtractTotalGold(long userID, int amount, AbstractDataProvider provider)
         {
             var goods = GetGoodsByUserID(userID, provider);
             if (goods.GoldFree > 0)
@@ -54,13 +54,13 @@ namespace CSPS.Manager
             }
         }
 
-        public static int GetTotalElyonCount(int userID, AbstractDataProvider provider)
+        public static int GetTotalElyonCount(long userID, AbstractDataProvider provider)
         {
             var goods = GetGoodsByUserID(userID, provider);
             return goods.Elyon + goods.ElyonFree;
         }
 
-        public static void SubtractTotalElyon(int userID, int amount, AbstractDataProvider provider)
+        public static void SubtractTotalElyon(long userID, int amount, AbstractDataProvider provider)
         {
             var goods = GetGoodsByUserID(userID, provider);
             if (goods.ElyonFree > 0)
@@ -75,7 +75,7 @@ namespace CSPS.Manager
             }
         }
 
-        public static void CreateItem(int userID, int itemID, AbstractDataProvider provider)
+        public static void CreateItem(long userID, int itemID, AbstractDataProvider provider)
         {
             provider.Insert("items", new ItemInfo()
             {
@@ -84,31 +84,31 @@ namespace CSPS.Manager
             });
         }
 
-        public static void UpdateItem(int userID, int itemID, int count, AbstractDataProvider provider)
+        public static void UpdateItem(long userID, int itemID, int count, AbstractDataProvider provider)
         {
             var items = GetItemsByUserID(userID, provider);
             if (!items.Any(x => x.ItemId == itemID)) CreateItem(userID, itemID, provider);
             provider.ExecuteQueryNoResult($"UPDATE items SET count = count + {provider.Parameter} WHERE user_id = {provider.Parameter} AND item_id = {provider.Parameter}", count, userID, itemID);
         }
 
-        public static void CreateSummonPoints(int userID, AbstractDataProvider provider)
+        public static void CreateSummonPoints(long userID, AbstractDataProvider provider)
         {
             provider.Insert("summon_data", new SummonDataInfo() { UserID = userID });
         }
 
-        public static void CreateGoods(int userID, AbstractDataProvider provider)
+        public static void CreateGoods(long userID, AbstractDataProvider provider)
         {
             var timestamp = CSPSUtil.GetTimestamp();
             provider.Insert("goods", new GoodsInfo() { UserID = userID, UpdateTime = timestamp });
         }
 
-        public static void UpdateGoods(int userID, int itemID, int count, AbstractDataProvider provider)
+        public static void UpdateGoods(long userID, int itemID, int count, AbstractDataProvider provider)
         {
             var itemName = CSPSUtil.MakeGoodsName(itemID);
             provider.ExecuteQueryNoResult($"UPDATE goods SET {itemName} = {itemName} + {provider.Parameter} WHERE user_id = {provider.Parameter}", count, userID);
         }
 
-        public static void CheckUpdateGoodsByTimestamp(int userID, AbstractDataProvider provider)
+        public static void CheckUpdateGoodsByTimestamp(long userID, AbstractDataProvider provider)
         {
             var userGoods = GetGoodsByUserID(userID, provider);
             var userInfo = UserManager.GetGameUserByUserID(userID, provider);

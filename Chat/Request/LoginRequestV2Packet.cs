@@ -16,8 +16,8 @@ public class LoginRequestV2Packet : AbstractRequestPacket
 
     public LoginRequestV2Packet(byte[] data) : base(data)
     {
-        var userTokenLen = BinaryPrimitives.ReadInt32BigEndian(data[16..20]);
-        var userTokenData = Encoding.UTF8.GetString(data[20..(20 + userTokenLen)]);
+        var userTokenLen = BinaryPrimitives.ReadInt16BigEndian(data[16..18]);
+        var userTokenData = Encoding.UTF8.GetString(data[18..(18 + userTokenLen)]);
         this.token = AuthManager.DecodeChatToken(userTokenData);
     }
 

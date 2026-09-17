@@ -6,7 +6,7 @@ namespace CSPS.Manager
 {
     public class DungeonManager
     {
-        public static List<DungeonLimitInfo> GetDungeonLimitsByUserID(int userID, AbstractDataProvider provider)
+        public static List<DungeonLimitInfo> GetDungeonLimitsByUserID(long userID, AbstractDataProvider provider)
         {
             // reset dungeon limits if the reset time has passed
             TryResetDungeonLimits(userID, provider);
@@ -19,31 +19,31 @@ namespace CSPS.Manager
             return results;
         }
 
-        public static void TryResetDungeonLimits(int userID, AbstractDataProvider provider)
+        public static void TryResetDungeonLimits(long userID, AbstractDataProvider provider)
         {
             var timestamp = CSPSUtil.GetTimestamp();
             provider.ExecuteQueryNoResult($"UPDATE dungeon_limits SET purchase_count = 0, reset_time = {provider.Parameter} WHERE user_id = {provider.Parameter} AND reset_time < {provider.Parameter}",
                 timestamp, userID, timestamp);
         }
 
-        public static List<ChapterStarRewardInfo> GetChapterStarRewards(int userID, AbstractDataProvider provider)
+        public static List<ChapterStarRewardInfo> GetChapterStarRewards(long userID, AbstractDataProvider provider)
         {
             return provider.ExecuteQuery<ChapterStarRewardInfo>($"SELECT * FROM chapter_rewards WHERE user_id = {provider.Parameter}", userID);
         }
 
-        public static List<StageClearInfo> GetStageClearListByUserID(int userID, AbstractDataProvider provider)
+        public static List<StageClearInfo> GetStageClearListByUserID(long userID, AbstractDataProvider provider)
         {
             return provider.ExecuteQuery<StageClearInfo>($"SELECT * FROM stage_clear WHERE user_id = {provider.Parameter}", userID);
         }
 
-        public static StageClearInfo? GetStageClearInfoByUserID(int userID, int stageID, AbstractDataProvider provider)
+        public static StageClearInfo? GetStageClearInfoByUserID(long userID, int stageID, AbstractDataProvider provider)
         {
             var clear = provider.ExecuteQuery<StageClearInfo>($"SELECT * FROM stage_clear WHERE user_id = {provider.Parameter} AND stage_id = {provider.Parameter}", userID, stageID);
             if (clear.Count == 0) return null;
             return clear[0];
         }
 
-        public static StageClearInfo CreateStageClearInfoByUserID(int userID, int stageID, AbstractDataProvider provider)
+        public static StageClearInfo CreateStageClearInfoByUserID(long userID, int stageID, AbstractDataProvider provider)
         {
             var result = provider.ExecuteQuery<StageClearInfo>(@$"
                 INSERT INTO stage_clear (user_id, stage_id, best_turn_count, best_clear_time, clear_rank, dungeon_unique_key)
@@ -53,12 +53,12 @@ namespace CSPS.Manager
             return result[0];
         }
 
-        public static void UpdateStageClearDungeonKey(int userID, int stageID, string dungeonKey, AbstractDataProvider provider)
+        public static void UpdateStageClearDungeonKey(long userID, int stageID, string dungeonKey, AbstractDataProvider provider)
         {
             provider.ExecuteQueryNoResult($"UPDATE stage_clear SET dungeon_unique_key = {provider.Parameter} WHERE user_id = {provider.Parameter} AND stage_id = {provider.Parameter}", dungeonKey, userID, stageID);
         }
 
-        public static List<StageProgressInfo> GetStageProgressListByUserID(int userID, AbstractDataProvider provider)
+        public static List<StageProgressInfo> GetStageProgressListByUserID(long userID, AbstractDataProvider provider)
         {
             return provider.ExecuteQuery<StageProgressInfo>($"SELECT * FROM stage_progress WHERE user_id = {provider.Parameter}", userID);
         }
@@ -70,7 +70,7 @@ namespace CSPS.Manager
             return results[0];
         }
 
-        public static List<CombinedStageClearInfo> GetStageClearListWithProgressByUserID(int userID, AbstractDataProvider provider)
+        public static List<CombinedStageClearInfo> GetStageClearListWithProgressByUserID(long userID, AbstractDataProvider provider)
         {
             return provider.ExecuteQuery<CombinedStageClearInfo>($@"
                 SELECT c.user_id, c.stage_id, c.best_turn_count, c.best_clear_time, c.clear_rank,
@@ -82,7 +82,7 @@ namespace CSPS.Manager
             ", userID);
         }
 
-        public static StageClearInfo CreateNewDungeonAttempt(int userID, int stageID, bool useFriendChar, AbstractDataProvider provider)
+        public static StageClearInfo CreateNewDungeonAttempt(long userID, int stageID, bool useFriendChar, AbstractDataProvider provider)
         {
             var dungeonKey = Guid.NewGuid().ToString();
             var timestamp = CSPSUtil.GetShortTimestamp();

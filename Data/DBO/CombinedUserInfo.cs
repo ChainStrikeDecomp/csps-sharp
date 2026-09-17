@@ -5,7 +5,7 @@ namespace CSPS.Data.DBO
     public class CombinedUserInfo
     {
         // fields from game_users
-        public int UserID { get; set; }
+        public long UserID { get; set; }
         public string Nickname { get; set; }
         public int Exp { get; set; }
         public int Level { get; set; }
@@ -21,7 +21,7 @@ namespace CSPS.Data.DBO
         public int RepresentativeCostumeId { get; set; }
 
         // fields from hive_users
-        public int PlayerID { get; set; }
+        public long PlayerID { get; set; }
         public string Channel { get; set; }
         public string ChannelID { get; set; }
         public long ChannelDID { get; set; }
@@ -97,7 +97,7 @@ namespace CSPS.Data.DBO
 
     public class HiveUserInfo
     {
-        public int PlayerID { get; set; }
+        public long PlayerID { get; set; }
         public string Channel { get; set; }
         public string ChannelID { get; set; }
         public long ChannelDID { get; set; }
@@ -167,8 +167,8 @@ namespace CSPS.Data.DBO
 
     public class GameUserInfo
     {
-        public int HiveID { get; set; }
-        public int UserID { get; set; }
+        public long HiveID { get; set; }
+        public long UserID { get; set; }
         public string Nickname { get; set; }
         public int Exp { get; set; }
         public int Level { get; set; }

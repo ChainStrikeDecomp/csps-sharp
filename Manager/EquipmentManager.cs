@@ -7,7 +7,7 @@ namespace CSPS.Manager
 {
     public class EquipmentManager
     {
-        public static List<EquipmentInfo> GetEquipmentByUserID(int userID, AbstractDataProvider provider)
+        public static List<EquipmentInfo> GetEquipmentByUserID(long userID, AbstractDataProvider provider)
         {
             return provider.ExecuteQuery<EquipmentInfo>($"SELECT * FROM equipment WHERE owner_id = {provider.Parameter}", userID);
         }
@@ -24,7 +24,7 @@ namespace CSPS.Manager
             return provider.ExecuteQuery<EquipmentSubPropertyInfo>($"SELECT * FROM equipment_subs WHERE equipment_uid = {provider.Parameter}", equipmentUID);
         }
 
-        public static int CreateEquipment(int userID, int equipmentID, AbstractDataProvider provider)
+        public static int CreateEquipment(long userID, int equipmentID, AbstractDataProvider provider)
         {
             var equipmentData = CSVManager.Equipment[equipmentID];
             var timestamp = CSPSUtil.GetTimestamp();
@@ -64,7 +64,7 @@ namespace CSPS.Manager
             return insertedEquipment.UID;
         }
 
-        private static void CreateEquipmentSubProperty(int userID, int equipmentID, List<EquipmentData.OptionData> options, AbstractDataProvider provider)
+        private static void CreateEquipmentSubProperty(long userID, int equipmentID, List<EquipmentData.OptionData> options, AbstractDataProvider provider)
         {
             var propertyOption = CSPSUtil.GetRandomItem(options, x => 1);
             var property = new EquipmentSubPropertyInfo()

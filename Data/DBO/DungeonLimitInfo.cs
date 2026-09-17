@@ -6,7 +6,7 @@ namespace CSPS.Data.DBO
     public class DungeonLimitInfo
     {
         // from Database
-        public int UserID { get; set; }
+        public long UserID { get; set; }
         public int LimitID { get; set; }
         public int PurchaseCount { get; set; }
         public long ResetTime { get; set; }
@@ -16,7 +16,7 @@ namespace CSPS.Data.DBO
 
     public class ChapterStarRewardInfo
     {
-        public int UserID { get; set; }
+        public long UserID { get; set; }
         public int DungeonChapterID { get; set; }
         public int RankCount { get; set; }
         public int RewardPackageID { get; set; }

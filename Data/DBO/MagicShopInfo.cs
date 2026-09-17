@@ -4,7 +4,7 @@ namespace CSPS.Data.DBO
 {
     public class MagicShopInfo
     {
-        public int UserId { get; set; }
+        public long UserId { get; set; }
         public int SlotCount { get; set; }
         public long UpdateTime { get; set; }
     }

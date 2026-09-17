@@ -6,7 +6,7 @@ namespace CSPS.Data.Request
 {
     public class LoginRequest : GenericRequestParams
     {
-        public int UserID { get; set; }
+        public long UserID { get; set; }
         public string AccessToken { get; set; }
 
         public string Channel { get; set; }

@@ -7,7 +7,7 @@ namespace CSPS.Data.Response
 {
     public class AbstractResponse<T> where T : GenericResponseParams, new()
     {
-        public int UserID { get; set; } = 0;
+        public long UserID { get; set; } = 0;
         public int ErrorCode { get; set; } = (int) ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK;
         public long ServerTick { get => CSPSUtil.GetTimestamp(); }
 

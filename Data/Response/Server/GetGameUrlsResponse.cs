@@ -14,5 +14,7 @@ namespace CSPS.Data.Response
         public string CdnURL { get; set; }
         // crash reports
         public string ReportURL { get; set; }
+        // chat webserver URL (for whisper)
+        public string ChatWebURL { get; set; }
     }
 }

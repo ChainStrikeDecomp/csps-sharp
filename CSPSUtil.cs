@@ -47,7 +47,7 @@ namespace CSPS
             return goodsName;
         }
 
-        public static List<MailBoxObj> GetMailList(int userID, AbstractDataProvider provider)
+        public static List<MailBoxObj> GetMailList(long userID, AbstractDataProvider provider)
         {
             var result = new List<MailBoxObj>();
             var playerMail = UserManager.GetMail(userID, provider);
@@ -87,7 +87,7 @@ namespace CSPS
             return result;
         }
 
-        public static List<UserBoosterObj> GetBoosterList(int userID, AbstractDataProvider provider)
+        public static List<UserBoosterObj> GetBoosterList(long userID, AbstractDataProvider provider)
         {
             var result = new List<UserBoosterObj>();
             var boosterData = UserManager.GetActiveBoosts(userID, provider);

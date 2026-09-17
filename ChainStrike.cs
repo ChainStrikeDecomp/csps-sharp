@@ -187,6 +187,9 @@ namespace CSPS
                     case RequestType.GetMailBoxItemReward:
                         result = HandleRequestInternal(new GetMailBoxItemReward(), headersJson, bodyJson);
                         break;
+                    case RequestType.GetUserInfo:
+                        result = HandleRequestInternal(new GetUserInfo(), headersJson, bodyJson);
+                        break;
                     default:
                         result = JsonConvert.SerializeObject(new AbstractResponse<ErrorResponse>()
                         {
@@ -255,7 +258,7 @@ namespace CSPS
                 throw;
             }
 
-            var userID = 0;
+            long userID = 0;
             if (userID == 0 && request.Token != null)
                 userID = request.Token.User_Id;
 

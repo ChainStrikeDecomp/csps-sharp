@@ -3,7 +3,7 @@ namespace CSPS.Data.DBO
     public class GuildUserInfo
     {
         // from CombinedUserInfo
-        public int UserID { get; set; }
+        public long UserID { get; set; }
         public long LastLoginTime { get; set; }
         public string Nickname { get; set; }
         public int Level { get; set; }

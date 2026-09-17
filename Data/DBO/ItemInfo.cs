@@ -2,14 +2,14 @@ namespace CSPS.Data.DBO
 {
     public class ItemInfo
     {
-        public int UserId { get; set; }
+        public long UserId { get; set; }
         public int ItemId { get; set; }
         public int Count { get; set; } = 0;
     }
 
     public class SummonDataInfo
     {
-        public int UserID { get; set; }
+        public long UserID { get; set; }
         public int SummonPoint { get; set; } = 0;
         public int FivestarSelectPoint { get; set; } = 0;
         public int LegendaryCombinationSelectPoint { get; set; } = 0;
@@ -24,7 +24,7 @@ namespace CSPS.Data.DBO
 
     public class GoodsInfo
     {
-        public int UserID { get; set; }
+        public long UserID { get; set; }
         public int Gold { get; set; } = 0;
         public int GoldFree { get; set; } = 300000;
         public int Elyon { get; set; } = 0;

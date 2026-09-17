@@ -4,7 +4,7 @@ namespace CSPS.Data.DBO
 {
     public class NexusInfo
     {
-        public int OwnerID { get; set; }
+        public long OwnerID { get; set; }
         public int UID { get; set; }
         public int ID { get; set; } = 205010;
         public int AttackLevel { get; set; } = 1;
@@ -31,7 +31,7 @@ namespace CSPS.Data.DBO
 
     public class CombinedNexusInfo
     {
-        public int OwnerID { get; set; }
+        public long OwnerID { get; set; }
         public int UID { get; set; }
         public int ID { get; set; }
         public int AttackLevel { get; set; }

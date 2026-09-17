@@ -6,7 +6,7 @@ namespace CSPS.Manager
 {
     public class CharacterManager
     {
-        public static int CreateCharacter(int playerID, int characterID, AbstractDataProvider provider)
+        public static int CreateCharacter(long playerID, int characterID, AbstractDataProvider provider)
         {
             // create a new character for the provider player/character combination
             var characterData = CSVManager.Characters[characterID];
@@ -26,13 +26,13 @@ namespace CSPS.Manager
             return result.UID;
         }
 
-        public static void SetLobbyCharNum(int playerID, int characterUID, int lobbyNumber, AbstractDataProvider provider)
+        public static void SetLobbyCharNum(long playerID, int characterUID, int lobbyNumber, AbstractDataProvider provider)
         {
             provider.ExecuteQueryNoResult($"UPDATE characters SET lobby_char_num = 0 WHERE lobby_char_num = {provider.Parameter} AND owner_id = {provider.Parameter}", lobbyNumber, playerID);
             provider.ExecuteQueryNoResult($"UPDATE characters SET lobby_char_num = {provider.Parameter} WHERE uid = {provider.Parameter} AND owner_id = {provider.Parameter}", lobbyNumber, characterUID, playerID);
         }
 
-        public static List<CharacterInfo> GetCharacters(int userID, AbstractDataProvider provider)
+        public static List<CharacterInfo> GetCharacters(long userID, AbstractDataProvider provider)
         {
             return provider.ExecuteQuery<CharacterInfo>($"SELECT * FROM characters WHERE owner_id = {provider.Parameter}", userID);
         }
@@ -53,12 +53,12 @@ namespace CSPS.Manager
             provider.ExecuteQueryNoResult($"UPDATE characters SET level = {provider.Parameter}, exp = {provider.Parameter} WHERE uid = {provider.Parameter}", level, experience, characterID);
         }
 
-        public static List<CharacterEquipmentInfo> GetCharacterEquipmentByUserID(int userID, AbstractDataProvider provider)
+        public static List<CharacterEquipmentInfo> GetCharacterEquipmentByUserID(long userID, AbstractDataProvider provider)
         {
             return provider.ExecuteQuery<CharacterEquipmentInfo>($"SELECT * FROM character_equipment INNER JOIN characters ON characters.uid = character_equipment.uid WHERE characters.owner_id = {provider.Parameter}", userID);
         }
 
-        public static List<CharacterCollectionInfo> GetCollectionInfo(int userID, AbstractDataProvider provider)
+        public static List<CharacterCollectionInfo> GetCollectionInfo(long userID, AbstractDataProvider provider)
         {
             return provider.ExecuteQuery<CharacterCollectionInfo>($"SELECT * FROM character_collection WHERE user_id = {provider.Parameter}", userID);
         }

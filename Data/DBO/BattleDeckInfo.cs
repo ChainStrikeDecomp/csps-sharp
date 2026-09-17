@@ -2,7 +2,7 @@ namespace CSPS.Data.DBO
 {
     public class BattleDeckInfo
     {
-        public int UserID { get; set; }
+        public long UserID { get; set; }
         public int UID { get; set; }
         public int Type { get; set; }
         public int XLocation { get; set; }

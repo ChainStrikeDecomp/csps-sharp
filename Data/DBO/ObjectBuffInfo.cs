@@ -4,7 +4,7 @@ namespace CSPS.Data.DBO
 {
     public class ObjectBuffInfo
     {
-        public int UserID { get; set; }
+        public long UserID { get; set; }
         public int ID { get; set; }
         public int Level { get; set; } = 1;
 
