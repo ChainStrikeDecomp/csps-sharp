@@ -1,4 +1,5 @@
 ﻿using CSPS.Chat;
+using CSPS.Chat.Data;
 using CSPS.Data.DBO;
 using CSPS.Data.Game;
 using CSPS.Shared;
@@ -9,6 +10,7 @@ using GenHTTP.Modules.Basics;
 using GenHTTP.Modules.IO;
 using GenHTTP.Modules.Layouting;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Serialization;
 using Patch;
 using System.Configuration;
 using System.Text;
@@ -89,7 +91,11 @@ namespace CSPS
             if (address == "localhost") address = "127.0.0.1";
 
             var bundleLayout = Layout.Create().Add(new BundleHandler(patch));
-            var api = Layout.Create().Add("/Game/gateway.php", new GatewayHandler()).Add("/Report", new ReportHandler()).Add("/Bundles", bundleLayout);
+            var api = Layout.Create()
+                .Add("/Game/gateway.php", new GatewayHandler())
+                .Add("/Report", new ReportHandler())
+                .Add("/Bundles", bundleLayout)
+                .Add("/Chat", new ChatHandler());
 
             Console.WriteLine($"Will launch API service on {address}:{port}");
             await Host.Create()
@@ -218,6 +224,48 @@ namespace CSPS
             }
             return request.Respond()
                     .Content("OK")
+                    .Type(ContentType.ApplicationJson)
+                    .Build();
+        }
+
+        public ValueTask PrepareAsync() => ValueTask.CompletedTask;
+
+        ValueTask<ulong?> checkSumProvider()
+        {
+            return new ValueTask<ulong?>(555);
+        }
+    }
+
+    public class ChatHandler : IHandler
+    {
+        private JsonSerializerSettings serializer = new JsonSerializerSettings
+        {
+            ContractResolver = new DefaultContractResolver
+            {
+                NamingStrategy = new CustomSnakeCaseStrategy()
+            },
+            Formatting = Formatting.None,
+            NullValueHandling = NullValueHandling.Ignore
+        };
+
+        public async ValueTask<IResponse?> HandleAsync(IRequest request)
+        {
+            string response = "{}";
+
+            switch(request.Target.GetRemaining().ToString())
+            {
+                case "/show_user_guild_chat.php":
+                    response = JsonConvert.SerializeObject(new ChatHistory() { MessageList = new() }, serializer);
+                    break;
+                case "/show_user_whisper_last_count.php":
+                    response = JsonConvert.SerializeObject(new WhisperHistory() { Info = new() }, serializer);
+                    break;
+                default:
+                    return request.Respond().Status(404, "No such chat endpoint").Build();
+            }
+            Console.WriteLine($"ChatServer :: WebRequest {request.Target.GetRemaining()}: {response}");
+            return request.Respond()
+                    .Content(response)
                     .Type(ContentType.ApplicationJson)
                     .Build();
         }

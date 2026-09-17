@@ -67,7 +67,7 @@ namespace CSPS.Handler
             var response = new SetRefreshLobbyInfoResponse()
             {
                 MailCount = UserManager.GetMailCount(request.Token.User_Id, provider),
-                FriendRequestReceiveCount = UserManager.GetPendingFriendRequestCount(request.Token.User_Id, provider),
+                FriendRequestReceiveCount = UserManager.GetReceivedFriendRequestCount(request.Token.User_Id, provider),
                 GuildRequestReceiveCount = GuildManager.GetPendingGuildRequestCount(request.Token.User_Id, provider),
                 GuildAttendance = guildMemberInfo.GuildAttendance,
                 BlueSword = guildMemberInfo.BlueSword,

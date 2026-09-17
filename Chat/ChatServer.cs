@@ -1,4 +1,5 @@
-﻿using CSPS.Chat.Request;
+﻿using CSPS.Chat.Data;
+using CSPS.Chat.Request;
 using CSPS.Chat.Response;
 using CSPS.Manager;
 using System;
@@ -18,6 +19,7 @@ namespace CSPS.Chat;
 public class ChatServer
 {
     public static ConcurrentDictionary<int, List<PlayerContext>> channelList = new();
+    public static ConcurrentDictionary<long, PlayerContext> userList = new();
 
     public static async Task RunChatServer()
     {
@@ -88,6 +90,15 @@ public class ChatServer
                 // pass
                 Console.WriteLine("ChatServer :: Client disconnect.");
             }
+
+            if (ctx.authenticated)
+            {
+                lock (channelList[ctx.channel])
+                {
+                    channelList[ctx.channel].Remove(ctx);
+                }
+                userList.Remove(ctx.playerID, out _);
+            }
         }
     }
 
@@ -100,8 +111,6 @@ public class ChatServer
             Console.WriteLine($"ChatServer :: Attempt to run authenticated packet without authenticated context!");
             return CreateErrorPacket(CHAT_ID_ERROR.ERROR_INVALID_USER, ctx);
         }
-
-        var result = new byte[1024];
 
         switch (type)
         {
@@ -126,9 +135,32 @@ public class ChatServer
                             channelList[1].Add(ctx);
                         }
 
+                        userList.TryAdd(ctx.playerID, ctx);
+
                         return new LoginResponseV2Packet();
                     }
                     return CreateErrorPacket(CHAT_ID_ERROR.ERROR_INVALID_USER, ctx);
+                }
+            case PACKET_ID.USER_INFO_LIST_REQ:
+                {
+                    var packet = new UserInfoListRequestPacket(data);
+                    var users = new List<ChatUserInfo>();
+                    foreach(var user in packet.userIdList)
+                    {
+                        if (userList.TryGetValue(user, out var info))
+                        {
+                            users.Add(new() { UserId = user, ChannelId = info.channel });
+                        }
+                        else
+                        {
+                            users.Add(new() { UserId = user, ChannelId = 0 });
+                        }
+                    }
+                    return new UserInfoListResponsePacket(users);
+                }
+            case PACKET_ID.PING_REQ:
+                {
+                    return new PingPacket();
                 }
             default:
                 return CreateErrorPacket(CHAT_ID_ERROR.ERROR_INVALID_SERVER_ID, ctx);

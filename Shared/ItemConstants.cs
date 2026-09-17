@@ -48,6 +48,7 @@ public class ItemConstants
     public const int GOODS_SOUL_STONE = 45;
     public const int GOODS_DIMENSION_ENERGY = 50;
     public const int GOODS_MOON_PIECE = 51;
+    public const int GOODS_FOURSTAR_SELECT_SUMMON_TICKET = 52;
     public const int GOODS_LEGEND_SELECT_SUMMON_TICKET = 53;
     public const int GOODS_EVENT_CASH = 54;
     public const int GOODS_LEGEND_MORIA_PIECE = 55;

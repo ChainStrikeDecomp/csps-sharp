@@ -190,6 +190,30 @@ namespace CSPS
                     case RequestType.GetUserInfo:
                         result = HandleRequestInternal(new GetUserInfo(), headersJson, bodyJson);
                         break;
+                    case RequestType.FriendshipPointSend:
+                        result = HandleRequestInternal(new FriendshipPointSend(), headersJson, bodyJson);
+                        break;
+                    case RequestType.FriendList:
+                        result = HandleRequestInternal(new FriendList(), headersJson, bodyJson);
+                        break;
+                    case RequestType.GetGuildUser:
+                        result = HandleRequestInternal(new GetGuildUser(), headersJson, bodyJson);
+                        break;
+                    case RequestType.FriendAddList:
+                        result = HandleRequestInternal(new FriendAddList(), headersJson, bodyJson);
+                        break;
+                    case RequestType.FriendRequestSend:
+                        result = HandleRequestInternal(new FriendRequestSend(), headersJson, bodyJson);
+                        break;
+                    case RequestType.FriendRequestAccept:
+                        result = HandleRequestInternal(new FriendRequestAccept(), headersJson, bodyJson);
+                        break;
+                    case RequestType.FriendDelete:
+                        result = HandleRequestInternal(new FriendDelete(), headersJson, bodyJson);
+                        break;
+                    case RequestType.FriendRepresentativeList:
+                        result = HandleRequestInternal(new FriendRepresentativeList(), headersJson, bodyJson);
+                        break;
                     default:
                         result = JsonConvert.SerializeObject(new AbstractResponse<ErrorResponse>()
                         {
@@ -250,7 +274,14 @@ namespace CSPS
             try
             {
                 response = handler.HandleRequest(request, provider);
-                provider.Commit();
+                if (response.ErrorCode != (int)ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK)
+                {
+                    provider.Rollback();
+                }
+                else
+                {
+                    provider.Commit();
+                }
             }
             catch
             {

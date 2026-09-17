@@ -50,6 +50,8 @@ namespace CSPS.Handler
                         ErrorCode = (int)ESERVER_ERROR_CUSTOM_ACTION_AND_RESTART.GAME_DATA_NOT_EXIST
                     };
                 }
+
+                UserManager.UpdateFriendLastRep(request.Token.User_Id, request.Data.Params.FriendUserId, provider);
             }
 
             var result = new EndDungeonResponse()

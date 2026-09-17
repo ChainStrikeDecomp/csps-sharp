@@ -1,5 +1,6 @@
 using CSPS.Data.Game;
 using CSPS.Manager;
+using CSPS.Shared;
 using GenHTTP.Api.Protocol;
 
 namespace CSPS
@@ -31,17 +32,21 @@ namespace CSPS
         public static string MakeGoodsName(int itemID)
         {
             var goodsName = CSVManager.Goods[itemID].name;
-            if (itemID == 30)
+            if (itemID == ItemConstants.GOODS_FOURSTAR_SUMMON_TICKET)
             {
                 goodsName = "fourstar_summon_ticket";
             }
-            else if (itemID == 43)
+            else if (itemID == ItemConstants.GOODS_FIVESTAR_SELECT_SUMMON_TICKET)
             {
                 goodsName = "fivestar_select_summon_ticket";
             }
-            else if (itemID == 52)
+            else if (itemID == ItemConstants.GOODS_FOURSTAR_SELECT_SUMMON_TICKET)
             {
                 goodsName = "fourstar_select_summon_ticket";
+            }
+            else if (itemID == ItemConstants.GOODS_FRIENDSHIP_POINT)
+            {
+                goodsName = "friendship_point";
             }
 
             return goodsName;
@@ -101,6 +106,11 @@ namespace CSPS
                 });
             }
             return result;
+        }
+
+        public static long ToShortTimestamp(long timestamp)
+        {
+            return timestamp / TimeSpan.TicksPerSecond;
         }
     }
 }

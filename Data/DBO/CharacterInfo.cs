@@ -49,6 +49,18 @@ namespace CSPS.Data.DBO
         public int EquipmentAwaken2 { get; set; }
     }
 
+    public class CharacterCostumeInfo
+    {
+        public int Uid { get; set; }
+        public int Id { get; set; }
+        public int StatType { get; set; }
+        public int UseCharUid { get; set; }
+        public int ChangeCnt { get; set; }
+        public int IsVisible { get; set; }
+        public int IsLock { get; set; }
+        public long InsertTime { get; set; }
+    }
+
     public class CharacterCollectionInfo
     {
         public long UserID { get; set; }

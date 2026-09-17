@@ -39,6 +39,9 @@ namespace CSPS.Handler
                     case "report_url":
                         result.ReportURL = item.ConfigValue;
                         break;
+                    case "chat_web_url":
+                        result.ChatWebURL = item.ConfigValue;
+                        break;
                 }
             }
 

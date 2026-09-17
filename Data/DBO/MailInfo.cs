@@ -12,7 +12,7 @@ namespace CSPS.Data.DBO
         public int GoodsType { get; set; }
         public int Count { get; set; }
         public int State { get; set; }
-        public int SenderId { get; set; }
+        public long SenderId { get; set; }
         public int MailType { get; set; }
         public long LimitTime { get; set; }
         public int ShopId { get; set; }

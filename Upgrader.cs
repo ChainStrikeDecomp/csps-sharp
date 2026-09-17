@@ -57,6 +57,7 @@ namespace CSPS
             DoSingleUpgrade(_provider, "AddPlayerSpecialMissionCompletionTable", AddPlayerSpecialMissionCompletionTable(_provider));
 
             DoSingleUpgrade(_provider, "AddFriendRequestsTable", AddFriendRequestsTable(_provider));
+            DoSingleUpgrade(_provider, "AddFriendDataTable", AddFriendDataTable(_provider));
 
             DoSingleUpgrade(_provider, "AddPlayerSpecialAttendanceTable", AddPlayerSpecialAttendanceTable(_provider));
             DoSingleUpgrade(_provider, "AddPlayerAttendanceTable", AddPlayerAttendanceTable(_provider));
@@ -558,6 +559,21 @@ VALUES
                     (id {_provider.AutoIncrement}, sender_id INTEGER, receiver_id INTEGER, is_accepted BOOLEAN,
                     {_provider.ForeignKey("friend_requests", "sender_id", "game_users", "user_id")},
                     {_provider.ForeignKey("friend_requests", "receiver_id", "game_users", "user_id")});
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddFriendDataTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE friend_data
+                    (source_id INTEGER, target_id INTEGER, last_send_time INTEGER, last_rep_time INTEGER,
+                    {_provider.PrimaryKey("friend_data", "source_id", "target_id")},
+                    {_provider.ForeignKey("friend_requests", "source_id", "game_users", "user_id")},
+                    {_provider.ForeignKey("friend_requests", "target_id", "game_users", "user_id")});
                 ",
                 args = new object[] { }
             }

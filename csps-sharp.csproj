@@ -478,6 +478,12 @@
 
   <ItemGroup>
     <Folder Include="Bundles\" />
+    <Folder Include="Data\Request\Friend\" />
+    <Folder Include="Data\Request\Guild\" />
+    <Folder Include="Data\Response\Friend\" />
+    <Folder Include="Data\Response\Guild\" />
+    <Folder Include="Handler\Friend\" />
+    <Folder Include="Handler\Guild\" />
   </ItemGroup>
 
 </Project>

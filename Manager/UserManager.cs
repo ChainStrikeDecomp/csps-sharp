@@ -142,6 +142,13 @@ namespace CSPS.Manager
             return user[0];
         }
 
+        public static GameUserInfo? GetGameUserByNickname(string nickname, AbstractDataProvider provider)
+        {
+            var user = provider.ExecuteQuery<GameUserInfo>($"SELECT * FROM game_users WHERE nickname = {provider.Parameter}", nickname);
+            if (user.Count != 1) return null;
+            return user[0];
+        }
+
         public static SummonDataInfo GetSummonPointsByUserID(long userID, AbstractDataProvider provider)
         {
             var points = provider.ExecuteQuery<SummonDataInfo>($"SELECT * FROM summon_data WHERE user_id = {provider.Parameter}", userID);
@@ -201,7 +208,7 @@ namespace CSPS.Manager
             return result;
         }
 
-        public static MailInfo AddRewardToMailbox(long userID, RewardData reward, int type, AbstractDataProvider provider, long limit = 0, string description = "", string message = "", int sender = 0, int shop = 0)
+        public static MailInfo AddRewardToMailbox(long userID, RewardData reward, int type, AbstractDataProvider provider, long limit = 0, string description = "", string message = "", long sender = 0, int shop = 0)
         {
             var mail = new MailInfo()
             {
@@ -237,7 +244,7 @@ namespace CSPS.Manager
             provider.ExecuteQueryNoResult($"DELETE FROM player_mail WHERE user_id = {provider.Parameter} AND id = {provider.Parameter}", userID, mailId);
         }
 
-        public static int GetPendingFriendRequestCount(long userID, AbstractDataProvider provider)
+        public static int GetReceivedFriendRequestCount(long userID, AbstractDataProvider provider)
         {
             var requests = provider.ExecuteQuery<FriendRequestInfo>($"SELECT * FROM friend_requests WHERE receiver_id = {provider.Parameter} AND NOT is_accepted", userID);
             return requests.Count;
@@ -247,6 +254,76 @@ namespace CSPS.Manager
         {
             var requests = provider.ExecuteQuery<FriendRequestInfo>($"SELECT * FROM friend_requests WHERE sender_id = {provider.Parameter} OR receiver_id = {provider.Parameter}", userID, userID);
             return requests;
+        }
+
+        public static FriendConnectionInfo? GetFriendConnection(long userID, long targetID, AbstractDataProvider provider)
+        {
+            var friends = provider.ExecuteQuery<FriendConnectionInfo>($"SELECT * FROM friend_data WHERE source_id = {provider.Parameter} AND target_id = {provider.Parameter}", userID, targetID);
+            if (friends.Count > 0) return friends[0];
+            return null;
+        }
+
+        public static void UpdateFriendLastSend(long userID, long targetID, AbstractDataProvider provider)
+        {
+            var timestamp = CSPSUtil.GetTimestamp();
+            var connection = GetFriendConnection(userID, targetID, provider);
+            if (connection == null)
+            {
+                FriendConnectionInfo item = new()
+                {
+                    SourceId = userID,
+                    TargetId = targetID,
+                    LastSendTime = timestamp,
+                    LastRepTime = 0
+                };
+                provider.Insert("friend_data", item);
+            }
+            else
+            {
+                provider.ExecuteQueryNoResult($"UPDATE friend_data SET last_send_time = {provider.Parameter} WHERE source_id = {provider.Parameter} AND target_id = {provider.Parameter}", timestamp, userID, targetID);
+            }
+        }
+
+        public static void UpdateFriendLastRep(long userID, long targetID, AbstractDataProvider provider)
+        {
+            var timestamp = CSPSUtil.GetTimestamp();
+            var connection = GetFriendConnection(userID, targetID, provider);
+            if (connection == null)
+            {
+                FriendConnectionInfo item = new()
+                {
+                    SourceId = userID,
+                    TargetId = targetID,
+                    LastRepTime = timestamp,
+                    LastSendTime = 0
+                };
+                provider.Insert("friend_data", item);
+            }
+            else
+            {
+                provider.ExecuteQueryNoResult($"UPDATE friend_data SET last_rep_time = {provider.Parameter} WHERE source_id = {provider.Parameter} AND target_id = {provider.Parameter}", timestamp, userID, targetID);
+            }
+        }
+
+        public static void AddFriendRequest(long senderID, long targetID, AbstractDataProvider provider)
+        {
+            var item = new FriendRequestInfo()
+            {
+                SenderId = senderID,
+                ReceiverId = targetID,
+                IsAccepted = false
+            };
+            provider.Insert("friend_requests", item, new[] { "id" });
+        }
+
+        public static void AcceptFriendRequest(long senderID, long targetID, AbstractDataProvider provider)
+        {
+            provider.ExecuteQueryNoResult($"UPDATE friend_requests SET is_accepted = true WHERE sender_id = {provider.Parameter} AND receiver_id = {provider.Parameter}", senderID, targetID);
+        }
+
+        public static void DeleteFriend(long senderID, long targetID, AbstractDataProvider provider)
+        {
+            provider.ExecuteQueryNoResult($"DELETE FROM friend_requests WHERE sender_id = {provider.Parameter} AND receiver_id = {provider.Parameter}", senderID, targetID);
         }
 
         public static bool AreUsersFriends(long userID, long otherID, AbstractDataProvider provider)
@@ -343,6 +420,16 @@ namespace CSPS.Manager
             var pts = GetSummonPointsByUserID(userID, provider);
             var total = Math.Clamp(pts.SummonPoint + amount, 0, 300);
             provider.ExecuteQueryNoResult($"UPDATE summon_data SET summon_point = {provider.Parameter} WHERE user_id = {provider.Parameter}", total, userID);
+        }
+
+        public static List<GameUserInfo> SampleUsers(long userID, AbstractDataProvider provider)
+        {
+            var sampledUsers = provider.ExecuteQuery<GameUserInfo>($"SELECT * FROM game_users WHERE user_id != {provider.Parameter} ORDER BY last_login_time LIMIT 100", userID);
+            if (sampledUsers.Count < 5)
+            {
+                return sampledUsers;
+            }
+            return sampledUsers.OrderBy(x => Random.Shared.Next()).Take(5).ToList();
         }
     }
 }

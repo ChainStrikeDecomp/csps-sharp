@@ -34,5 +34,13 @@ public enum RequestType
     AttendanceReward,
     GetMailBoxList,
     GetMailBoxItemReward,
-    GetUserInfo
+    GetUserInfo,
+    FriendshipPointSend,
+    FriendList,
+    GetGuildUser,
+    FriendAddList,
+    FriendRequestSend,
+    FriendRequestAccept,
+    FriendDelete,
+    FriendRepresentativeList
 }
