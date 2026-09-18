@@ -19,7 +19,8 @@ namespace CSPS.Data.DBO
         public long UserID { get; set; }
         public int DungeonChapterID { get; set; }
         public int RankCount { get; set; }
-        public int RewardPackageID { get; set; }
         public long InsertTime { get; set; }
+
+        public int RewardPackageID { get; set; } = 0; // this is set to 0 anyway when the reward is received.
     }
 }

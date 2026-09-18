@@ -1,5 +1,6 @@
 using CSPS.Data.CSV;
 using CSPS.Data.DBO;
+using CSPS.Data.Game;
 using CSPS.Shared;
 using JWT.Algorithms;
 using JWT.Builder;
@@ -395,7 +396,7 @@ namespace CSPS.Manager
 
         public static void CreateMagicShopData(long userID, AbstractDataProvider provider)
         {
-            var timestamp = CSPSUtil.GetTimestamp();
+            var timestamp = CSPSUtil.GetShortTimestamp();
             provider.ExecuteQuery<MagicShopInfo>($"INSERT INTO magic_shop (user_id, slot_count, update_time) VALUES ({provider.Parameter}, {provider.Parameter}, {provider.Parameter})", userID, 4, timestamp);
         }
 
@@ -430,6 +431,70 @@ namespace CSPS.Manager
                 return sampledUsers;
             }
             return sampledUsers.OrderBy(x => Random.Shared.Next()).Take(5).ToList();
+        }
+
+        public static List<CharacterCostumeInfo> GetAllCostumes(long userID, AbstractDataProvider provider)
+        {
+            var costumes = provider.ExecuteQuery<CostumeInfo>($"SELECT * FROM costumes WHERE owner_id = {provider.Parameter}", userID);
+            var result = new List<CharacterCostumeInfo>();
+            foreach (var costume in costumes)
+            {
+                result.Add(new()
+                {
+                    Uid = costume.UID,
+                    Id = costume.ID,
+                    StatType = costume.StatType,
+                    UseCharUid = costume.UseCharUid,
+                    ChangeCnt = costume.ChangeCount,
+                    IsVisible = costume.Visible ? 1 : 0,
+                    IsLock = costume.Locked ? 1 : 0,
+                    InsertTime = costume.InsertTime
+                });
+            }
+            return result;
+        }
+
+        public static List<BackgroundObj> GetAllBackgrounds(long userID, AbstractDataProvider provider)
+        {
+            var costumes = provider.ExecuteQuery<BackgroundInfo>($"SELECT * FROM backgrounds WHERE owner_id = {provider.Parameter}", userID);
+            var result = new List<BackgroundObj>();
+            foreach (var costume in costumes)
+            {
+                result.Add(new()
+                {
+                    ID = costume.ID,
+                    BgUse = costume.InUse ? 1 : 0,
+                    InsertTime = costume.InsertTime
+                });
+            }
+            return result;
+        }
+
+        public static List<CollectionRewardInfo> GetOwnedCollectionRewards(long userID, AbstractDataProvider provider)
+        {
+            var results = provider.ExecuteQuery<CollectionRewardInfo>($"SELECT * FROM collection_rewards WHERE user_id = {provider.Parameter}", userID);
+            return results;
+        }
+
+        public static int GetPendingCollectionRewardCount(long userID, AbstractDataProvider provider)
+        {
+            var count = 0;
+
+            var received = GetOwnedCollectionRewards(userID, provider);
+            var collected = CharacterManager.GetCollectionInfo(userID, provider);
+            foreach(var coll in CSVManager.CollectionRewards.Where(x => !received.Any(y => y.CollectionID == x.id)))
+            {
+                bool hasAll = true;
+                foreach(var group in coll.charGroups)
+                {
+                    var matchingCharacters = CSVManager.Characters.Values.Where(x => x.groupId == group).Select(x => x.id).ToList();
+                    if (!collected.Any(x => matchingCharacters.Contains(x.ID)))
+                        hasAll = false;
+                }
+                if (hasAll) count++;
+            }
+
+            return count;
         }
     }
 }

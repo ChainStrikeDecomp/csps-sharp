@@ -214,6 +214,12 @@ namespace CSPS
                     case RequestType.FriendRepresentativeList:
                         result = HandleRequestInternal(new FriendRepresentativeList(), headersJson, bodyJson);
                         break;
+                    case RequestType.GetVisitFriend:
+                        result = HandleRequestInternal(new GetVisitFriend(), headersJson, bodyJson);
+                        break;
+                    case RequestType.SetCharTranscendence:
+                        result = HandleRequestInternal(new SetCharTranscendence(), headersJson, bodyJson);
+                        break;
                     default:
                         result = JsonConvert.SerializeObject(new AbstractResponse<ErrorResponse>()
                         {

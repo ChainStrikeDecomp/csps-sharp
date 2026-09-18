@@ -1,4 +1,5 @@
 using CSPS.Data.DBO;
+using CSPS.Data.Game;
 using System.Collections.Generic;
 
 namespace CSPS.Data.Response
@@ -26,23 +27,23 @@ namespace CSPS.Data.Response
         public int FivestarSelectPoint { get; set; }
         public int LegendaryCombinationSelectPoint { get; set; }
         public string SessionKey { get; set; }
+        public int BlueSword { get; set; }
+        public int RedSword { get; set; }
+        public List<CharacterCostumeInfo> CostumeList { get; set; }
+        public List<int> DungeonSrankRewardList { get; set; }
+        public List<FreeSummonLog> CharSummonLogList { get; set; }
+        public List<SpecialMissionLogObj> SpecialMissionLogList { get; set; }
+        public List<BackgroundObj> BackgroundList { get; set; }
+        public List<DailyQuestObj> DailyQuestList { get; set; }
+        public int StoryRemainReward { get; set; } = 0;
 
         // unknown/unimplemented fields
         public object IsFriendshipRealTimeBattleObj { get; set; } = null;
         public object IsRealTimeBattleObj { get; set; } = null;
-        public int StoryRemainReward { get; set; } = 0;
-        public object[] DailyQuestList { get; set; } = new object[0];
-        public object[] CostumeList { get; set; } = new object[0];
-        public object[] DungeonSrankRewardList { get; set; } = new object[0];
         public object[] RealTimeBattleServerInfo { get; set; } = new object[0];
-        public object[] CharSummonLogList { get; set; } = new object[0];
         public object[] ControlList { get; set; } = new object[0];
-        public object[] SpecialMissionLogList { get; set; } = new object[0];
-        public object[] BackgroundList { get; set; } = new object[0];
         public object[] RealTimeList { get; set; } = new object[0];
         public int TzOffset { get; set; } = 0;
         public int CheatMode { get; set; } = 0;
-        public int BlueSword { get; set; } = 0;
-        public int RedSword { get; set; } = 0;
     }
 }

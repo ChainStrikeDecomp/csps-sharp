@@ -26,36 +26,52 @@ namespace CSPS.Handler
             // select a result from the summon data
             var selectedSummonData = CSPSUtil.GetRandomItem(summonData, x => x.weight);
 
+            result.FreeSummonCheck = 0;
+            // check if this summon type qualifies for a free summon
+            if (ItemConstants.FREE_SUMMON_IDS.Contains(request.Data.Params.SummonId))
+            {
+                var freeSummonDetail = ItemManager.GetFreeSummonDetails(request.Token.User_Id, request.Data.Params.SummonId, provider);
+                if (freeSummonDetail.NextFreeSummonTime < CSPSUtil.GetTimestamp())
+                {
+                    var timestamp = ItemManager.UpdateFreeSummonTime(request.Token.User_Id, request.Data.Params.SummonId, provider);
+                    result.FreeSummonCheck = 1;
+                    result.FreeSummonTime = timestamp;
+                }
+            }
+
             // check the result to see if enough tickets and gold are owned
-            var gold = ItemManager.GetTotalGoldCount(request.Token.User_Id, provider);
-            if (gold < selectedSummonData.goldPrice)
+            if (result.FreeSummonCheck == 0)
             {
-                return new()
+                var gold = ItemManager.GetTotalGoldCount(request.Token.User_Id, provider);
+                if (gold < selectedSummonData.goldPrice)
                 {
-                    ErrorCode = (int)ESERVER_ERROR_CUSTOM_ACTION_AND_RESTART.USER_DATA_NOT_EXIST
-                };
-            }
+                    return new()
+                    {
+                        ErrorCode = (int)ESERVER_ERROR_CUSTOM_ACTION_AND_RESTART.USER_DATA_NOT_EXIST
+                    };
+                }
 
-            var totalTicket = ItemManager.GetGoodsCountByType(request.Token.User_Id, selectedSummonData.tokenType, provider);
-            if (selectedSummonData.tokenType == ItemConstants.GOODS_ELYON) totalTicket = ItemManager.GetTotalElyonCount(request.Token.User_Id, provider);
-            if (totalTicket < selectedSummonData.tokenPrice)
-            {
-                return new()
+                var totalTicket = ItemManager.GetGoodsCountByType(request.Token.User_Id, selectedSummonData.tokenType, provider);
+                if (selectedSummonData.tokenType == ItemConstants.GOODS_ELYON) totalTicket = ItemManager.GetTotalElyonCount(request.Token.User_Id, provider);
+                if (totalTicket < selectedSummonData.tokenPrice)
                 {
-                    ErrorCode = (int)ESERVER_ERROR_CUSTOM_ACTION_AND_RESTART.USER_DATA_NOT_EXIST
-                };
-            }
+                    return new()
+                    {
+                        ErrorCode = (int)ESERVER_ERROR_CUSTOM_ACTION_AND_RESTART.USER_DATA_NOT_EXIST
+                    };
+                }
 
-            // claim goods from the user
-            if (selectedSummonData.tokenType == ItemConstants.GOODS_ELYON)
-            {
-                ItemManager.SubtractTotalElyon(request.Token.User_Id, selectedSummonData.tokenPrice, provider);
+                // claim goods from the user
+                if (selectedSummonData.tokenType == ItemConstants.GOODS_ELYON)
+                {
+                    ItemManager.SubtractTotalElyon(request.Token.User_Id, selectedSummonData.tokenPrice, provider);
+                }
+                else
+                {
+                    ItemManager.UpdateGoods(request.Token.User_Id, selectedSummonData.tokenType, -selectedSummonData.tokenPrice, provider);
+                }
+                ItemManager.SubtractTotalGold(request.Token.User_Id, selectedSummonData.goldPrice, provider);
             }
-            else
-            {
-                ItemManager.UpdateGoods(request.Token.User_Id, selectedSummonData.tokenType, -selectedSummonData.tokenPrice, provider);
-            }
-            ItemManager.SubtractTotalGold(request.Token.User_Id, selectedSummonData.goldPrice, provider);
 
             // grant summon points
             UserManager.AddSummonPoints(request.Token.User_Id, selectedSummonData.gainPoints, provider);
@@ -79,12 +95,9 @@ namespace CSPS.Handler
             }
 
             var summonPoints = UserManager.GetSummonPointsByUserID(request.Token.User_Id, provider);
-            var freeSummonReady = CSPSUtil.GetTimestamp() >= summonPoints.FreeSummonTime;
-            result.FreeSummonCheck = freeSummonReady ? 1 : 0;
-            result.FreeSummonTime = summonPoints.FreeSummonTime;
             result.SummonPoint = summonPoints.SummonPoint;
 
-            result.StoryRemainReward = 0;
+            result.StoryRemainReward = UserManager.GetPendingCollectionRewardCount(request.Token.User_Id, provider);
 
             return new()
             {

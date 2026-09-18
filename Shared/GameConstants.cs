@@ -10,4 +10,6 @@ public class GameConstants
 {
     public const int GAME_DATA_PVE_TICKET_INTERVAL = 200104;
     public const int GAME_DATA_PVP_TICKET_INTERVAL = 200103;
+
+    public const int STAGE_RANK_S = 3;
 }

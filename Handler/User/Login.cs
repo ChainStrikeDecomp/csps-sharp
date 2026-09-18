@@ -1,8 +1,10 @@
 using CSPS.Data.DBO;
+using CSPS.Data.Game;
 using CSPS.Data.Request;
 using CSPS.Data.Response;
 using CSPS.Manager;
 using CSPS.Shared;
+using GenHTTP.Engine.Shared.Types;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -50,9 +52,54 @@ namespace CSPS.Handler
             var tutorials = QuestManager.GetCompletedTutorialsByUserID(gameUser.UserID, provider);
             var quests = QuestManager.GetQuestAchievementsByUserID(gameUser.UserID, provider);
             var summonPoints = UserManager.GetSummonPointsByUserID(gameUser.UserID, provider);
+
             var chapterRewards = DungeonManager.GetChapterStarRewards(gameUser.UserID, provider);
 
             var seasonList = BattleManager.GetActiveBattleSeasons(provider);
+
+            var guildMemberInfo = GuildManager.GetGuildMemberInfo(gameUser.UserID, provider);
+
+            var costumes = UserManager.GetAllCostumes(gameUser.UserID, provider);
+
+            var difficultyRewardList = DungeonManager.GetAcquiredDifficultyRewards(gameUser.UserID, provider);
+
+            var freeSummonData = ItemManager.GetFreeSummonList(gameUser.UserID, provider);
+            var freeSummonLog = new List<FreeSummonLog>();
+            foreach(var summon in freeSummonData)
+            {
+                freeSummonLog.Add(new() { Id = summon.SummonId, FreeSummonTime = summon.NextFreeSummonTime });
+            }
+
+            var specialMissionCompletions = MissionManager.GetInProgressSpecialMissions(gameUser.UserID, provider);
+            var specialMissionLog = new List<SpecialMissionLogObj>();
+            foreach (var mission in specialMissionCompletions)
+            {
+                var missionData = CSVManager.SpecialMissions.FindAll(x => x.id == mission.MissionId);
+                var completedMissionData = CSVManager.SpecialMissions.FindAll(x => x.id == mission.MissionId && x.clearValue <= mission.Progress && x.clearValue >= mission.LastRewardReceived);
+                specialMissionLog.Add(new()
+                {
+                    MissionId = mission.MissionId,
+                    RewardId = completedMissionData.Count > 0 ? completedMissionData[0].rewardId : 0,
+                    ClearValue = mission.Progress
+                });
+            }
+
+            var backgrounds = UserManager.GetAllBackgrounds(gameUser.UserID, provider);
+
+            var dailyProgress = MissionManager.GetDailyQuestProgress(gameUser.UserID, provider);
+            var dailyQuests = new List<DailyQuestObj>();
+            foreach(var quest in dailyProgress)
+            {
+                var reward = CSVManager.DailyQuests[quest.QuestID].rewardId;
+
+                dailyQuests.Add(new()
+                {
+                    ID = quest.QuestID,
+                    RewardId = quest.IsCleared ? 0 : reward,
+                    ConditionValue = quest.Progress,
+                    InsertTime = quest.InsertTime
+                });
+            }
 
             return new()
             {
@@ -80,7 +127,16 @@ namespace CSPS.Handler
                     FivestarSelectPoint = summonPoints.FivestarSelectPoint,
                     LegendaryCombinationSelectPoint = summonPoints.LegendaryCombinationSelectPoint,
                     NewUser = isNewUser,
-                    SessionKey = gameToken
+                    SessionKey = gameToken,
+                    BlueSword = guildMemberInfo.BlueSword,
+                    RedSword = guildMemberInfo.RedSword,
+                    CostumeList = costumes,
+                    DungeonSrankRewardList = difficultyRewardList,
+                    CharSummonLogList = freeSummonLog,
+                    SpecialMissionLogList = specialMissionLog,
+                    BackgroundList = backgrounds,
+                    DailyQuestList = dailyQuests,
+                    StoryRemainReward = UserManager.GetPendingCollectionRewardCount(gameUser.UserID, provider)
                 }
             };
         }

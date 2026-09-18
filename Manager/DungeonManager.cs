@@ -116,5 +116,10 @@ namespace CSPS.Manager
                 WHERE dungeon_unique_key = {provider.Parameter}",
                 turnCount, clearTime, clearRank, dungeonKey);
         }
+
+        public static List<int> GetAcquiredDifficultyRewards(long userID, AbstractDataProvider provider)
+        {
+            return provider.ExecuteQuery<DifficultyRewardInfo>($"SELECT * FROM difficulty_rewards WHERE user_id = {provider.Parameter}", userID).Select(x => x.Difficulty).ToList();
+        }
     }
 }

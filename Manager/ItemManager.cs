@@ -108,6 +108,33 @@ namespace CSPS.Manager
             provider.ExecuteQueryNoResult($"UPDATE goods SET {itemName} = {itemName} + {provider.Parameter} WHERE user_id = {provider.Parameter}", count, userID);
         }
 
+        public static List<FreeSummonInfo> GetFreeSummonList(long userID, AbstractDataProvider provider)
+        {
+            return provider.ExecuteQuery<FreeSummonInfo>($"SELECT * FROM free_summon WHERE user_id = {provider.Parameter}", userID);
+        }
+
+        public static FreeSummonInfo GetFreeSummonDetails(long userID, int summonID, AbstractDataProvider provider)
+        {
+            var results = provider.ExecuteQuery<FreeSummonInfo>($"SELECT * FROM free_summon WHERE user_id = {provider.Parameter} AND summon_id = {provider.Parameter}", userID, summonID);
+            if (results.Count == 0) return new();
+            return results[0];
+        }
+
+        public static long UpdateFreeSummonTime(long userID, int summonID, AbstractDataProvider provider)
+        {
+            var timestamp = CSPSUtil.ToShortTimestamp(CSPSUtil.GetTomorrowTimestamp());
+            var details = GetFreeSummonDetails(userID, summonID, provider);
+            if (details.NextFreeSummonTime == 0)
+            {
+                provider.Insert("free_summon", new FreeSummonInfo() { UserID = userID, SummonId = summonID, NextFreeSummonTime = timestamp });
+            }
+            else
+            {
+                provider.ExecuteQueryNoResult($"UPDATE free_summon SET next_free_summon_time = {provider.Parameter} WHERE user_id = {provider.Parameter} AND summon_id = {provider.Parameter}", timestamp, userID, summonID);
+            }
+            return timestamp;
+        }
+
         public static void CheckUpdateGoodsByTimestamp(long userID, AbstractDataProvider provider)
         {
             var userGoods = GetGoodsByUserID(userID, provider);

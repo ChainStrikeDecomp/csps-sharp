@@ -184,6 +184,30 @@ namespace CSPS.Manager
             }
         }
 
+        private static Dictionary<int, DailyQuestData> _dailyQuests = null;
+        public static Dictionary<int, DailyQuestData> DailyQuests
+        {
+            get
+            {
+                if (_dailyQuests == null)
+                {
+                    _dailyQuests = new();
+                    var content = LoadCSV("Bundles/quest_limited.txt");
+                    foreach (var item in content)
+                    {
+                        _dailyQuests[int.Parse(item[0])] = new()
+                        {
+                            id = int.Parse(item[0]),
+                            type = int.Parse(item[1]),
+                            conditionValue = int.Parse(item[10]),
+                            rewardId = int.Parse(item[12])
+                        };
+                    }
+                }
+                return _dailyQuests;
+            }
+        }
+
         private static List<SpecialMissionData> _specialMissions = null;
         public static List<SpecialMissionData> SpecialMissions
         {
@@ -324,12 +348,20 @@ namespace CSPS.Manager
                     var content = LoadCSV("Bundles/dungeon_chapter.txt");
                     foreach (var item in content)
                     {
+                        var starRewards = new Dictionary<int, int>();
+                        if (int.Parse(item[11]) != 0)
+                            starRewards.Add(int.Parse(item[11]), int.Parse(item[14]));
+                        if (int.Parse(item[12]) != 0)
+                            starRewards.Add(int.Parse(item[12]), int.Parse(item[15]));
+                        if (int.Parse(item[13]) != 0)
+                            starRewards.Add(int.Parse(item[13]), int.Parse(item[16]));
                         _dungeonChapters[int.Parse(item[0])] = new()
                         {
                             id = int.Parse(item[0]),
                             grade = int.Parse(item[2]),
                             type = int.Parse(item[3]),
-                            limitId = int.Parse(item[19])
+                            limitId = int.Parse(item[19]),
+                            starRewards = starRewards
                         };
                     }
                 }
@@ -511,6 +543,35 @@ namespace CSPS.Manager
                     }
                 }
                 return _loginRewards;
+            }
+        }
+
+        private static List<CollectionRewardData> _collectionRewards = null;
+        public static List<CollectionRewardData> CollectionRewards
+        {
+            get
+            {
+                if (_collectionRewards == null)
+                {
+                    _collectionRewards = new();
+                    var content = LoadCSV("Bundles/collection.txt");
+                    foreach (var item in content)
+                    {
+                        _collectionRewards.Add(new()
+                        {
+                            id = int.Parse(item[0]),
+                            charGroups = new()
+                            {
+                                int.Parse(item[2]),
+                                int.Parse(item[3]),
+                                int.Parse(item[4]),
+                                int.Parse(item[5])
+                            },
+                            reward = int.Parse(item[7])
+                        });
+                    }
+                }
+                return _collectionRewards;
             }
         }
 

@@ -32,12 +32,17 @@ namespace CSPS
             DoSingleUpgrade(_provider, "AddEquipmentSubsTable", AddEquipmentSubsTable(_provider));
             DoSingleUpgrade(_provider, "AddCharacterEquipmentTable", AddCharacterEquipmentTable(_provider));
 
+            DoSingleUpgrade(_provider, "AddCostumesTable", AddCostumesTable(_provider));
+            DoSingleUpgrade(_provider, "AddBackgroundsTable", AddBackgroundsTable(_provider));
+
             DoSingleUpgrade(_provider, "AddTutorialTable", AddTutorialTable(_provider));
             DoSingleUpgrade(_provider, "AddQuestTable", AddQuestTable(_provider));
 
             DoSingleUpgrade(_provider, "AddSummonDataTable", AddSummonDataTable(_provider));
+            DoSingleUpgrade(_provider, "AddFreeSummonTable", AddFreeSummonTable(_provider));
 
             DoSingleUpgrade(_provider, "AddChapterRewardTable", AddChapterRewardTable(_provider));
+            DoSingleUpgrade(_provider, "AddDifficultyRewardTable", AddDifficultyRewardTable(_provider));
 
             DoSingleUpgrade(_provider, "AddBattleSeasonTable", AddBattleSeasonTable(_provider));
 
@@ -49,12 +54,14 @@ namespace CSPS
             DoSingleUpgrade(_provider, "AddChatServerTable", AddChatServerTable(_provider));
 
             DoSingleUpgrade(_provider, "AddCharacterCollectionTable", AddCharacterCollectionTable(_provider));
+            DoSingleUpgrade(_provider, "AddCollectionRewardTable", AddCollectionRewardTable(_provider));
 
             DoSingleUpgrade(_provider, "AddBattleDeckTable", AddBattleDeckTable(_provider));
 
             DoSingleUpgrade(_provider, "AddPlayerGuardianMissionTable", AddPlayerGuardianMissionTable(_provider));
             DoSingleUpgrade(_provider, "AddPlayerGuardianMissionCompletionTable", AddPlayerGuardianMissionCompletionTable(_provider));
             DoSingleUpgrade(_provider, "AddPlayerSpecialMissionCompletionTable", AddPlayerSpecialMissionCompletionTable(_provider));
+            DoSingleUpgrade(_provider, "AddPlayerDailyQuestCompletionTable", AddPlayerDailyQuestCompletionTable(_provider));
 
             DoSingleUpgrade(_provider, "AddFriendRequestsTable", AddFriendRequestsTable(_provider));
             DoSingleUpgrade(_provider, "AddFriendDataTable", AddFriendDataTable(_provider));
@@ -330,6 +337,33 @@ VALUES
             }
         };
 
+        public static List<AbstractDataProvider.DataQuery> AddCostumesTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE costumes
+                    (owner_id INTEGER, uid {_provider.AutoIncrement}, id INTEGER, stat_type INTEGER, use_char_uid INTEGER,
+                    change_count INTEGER, visible BOOLEAN, locked BOOLEAN, insert_time INTEGER,
+                    {_provider.ForeignKey("costumes", "owner_id", "game_users", "user_id")});
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddBackgroundsTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE backgrounds
+                    (owner_id INTEGER, uid {_provider.AutoIncrement}, id INTEGER, in_use BOOLEAN, insert_time INTEGER,
+                    {_provider.ForeignKey("backgrounds", "owner_id", "game_users", "user_id")});
+                ",
+                args = new object[] { }
+            }
+        };
+
         public static List<AbstractDataProvider.DataQuery> AddTutorialTable(AbstractDataProvider _provider) => new()
         {
             new()
@@ -366,8 +400,21 @@ VALUES
                 query = $@"
                     CREATE TABLE summon_data
                     (user_id INTEGER, summon_point INTEGER, fivestar_select_point INTEGER, legendary_combination_select_point INTEGER,
-                    free_summon_time INTEGER, last_free_summon_time INTEGER,
                     {_provider.PrimaryKey("summon_points", "user_id")},
+                    {_provider.ForeignKey("summon_points", "user_id", "game_users", "user_id")});
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddFreeSummonTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE free_summon
+                    (user_id INTEGER, summon_id INTEGER, next_free_summon_time INTEGER,
+                    {_provider.PrimaryKey("summon_points", "user_id", "summon_id")},
                     {_provider.ForeignKey("summon_points", "user_id", "game_users", "user_id")});
                 ",
                 args = new object[] { }
@@ -383,6 +430,20 @@ VALUES
                     (user_id INTEGER, dungeon_chapter_id INTEGER, rank_count INTEGER, reward_package_id INTEGER, insert_time INTEGER,
                     {_provider.PrimaryKey("chapter_rewards", "user_id", "dungeon_chapter_id", "rank_count")},
                     {_provider.ForeignKey("chapter_rewards", "user_id", "game_users", "user_id")});
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddDifficultyRewardTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE difficulty_rewards
+                    (user_id INTEGER, difficulty INTEGER, insert_time INTEGER,
+                    {_provider.PrimaryKey("difficulty_rewards", "user_id", "difficulty")},
+                    {_provider.ForeignKey("difficulty_rewards", "user_id", "game_users", "user_id")});
                 ",
                 args = new object[] { }
             }
@@ -496,6 +557,20 @@ VALUES
             }
         };
 
+        public static List<AbstractDataProvider.DataQuery> AddCollectionRewardTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE collection_rewards
+                    (user_id INTEGER, collection_id INTEGER,
+                    {_provider.PrimaryKey("character_collection", "user_id", "collection_id")},
+                    {_provider.ForeignKey("character_collection", "user_id", "game_users", "user_id")});
+                ",
+                args = new object[] { }
+            }
+        };
+
         public static List<AbstractDataProvider.DataQuery> AddBattleDeckTable(AbstractDataProvider _provider) => new()
         {
             new()
@@ -544,6 +619,19 @@ VALUES
                 query = $@"
                     CREATE TABLE special_mission_completion
                     (id {_provider.AutoIncrement}, user_id INTEGER, mission_id INTEGER, progress INTEGER, last_reward_received INTEGER,
+                    {_provider.ForeignKey("special_mission_completion", "user_id", "game_users", "user_id")});
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddPlayerDailyQuestCompletionTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE daily_quest_completion
+                    (id {_provider.AutoIncrement}, user_id INTEGER, quest_id INTEGER, progress INTEGER, is_cleared BOOLEAN, insert_time INTEGER,
                     {_provider.ForeignKey("special_mission_completion", "user_id", "game_users", "user_id")});
                 ",
                 args = new object[] { }

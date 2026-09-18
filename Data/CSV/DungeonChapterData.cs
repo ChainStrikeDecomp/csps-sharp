@@ -12,4 +12,5 @@ public class DungeonChapterData
     public int grade;
     public int type;
     public int limitId;
+    public Dictionary<int, int> starRewards;
 }

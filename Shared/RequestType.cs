@@ -42,5 +42,7 @@ public enum RequestType
     FriendRequestSend,
     FriendRequestAccept,
     FriendDelete,
-    FriendRepresentativeList
+    FriendRepresentativeList,
+    GetVisitFriend,
+    SetCharTranscendence
 }

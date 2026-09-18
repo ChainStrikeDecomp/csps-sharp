@@ -13,8 +13,6 @@ namespace CSPS.Data.DBO
         public int SummonPoint { get; set; } = 0;
         public int FivestarSelectPoint { get; set; } = 0;
         public int LegendaryCombinationSelectPoint { get; set; } = 0;
-        public long FreeSummonTime { get; set; } = 0;
-        public long LastFreeSummonTime { get; set; } = 0;
     }
 
     public class GoodsCount

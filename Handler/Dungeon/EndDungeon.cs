@@ -32,18 +32,9 @@ namespace CSPS.Handler
             }
 
             // check friend ownership
-            if (request.Data.Params.FriendCharUid != 0)
+            if (request.Data.Params.FriendUserId != 0)
             {
                 if (!UserManager.AreUsersFriends(request.Token.User_Id, request.Data.Params.FriendUserId, provider))
-                {
-                    return new()
-                    {
-                        ErrorCode = (int)ESERVER_ERROR_CUSTOM_ACTION_AND_RESTART.GAME_DATA_NOT_EXIST
-                    };
-                }
-
-                var friendCharacters = CharacterManager.GetCharacters(request.Data.Params.FriendUserId, provider);
-                if (!friendCharacters.Exists(y => y.UID == request.Data.Params.FriendCharUid))
                 {
                     return new()
                     {
@@ -57,7 +48,7 @@ namespace CSPS.Handler
             var result = new EndDungeonResponse()
             {
                 DungeonEnterLimitLogObj = null,
-                StoryRemainReward = 0,
+                StoryRemainReward = UserManager.GetPendingCollectionRewardCount(request.Token.User_Id, provider),
                 GmsHotTimeEventList = new(),
                 BoosterList = new(),
                 DungeonClearRank = 0,

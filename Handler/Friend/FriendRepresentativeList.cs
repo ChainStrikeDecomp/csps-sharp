@@ -31,6 +31,7 @@ namespace CSPS.Handler
 
                 // TODO: under what conditions does this go to CANNOT_USE? limit on uses?
                 var friendState = friendDetail.LastRepTime < CSPSUtil.GetMidnightTimestamp() ? FriendConstants.FRIEND_REP_FREE_USE : FriendConstants.FRIEND_REP_PAY_USE;
+                var costumes = UserManager.GetAllCostumes(friendUserId, provider);
 
                 result.FriendRepresentativeList.Add(new()
                 {
@@ -39,7 +40,7 @@ namespace CSPS.Handler
                     State = friendState,
                     Char = representative,
                     CharEquipment = equipmentDetail,
-                    CostumeList = new(), // TODO: costume support
+                    CostumeList = costumes,
                     EquipmentList = equipmentList.ToList()
                 });
             }

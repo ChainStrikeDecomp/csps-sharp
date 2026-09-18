@@ -64,8 +64,7 @@ namespace CSPS.Handler
                 Result = new()
                 {
                     RewardItem = reward,
-                    // this is a guess! idk how this is calculated!
-                    StoryRemainReward = Math.Max(0, allRewards.DistinctBy(x => x.id).Count() - 1)
+                    StoryRemainReward = UserManager.GetPendingCollectionRewardCount(request.Token.User_Id, provider)
                 },
                 ErrorCode = (int)ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK
             };

@@ -64,4 +64,9 @@ public class ItemConstants
     public const int MAIL_TYPE_SHOP = 10003;
     public const int MAIL_TYPE_GMS = 10012;
     public const int MAIL_TYPE_EVENT = 10013;
+
+    public const int SUMMON_NORMAL_BOOK = 1000;
+    public const int SUMMON_HIGH_BOOK = 1002;
+
+    public static List<int> FREE_SUMMON_IDS = [SUMMON_NORMAL_BOOK, SUMMON_HIGH_BOOK];
 }

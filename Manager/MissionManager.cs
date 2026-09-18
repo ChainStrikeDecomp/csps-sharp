@@ -45,5 +45,12 @@ namespace CSPS.Manager
             var missions = provider.ExecuteQuery<SpecialMissionCompletionInfo>($"SELECT * FROM special_mission_completion WHERE user_id = {provider.Parameter}", userID);
             return missions;
         }
+
+        public static List<DailyQuestCompletionInfo> GetDailyQuestProgress(long userID, AbstractDataProvider provider)
+        {
+            var timestamp = CSPSUtil.GetMidnightTimestamp();
+            var missions = provider.ExecuteQuery<DailyQuestCompletionInfo>($"SELECT * FROM daily_quest_completion WHERE user_id = {provider.Parameter} AND insert_time >= {provider.Parameter}", userID, timestamp);
+            return missions;
+        }
     }
 }
