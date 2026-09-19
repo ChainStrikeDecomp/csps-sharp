@@ -1,4 +1,5 @@
 using CSPS.Data.DBO;
+using GenHTTP.Api.Content.Authentication;
 using JWT.Algorithms;
 using JWT.Builder;
 using JWT.Serializers;
@@ -41,6 +42,16 @@ namespace CSPS.Manager
                     throw new NotImplementedException();
             }
             return null;
+        }
+
+        public static string CreateHiveToken(AuthToken token)
+        {
+            return JwtBuilder.Create()
+                        .WithAlgorithm(new HMACSHA256Algorithm())
+                        .WithSecret(ChainStrike.Instance.AuthSecret)
+                        .AddClaim("exp", DateTimeOffset.UtcNow.AddHours(24).ToUnixTimeSeconds())
+                        .AddClaim("user_id", token.User_Id)
+                        .Encode();
         }
 
         public static AuthToken DecodeHiveToken(string authToken)

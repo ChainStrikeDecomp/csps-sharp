@@ -1,7 +1,9 @@
-﻿using CSPS.Chat;
+﻿using CSPS.Auth.Data;
+using CSPS.Chat;
 using CSPS.Chat.Data;
 using CSPS.Data.DBO;
 using CSPS.Data.Game;
+using CSPS.Manager;
 using CSPS.Shared;
 using GenHTTP.Api.Content;
 using GenHTTP.Api.Protocol;
@@ -90,12 +92,32 @@ namespace CSPS
 
             if (address == "localhost") address = "127.0.0.1";
 
+            // get identity providers
+            var providers = new List<int>();
+            if (ConfigurationManager.AppSettings.Get("Provider.Local") == "enabled")
+            {
+                providers.Add(AuthConstants.PROVIDER_LOCAL);
+            }
+            if (ConfigurationManager.AppSettings.Get("Provider.LocalOther") == "enabled")
+            {
+                providers.Add(AuthConstants.PROVIDER_LOCAL_OTHER);
+            }
+            if (ConfigurationManager.AppSettings.Get("Provider.Google") == "enabled")
+            {
+                providers.Add(AuthConstants.PROVIDER_GOOGLE);
+            }
+            if (ConfigurationManager.AppSettings.Get("Provider.Apple") == "enabled")
+            {
+                providers.Add(AuthConstants.PROVIDER_APPLE);
+            }
+
             var bundleLayout = Layout.Create().Add(new BundleHandler(patch));
             var api = Layout.Create()
                 .Add("/Game/gateway.php", new GatewayHandler())
                 .Add("/Report", new ReportHandler())
                 .Add("/Bundles", bundleLayout)
-                .Add("/Chat", new ChatHandler());
+                .Add("/Chat", new ChatHandler())
+                .Add("/Auth", new AuthHandler(providers));
 
             Console.WriteLine($"Will launch API service on {address}:{port}");
             await Host.Create()
@@ -252,7 +274,7 @@ namespace CSPS
         {
             string response = "{}";
 
-            switch(request.Target.GetRemaining().ToString())
+            switch (request.Target.GetRemaining().ToString())
             {
                 case "/show_user_guild_chat.php":
                     response = JsonConvert.SerializeObject(new ChatHistory() { MessageList = new() }, serializer);
@@ -262,6 +284,88 @@ namespace CSPS
                     break;
                 default:
                     return request.Respond().Status(404, "No such chat endpoint").Build();
+            }
+            Console.WriteLine($"ChatServer :: WebRequest {request.Target.GetRemaining()}: {response}");
+            return request.Respond()
+                    .Content(response)
+                    .Type(ContentType.ApplicationJson)
+                    .Build();
+        }
+
+        public ValueTask PrepareAsync() => ValueTask.CompletedTask;
+
+        ValueTask<ulong?> checkSumProvider()
+        {
+            return new ValueTask<ulong?>(555);
+        }
+    }
+
+    public class AuthHandler : IHandler
+    {
+        private JsonSerializerSettings serializer = new JsonSerializerSettings
+        {
+            ContractResolver = new DefaultContractResolver
+            {
+                NamingStrategy = new CustomSnakeCaseStrategy()
+            },
+            Formatting = Formatting.None,
+            NullValueHandling = NullValueHandling.Ignore
+        };
+
+        private List<int> providers;
+
+        public AuthHandler(List<int> providers)
+        {
+            this.providers = providers;
+        }
+
+        public async ValueTask<IResponse?> HandleAsync(IRequest request)
+        {
+            string response = "{}";
+
+            switch (request.Target.GetRemaining().ToString())
+            {
+                case "/checkMaintenance":
+                    response = JsonConvert.SerializeObject(new CheckMaintenanceInfo() { MaintenanceList = new(), IdentityProviderList = providers }, serializer);
+                    break;
+                case "/signIn":
+                    {
+                        using var reader = new StreamReader(request.Content);
+                        var text = await reader.ReadToEndAsync();
+                        var body = JsonConvert.DeserializeObject<SignInRequest>(text, serializer);
+
+                        if (!providers.Contains(body.ProviderType))
+                        {
+                            return request.Respond().Status(404, "Requested provider is not enabled.").Build();
+                        }
+
+                        // local players can just be signed in with UID 0.
+                        // for LOCAL_OTHER, they use the UID provided in the body.
+                        if (body.ProviderType == AuthConstants.PROVIDER_LOCAL || body.ProviderType == AuthConstants.PROVIDER_LOCAL_OTHER)
+                        {
+                            var userId = 0;
+                            if (body.ProviderType == AuthConstants.PROVIDER_LOCAL_OTHER)
+                            {
+                                userId = body.OtherUserID;
+                            }
+                            response = JsonConvert.SerializeObject(new PlayerInfo()
+                            {
+                                PlayerToken = AuthManager.CreateHiveToken(new() { User_Id = userId, Exp = int.MaxValue }),
+                                DID = userId.ToString(),
+                                PlayerID = userId,
+                                PlayerName = "Internal",
+                                ProviderType = body.ProviderType,
+                                ProviderUser = $"{body.ProviderType}::Internal_Local::{userId}"
+                            }, serializer);
+                        }
+                        else
+                        {
+                            return request.Respond().Status(404, "No such auth provider implementation").Build();
+                        }
+                    }
+                    break;
+                default:
+                    return request.Respond().Status(404, "No such auth endpoint").Build();
             }
             Console.WriteLine($"ChatServer :: WebRequest {request.Target.GetRemaining()}: {response}");
             return request.Respond()

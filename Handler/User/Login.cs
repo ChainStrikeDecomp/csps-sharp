@@ -16,7 +16,7 @@ namespace CSPS.Handler
         {
             // handle authentication/token-exchange
             // this new game token will be sent back to the client as the new access token.
-            if (AuthManager.DecodeHiveToken(request.Data.Params.AccessToken).User_Id != request.Data.Params.UserID)
+            if (AuthManager.DecodeHiveToken(request.Data.Params.AccessToken).User_Id != request.Data.Params.PlayerID)
             {
                 return new()
                 {
@@ -28,12 +28,12 @@ namespace CSPS.Handler
             UserManager.CreateOrUpdateHiveUser(new(request.Data.Params), provider);
             var isNewUser = UserManager.CreateOrUpdateGameUser(new(request.Data.Params), provider);
 
-            var gameUser = UserManager.GetGameUserByHiveID(request.Data.Params.UserID, provider);
+            var gameUser = UserManager.GetGameUserByHiveID(request.Data.Params.PlayerID, provider);
             var gameToken = AuthManager.DoAuthExchange(request.Data.Params.AccessToken, gameUser);
 
             if (string.IsNullOrEmpty(gameUser.Nickname)) isNewUser = true;
 
-            var userInfo = new CombinedUserInfo(UserManager.GetHiveUser(request.Data.Params.UserID, provider), gameUser);
+            var userInfo = new CombinedUserInfo(UserManager.GetHiveUser(request.Data.Params.PlayerID, provider), gameUser);
             var guildInfo = new GuildUserInfo(userInfo, GuildManager.GetGuildInfoByUserID(gameUser.UserID, provider));
             var characters = CharacterManager.GetCharacters(gameUser.UserID, provider);
             var dungeonLimits = DungeonManager.GetDungeonLimitsByUserID(gameUser.UserID, provider);

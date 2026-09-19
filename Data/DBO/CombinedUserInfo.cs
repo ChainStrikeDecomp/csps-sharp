@@ -122,7 +122,7 @@ namespace CSPS.Data.DBO
 
         public HiveUserInfo(LoginRequest loginRequest)
         {
-            PlayerID = loginRequest.UserID;
+            PlayerID = loginRequest.PlayerID;
             Channel = loginRequest.Channel;
             ChannelID = loginRequest.ChannelID;
             ChannelDID = loginRequest.ChannelDID;
