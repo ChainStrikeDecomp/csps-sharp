@@ -84,7 +84,7 @@ namespace CSPS
                     SenderId = mail.SenderId,
                     MailType = mail.MailType,
                     SenderNickname = senderNickname,
-                    MailLimitTime = mail.LimitTime - CSPSUtil.GetTimestamp(),
+                    MailLimitTime = mail.LimitTime,
                     SenderRepresentativeId = representativeId,
                     ShopId = mail.ShopId,
                     RepresentativeCostumeId = costumeId

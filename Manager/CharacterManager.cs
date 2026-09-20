@@ -37,6 +37,11 @@ namespace CSPS.Manager
             return provider.ExecuteQuery<CharacterInfo>($"SELECT * FROM characters WHERE owner_id = {provider.Parameter}", userID);
         }
 
+        public static void RemoveCharacter(long userID, long characterID, AbstractDataProvider provider)
+        {
+            provider.ExecuteQueryNoResult($"DELETE FROM characters WHERE owner_id = {provider.Parameter} AND uid = {provider.Parameter}", userID, characterID);
+        }
+
         public static CharacterInfo GetCharacterByID(int characterID, AbstractDataProvider provider)
         {
             var results = provider.ExecuteQuery<CharacterInfo>($"SELECT * FROM characters WHERE uid = {provider.Parameter}", characterID);
@@ -68,6 +73,11 @@ namespace CSPS.Manager
         public static List<CharacterCollectionInfo> GetCollectionInfo(long userID, AbstractDataProvider provider)
         {
             return provider.ExecuteQuery<CharacterCollectionInfo>($"SELECT * FROM character_collection WHERE user_id = {provider.Parameter}", userID);
+        }
+
+        public static void UnequipCostume(long userID, long characterID, AbstractDataProvider provider)
+        {
+            provider.ExecuteQueryNoResult($"UPDATE costumes SET use_char_uid = 0 WHERE owner_id = {provider.Parameter} AND use_char_uid = {provider.Parameter}", userID, characterID);
         }
     }
 }

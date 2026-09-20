@@ -18,6 +18,7 @@ public class CharacterData
     public int upgradeId;
     public int groupId;
     public int leaderSkillId;
+    public int attackRange;
 
     public int baseCharacterId
     {

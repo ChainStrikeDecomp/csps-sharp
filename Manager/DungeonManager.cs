@@ -31,6 +31,17 @@ namespace CSPS.Manager
             return provider.ExecuteQuery<ChapterStarRewardInfo>($"SELECT * FROM chapter_rewards WHERE user_id = {provider.Parameter}", userID);
         }
 
+        public static void AddChapterStarReward(long userID, int chapterID, int rankCount, AbstractDataProvider provider)
+        {
+            provider.Insert("chapter_rewards", new ChapterStarRewardInfo()
+            {
+                UserID = userID,
+                DungeonChapterID = chapterID,
+                RankCount = rankCount,
+                InsertTime = CSPSUtil.GetTimestamp()
+            });
+        }
+
         public static List<StageClearInfo> GetStageClearListByUserID(long userID, AbstractDataProvider provider)
         {
             return provider.ExecuteQuery<StageClearInfo>($"SELECT * FROM stage_clear WHERE user_id = {provider.Parameter}", userID);

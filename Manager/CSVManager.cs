@@ -116,6 +116,7 @@ namespace CSPS.Manager
                             id = int.Parse(item[0]),
                             naturalGrade = int.Parse(item[2]),
                             currentGrade = int.Parse(item[3]),
+                            attackRange = int.Parse(item[4]),
                             transcendance = int.Parse(item[5]),
                             awakened = int.Parse(item[6]),
                             maxLevel = int.Parse(item[8]),
@@ -463,6 +464,28 @@ namespace CSPS.Manager
                     }
                 }
                 return _charLevels;
+            }
+        }
+
+        private static List<CharacterGradeData> _charGrades = null;
+        public static List<CharacterGradeData> CharacterGrades
+        {
+            get
+            {
+                if (_charGrades == null)
+                {
+                    _charGrades = new();
+                    var content = LoadCSV("Bundles/char_grade.txt");
+                    foreach (var item in content)
+                    {
+                        _charGrades.Add(new()
+                        {
+                            id = int.Parse(item[0]),
+                            sellValue = int.Parse(item[3])
+                        });
+                    }
+                }
+                return _charGrades;
             }
         }
 

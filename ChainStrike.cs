@@ -220,6 +220,12 @@ namespace CSPS
                     case RequestType.SetCharTranscendence:
                         result = HandleRequestInternal(new SetCharTranscendence(), headersJson, bodyJson);
                         break;
+                    case RequestType.GetDungeonChapterStarReward:
+                        result = HandleRequestInternal(new GetDungeonChapterStarReward(), headersJson, bodyJson);
+                        break;
+                    case RequestType.SellCharacter:
+                        result = HandleRequestInternal(new SellCharacter(), headersJson, bodyJson);
+                        break;
                     default:
                         result = JsonConvert.SerializeObject(new AbstractResponse<ErrorResponse>()
                         {

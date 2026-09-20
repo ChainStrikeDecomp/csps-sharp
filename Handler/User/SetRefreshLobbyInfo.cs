@@ -60,7 +60,7 @@ namespace CSPS.Handler
                 var rewardData = CSVManager.LoginRewards[nextAttendance.Day];
                 var rewardDetail = CSVManager.Rewards.Where(x => x.id == rewardData.reward).ToList();
                 var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
-                var limit = CSPSUtil.GetTimestamp() + (rewardData.expire * TimeSpan.TicksPerDay);
+                var limit = CSPSUtil.GetShortTimestamp() + (rewardData.expire * TimeSpan.SecondsPerDay);
                 UserManager.AddRewardToMailbox(request.Token.User_Id, nextReward, ItemConstants.MAIL_TYPE_ATTENDANCE, provider, description: rewardData.desc, limit: limit);
             }
 

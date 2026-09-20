@@ -75,5 +75,10 @@ namespace CSPS.Manager
             };
             provider.Insert("equipment_subs", property, new[] { "uid" });
         }
+
+        public static void UnequipEquipment(long userID, long characterID, AbstractDataProvider provider)
+        {
+            provider.ExecuteQueryNoResult($"UPDATE equipment SET use_char_uid = 0 WHERE owner_id = {provider.Parameter} AND use_char_uid = {provider.Parameter}", userID, characterID);
+        }
     }
 }

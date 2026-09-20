@@ -44,5 +44,7 @@ public enum RequestType
     FriendDelete,
     FriendRepresentativeList,
     GetVisitFriend,
-    SetCharTranscendence
+    SetCharTranscendence,
+    GetDungeonChapterStarReward,
+    SellCharacter
 }
