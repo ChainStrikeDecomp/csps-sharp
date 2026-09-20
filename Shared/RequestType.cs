@@ -46,5 +46,8 @@ public enum RequestType
     GetVisitFriend,
     SetCharTranscendence,
     GetDungeonChapterStarReward,
-    SellCharacter
+    SellCharacter,
+    SetChangeCharRangeStat,
+    SetCharLevelUp,
+    SetCharDisassemble
 }

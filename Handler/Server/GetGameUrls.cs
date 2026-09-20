@@ -15,7 +15,8 @@ namespace CSPS.Handler
             {
                 return new()
                 {
-                    ErrorCode = (int) ESERVER_ERROR_CUSTOM_ACTION_AND_RESTART.DB_FAILED,
+                    ErrorCode = ResultConstants.RESULT_RESTART,
+                    ErrorMessage = $"Server is missing URL configuration."
                 };
             }
 
@@ -47,7 +48,7 @@ namespace CSPS.Handler
 
             return new()
             {
-                ErrorCode = (int) ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK,
+                ErrorCode = ResultConstants.RESULT_SUCCESS,
                 Result = result
             };
         }

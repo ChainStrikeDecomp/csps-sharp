@@ -23,7 +23,8 @@ namespace CSPS.Handler
                 {
                     return new()
                     {
-                        ErrorCode = (int)ESERVER_ERROR_CUSTOM_ACTION_AND_RESTART.GAME_DATA_NOT_EXIST
+                        ErrorCode = ResultConstants.RESULT_ERROR,
+                        ErrorMessage = $"Character with ID {uid} is not owned by current player."
                     };
                 }
 
@@ -31,7 +32,8 @@ namespace CSPS.Handler
                 {
                     return new()
                     {
-                        ErrorCode = (int)ESERVER_ERROR_CUSTOM_ACTION_AND_RESTART.GAME_DATA_NOT_EXIST
+                        ErrorCode = ResultConstants.RESULT_ERROR,
+                        ErrorMessage = $"Character with ID {uid} is assigned to lobby and must be removed first."
                     };
                 }
 
@@ -39,7 +41,8 @@ namespace CSPS.Handler
                 {
                     return new()
                     {
-                        ErrorCode = (int)ESERVER_ERROR_CUSTOM_ACTION_AND_RESTART.GAME_DATA_NOT_EXIST
+                        ErrorCode = ResultConstants.RESULT_ERROR,
+                        ErrorMessage = $"Character with ID {uid} is assigned as representative and must be removed first."
                     };
                 }
 
@@ -47,7 +50,8 @@ namespace CSPS.Handler
                 {
                     return new()
                     {
-                        ErrorCode = (int)ESERVER_ERROR_CUSTOM_ACTION_AND_RESTART.GAME_DATA_NOT_EXIST
+                        ErrorCode = ResultConstants.RESULT_ERROR,
+                        ErrorMessage = $"Character with ID {uid} is locked and must be unlocked first."
                     };
                 }
 
@@ -65,7 +69,7 @@ namespace CSPS.Handler
 
             return new()
             {
-                ErrorCode = (int) ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK,
+                ErrorCode = ResultConstants.RESULT_SUCCESS,
                 Result = result
             };
         }

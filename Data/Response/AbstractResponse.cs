@@ -9,6 +9,7 @@ namespace CSPS.Data.Response
     {
         public long UserID { get; set; } = 0;
         public int ErrorCode { get; set; } = (int) ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK;
+        public string ErrorMessage { get; set; } = string.Empty;
         public long ServerTick { get => CSPSUtil.GetTimestamp(); }
 
         // TODO: goods, quest_achievement_update_list, dungeon_enter_limit_list, shop_list
@@ -20,7 +21,7 @@ namespace CSPS.Data.Response
 
     public class ErrorResponse : GenericResponseParams
     {
-        public string ErrorMessage { get; set; }
+        public string CustomMessage { get; set; }
     }
 
     public class DefaultResponse : GenericResponseParams { }

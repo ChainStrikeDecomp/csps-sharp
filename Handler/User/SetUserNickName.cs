@@ -14,7 +14,8 @@ namespace CSPS.Handler
             {
                 return new()
                 {
-                    ErrorCode = (int) ESERVER_ERROR_CUSTOM_ACTION_AND_RESTART.API_PARAM_DATA_EMPTY
+                    ErrorCode = ResultConstants.RESULT_ERROR,
+                    ErrorMessage = $"Did not provide a nickname to be applied."
                 };
             }
 
@@ -22,7 +23,8 @@ namespace CSPS.Handler
             {
                 return new()
                 {
-                    ErrorCode = (int)ESERVER_ERROR_CUSTOM_MESSAGE.NICKNAME_ALREADY_EXISTS
+                    ErrorCode = ResultConstants.RESULT_ERROR,
+                    ErrorMessage = $"Nickname {request.Data.Params.Nickname} is already in use by another user."
                 };
             }
 
@@ -30,7 +32,7 @@ namespace CSPS.Handler
 
             return new()
             {
-                ErrorCode = (int)ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK,
+                ErrorCode = ResultConstants.RESULT_SUCCESS,
                 Result = new()
                 {
                     Nickname = request.Data.Params.Nickname

@@ -1,7 +1,9 @@
+using CSPS.Data.DBO;
 using CSPS.Data.Game;
 using CSPS.Manager;
 using CSPS.Shared;
 using GenHTTP.Api.Protocol;
+using System.Security.Cryptography;
 
 namespace CSPS
 {
@@ -112,6 +114,34 @@ namespace CSPS
         public static long ToShortTimestamp(long timestamp)
         {
             return timestamp / TimeSpan.TicksPerSecond;
+        }
+
+        public static CharacterInfo GrantCharacterExperience(int characterID, int experience, AbstractDataProvider provider)
+        {
+            var character = CharacterManager.GetCharacterByID(characterID, provider);
+            var characterDetails = CSVManager.Characters[character.ID];
+            var experienceDetails = CSVManager.CharacterLevels.First(x => x.grade == characterDetails.currentGrade && x.level == character.Level);
+
+            // increase the character's level each time they reach an exp threshold.
+            character.Exp += experience;
+            while (character.Exp >= experienceDetails.nextLevelExp)
+            {
+                // check if the level is maxed for the current grade.
+                if (experienceDetails.nextLevelExp == 0)
+                {
+                    character.Exp = 0;
+                    break;
+                }
+
+                // increase level, remove required exp
+                character.Exp -= experienceDetails.nextLevelExp;
+                character.Level += 1;
+                experienceDetails = CSVManager.CharacterLevels.First(x => x.grade == characterDetails.currentGrade && x.level == character.Level);
+            }
+
+            // update
+            CharacterManager.SetCharacterExperience(characterID, character.Level, character.Exp, provider);
+            return character;
         }
     }
 }

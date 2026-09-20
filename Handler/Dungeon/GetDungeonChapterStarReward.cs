@@ -22,7 +22,8 @@ namespace CSPS.Handler
             {
                 return new()
                 {
-                    ErrorCode = (int)ESERVER_ERROR_CUSTOM_ACTION_AND_RESTART.USER_DATA_NOT_EXIST
+                    ErrorCode = ResultConstants.RESULT_ERROR,
+                    ErrorMessage = $"You have not completed enough stages with S rank to claim this reward ({allCleared.Count()} / {request.Data.Params.ClearRankCount})."
                 };
             }
 
@@ -32,7 +33,8 @@ namespace CSPS.Handler
             {
                 return new()
                 {
-                    ErrorCode = (int)ESERVER_ERROR_CUSTOM_ACTION_AND_RESTART.GAME_DATA_NOT_EXIST
+                    ErrorCode = ResultConstants.RESULT_ERROR,
+                    ErrorMessage = $"You have already received the selected S rank clear reward."
                 };
             }
 
@@ -42,7 +44,8 @@ namespace CSPS.Handler
             {
                 return new()
                 {
-                    ErrorCode = (int)ESERVER_ERROR_CUSTOM_ACTION_AND_RESTART.GAME_DATA_NOT_EXIST
+                    ErrorCode = ResultConstants.RESULT_ERROR,
+                    ErrorMessage = $"The server does not have any data for the provided clear count."
                 };
             }
 
@@ -66,7 +69,7 @@ namespace CSPS.Handler
 
             return new()
             {
-                ErrorCode = (int) ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK,
+                ErrorCode = ResultConstants.RESULT_SUCCESS,
                 Result = result
             };
         }

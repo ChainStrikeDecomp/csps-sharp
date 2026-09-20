@@ -17,7 +17,8 @@ namespace CSPS.Handler
             {
                 return new()
                 {
-                    ErrorCode = (int)ESERVER_ERROR_CUSTOM_ACTION_AND_RESTART.GAME_DATA_NOT_EXIST
+                    ErrorCode = ResultConstants.RESULT_RESTART,
+                    ErrorMessage = $"Server is missing game data for stage {request.Data.Params.StageId}."
                 };
             }
 
@@ -27,7 +28,8 @@ namespace CSPS.Handler
             {
                 return new()
                 {
-                    ErrorCode = (int)ESERVER_ERROR_CUSTOM_ACTION_AND_RESTART.GAME_DATA_NOT_EXIST
+                    ErrorCode = ResultConstants.RESULT_RESTART,
+                    ErrorMessage = $"Current player does not own characters used in dungeon."
                 };
             }
 
@@ -38,7 +40,8 @@ namespace CSPS.Handler
                 {
                     return new()
                     {
-                        ErrorCode = (int)ESERVER_ERROR_CUSTOM_ACTION_AND_RESTART.GAME_DATA_NOT_EXIST
+                        ErrorCode = ResultConstants.RESULT_RESTART,
+                        ErrorMessage = $"Dungeon run used friend representative without friendship existing."
                     };
                 }
 
@@ -72,7 +75,8 @@ namespace CSPS.Handler
             {
                 return new()
                 {
-                    ErrorCode = (int)ESERVER_ERROR_CUSTOM_ACTION_AND_RESTART.GAME_DATA_NOT_EXIST
+                    ErrorCode = ResultConstants.RESULT_RESTART,
+                    ErrorMessage = $"Current dungeon run does not exist or was already completed."
                 };
             }
 
@@ -90,29 +94,7 @@ namespace CSPS.Handler
             characterExpGain = characterExpGain / request.Data.Params.CharUidList.Count;
             foreach (var uid in request.Data.Params.CharUidList)
             {
-                var character = CharacterManager.GetCharacterByID(uid, provider);
-                var characterDetails = CSVManager.Characters[character.ID];
-                var experienceDetails = CSVManager.CharacterLevels.First(x => x.grade == characterDetails.currentGrade && x.level == character.Level);
-
-                // increase the character's level each time they reach an exp threshold.
-                character.Exp += characterExpGain;
-                while(character.Exp >= experienceDetails.nextLevelExp)
-                {
-                    // check if the level is maxed for the current grade.
-                    if (experienceDetails.nextLevelExp == 0)
-                    {
-                        character.Exp = 0;
-                        break;
-                    }
-
-                    // increase level, remove required exp
-                    character.Exp -= experienceDetails.nextLevelExp;
-                    character.Level += 1;
-                    experienceDetails = CSVManager.CharacterLevels.First(x => x.grade == characterDetails.currentGrade && x.level == character.Level);
-                }
-
-                // update
-                CharacterManager.SetCharacterExperience(uid, character.Level, character.Exp, provider);
+                var character = CSPSUtil.GrantCharacterExperience(uid, characterExpGain, provider);
                 result.StageCharList.Add(character);
             }
 
@@ -341,7 +323,7 @@ namespace CSPS.Handler
 
             return new()
             {
-                ErrorCode = (int)ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK,
+                ErrorCode = ResultConstants.RESULT_SUCCESS,
                 Result = result
             };
         }

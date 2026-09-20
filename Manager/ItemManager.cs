@@ -87,7 +87,14 @@ namespace CSPS.Manager
         public static void UpdateItem(long userID, int itemID, int count, AbstractDataProvider provider)
         {
             var items = GetItemsByUserID(userID, provider);
-            if (!items.Any(x => x.ItemId == itemID)) CreateItem(userID, itemID, provider);
+            if (!items.Any(x => x.ItemId == itemID))
+            {
+                if (count < 0)
+                {
+                    throw new Exception($"Tried to claim negative items with ID {itemID} for user {userID}!");
+                }
+                CreateItem(userID, itemID, provider);
+            }
             provider.ExecuteQueryNoResult($"UPDATE items SET count = count + {provider.Parameter} WHERE user_id = {provider.Parameter} AND item_id = {provider.Parameter}", count, userID, itemID);
         }
 

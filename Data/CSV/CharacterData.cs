@@ -19,6 +19,7 @@ public class CharacterData
     public int groupId;
     public int leaderSkillId;
     public int attackRange;
+    public int conversionStones;
 
     public int baseCharacterId
     {

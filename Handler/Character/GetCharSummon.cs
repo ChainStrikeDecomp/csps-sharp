@@ -19,7 +19,8 @@ namespace CSPS.Handler
             {
                 return new()
                 {
-                    ErrorCode = (int)ESERVER_ERROR_CUSTOM_ACTION_AND_RESTART.GAME_DATA_NOT_EXIST
+                    ErrorCode = ResultConstants.RESULT_RESTART,
+                    ErrorMessage = "Requested summon without providing materials."
                 };
             }
 
@@ -47,7 +48,8 @@ namespace CSPS.Handler
                 {
                     return new()
                     {
-                        ErrorCode = (int)ESERVER_ERROR_CUSTOM_ACTION_AND_RESTART.USER_DATA_NOT_EXIST
+                        ErrorCode = ResultConstants.RESULT_RESTART,
+                        ErrorMessage = $"Not enough gold ({gold} / {selectedSummonData.goldPrice})."
                     };
                 }
 
@@ -57,7 +59,8 @@ namespace CSPS.Handler
                 {
                     return new()
                     {
-                        ErrorCode = (int)ESERVER_ERROR_CUSTOM_ACTION_AND_RESTART.USER_DATA_NOT_EXIST
+                        ErrorCode = ResultConstants.RESULT_RESTART,
+                        ErrorMessage = $"Not enough summoning materials ({totalTicket} / {selectedSummonData.tokenPrice})."
                     };
                 }
 
@@ -101,7 +104,7 @@ namespace CSPS.Handler
 
             return new()
             {
-                ErrorCode = (int)ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK,
+                ErrorCode = ResultConstants.RESULT_SUCCESS,
                 Result = result
             };
         }

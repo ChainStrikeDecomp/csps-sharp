@@ -1,0 +1,91 @@
+using CSPS.Data.CSV;
+using CSPS.Data.DBO;
+using CSPS.Data.Request;
+using CSPS.Data.Response;
+using CSPS.Manager;
+using CSPS.Shared;
+
+namespace CSPS.Handler
+{
+    public class SetCharDisassemble : GenericHandler<SetCharDisassembleRequest, SetCharDisassembleResponse>
+    {
+        public override AbstractResponse<SetCharDisassembleResponse> HandleRequest(AbstractRequest<SetCharDisassembleRequest> request, AbstractDataProvider provider)
+        {
+            var result = new SetCharDisassembleResponse();
+
+            var playerData = UserManager.GetGameUserByUserID(request.Token.User_Id, provider);
+            var allCharacters = CharacterManager.GetCharacters(request.Token.User_Id, provider);
+
+            var totalStones = 0;
+            var totalGold = 0;
+            foreach (var uid in request.Data.Params.MaterialCharUidList)
+            {
+                var targetCharacter = allCharacters.FirstOrDefault(x => x.UID == uid);
+                if (targetCharacter == null)
+                {
+                    return new()
+                    {
+                        ErrorCode = ResultConstants.RESULT_ERROR,
+                        ErrorMessage = $"Character with ID {uid} is not owned by current player."
+                    };
+                }
+
+                if (targetCharacter.LobbyCharNum != 0)
+                {
+                    return new()
+                    {
+                        ErrorCode = ResultConstants.RESULT_ERROR,
+                        ErrorMessage = $"Character with ID {uid} is assigned to lobby and must be removed first."
+                    };
+                }
+
+                if (targetCharacter.UID == playerData.Representative)
+                {
+                    return new()
+                    {
+                        ErrorCode = ResultConstants.RESULT_ERROR,
+                        ErrorMessage = $"Character with ID {uid} is assigned as representative and must be removed first."
+                    };
+                }
+
+                if (targetCharacter.IsLock != 0)
+                {
+                    return new()
+                    {
+                        ErrorCode = ResultConstants.RESULT_ERROR,
+                        ErrorMessage = $"Character with ID {uid} is locked and must be unlocked first."
+                    };
+                }
+
+                EquipmentManager.UnequipEquipment(request.Token.User_Id, targetCharacter.UID, provider);
+                CharacterManager.UnequipCostume(request.Token.User_Id, targetCharacter.UID, provider);
+
+                var characterData = CSVManager.Characters[targetCharacter.ID];
+                var characterGradeData = CSVManager.CharacterGrades.First(x => x.NaturalGrade == characterData.naturalGrade && x.CurrentGrade == characterData.currentGrade && x.AttackRange == characterData.attackRange);
+                totalStones += characterData.conversionStones;
+                totalGold += characterGradeData.conversionGoldCost;
+
+                CharacterManager.RemoveCharacter(request.Token.User_Id, targetCharacter.UID, provider);
+            }
+
+            var ownedGold = ItemManager.GetTotalGoldCount(request.Token.User_Id, provider);
+            if (ownedGold < totalGold)
+            {
+                return new()
+                {
+                    ErrorCode = ResultConstants.RESULT_ERROR,
+                    ErrorMessage = $"You do not own enough gold to convert this character ({ownedGold} / {totalGold})."
+                };
+            }
+
+            ItemManager.SubtractTotalGold(request.Token.User_Id, totalGold, provider);
+            ItemManager.UpdateGoods(request.Token.User_Id, ItemConstants.GOODS_SOUL_STONE, totalStones, provider);
+
+            return new()
+            {
+                ErrorCode = (int) ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK,
+                Result = result
+            };
+        }
+    }
+}

@@ -26,6 +26,29 @@ namespace CSPS.Manager
             }
         }
 
+        private static Dictionary<int, LevelUpItemData> _lvlItems = null;
+        public static Dictionary<int, LevelUpItemData> LevelUpItems
+        {
+            get
+            {
+                if (_lvlItems == null)
+                {
+                    _lvlItems = new();
+                    var content = LoadCSV("Bundles/item_lvup_material.txt");
+                    foreach (var item in content)
+                    {
+                        _lvlItems[int.Parse(item[0])] = new()
+                        {
+                            id = int.Parse(item[0]),
+                            goldCost = int.Parse(item[1]),
+                            expGained = int.Parse(item[2])
+                        };
+                    }
+                }
+                return _lvlItems;
+            }
+        }
+
         private static List<TutorialData> _tutorials = null;
         public static List<TutorialData> Tutorials
         {
@@ -122,7 +145,8 @@ namespace CSPS.Manager
                             maxLevel = int.Parse(item[8]),
                             leaderSkillId = int.Parse(item[17]),
                             upgradeId = int.Parse(item[27]),
-                            groupId = int.Parse(item[28])
+                            groupId = int.Parse(item[28]),
+                            conversionStones = int.Parse(item[36])
                         };
                     }
                 }
@@ -478,11 +502,44 @@ namespace CSPS.Manager
                     var content = LoadCSV("Bundles/char_grade.txt");
                     foreach (var item in content)
                     {
-                        _charGrades.Add(new()
+                        var nextData = new CharacterGradeData()
                         {
                             id = int.Parse(item[0]),
-                            sellValue = int.Parse(item[3])
-                        });
+                            sellValue = int.Parse(item[3]),
+                            evolutionCost = new(),
+                            evolutionGoldCost = int.Parse(item[8]),
+                            awakenCost = new(),
+                            awakenGoldCost = int.Parse(item[26]),
+                            legendAwakenSoulCost = int.Parse(item[27]),
+                            enchantExp = new()
+                            {
+                                { 1, int.Parse(item[11]) },
+                                { 2, int.Parse(item[12]) },
+                                { 3, int.Parse(item[13]) },
+                                { 4, int.Parse(item[14]) },
+                                { 5, int.Parse(item[15]) },
+                                { 6, int.Parse(item[16]) }
+                            },
+                            enchantGoldCost = int.Parse(item[17]),
+                            transcendCost = new() { materialType = int.Parse(item[29]), materialValue = int.Parse(item[30]) },
+                            transcendGoldCost = int.Parse(item[31]),
+                            legendTranscendGoldCost = int.Parse(item[32]),
+                            conversionGoldCost = int.Parse(item[33])
+                        };
+
+                        if (int.Parse(item[4]) != 0)
+                            nextData.evolutionCost.Add(new() { materialType = int.Parse(item[4]), materialValue = int.Parse(item[5]) });
+                        if (int.Parse(item[6]) != 0)
+                            nextData.evolutionCost.Add(new() { materialType = int.Parse(item[6]), materialValue = int.Parse(item[7]) });
+
+                        if (int.Parse(item[20]) != 0)
+                            nextData.awakenCost.Add(new() { materialType = int.Parse(item[20]), materialValue = int.Parse(item[21]) });
+                        if (int.Parse(item[22]) != 0)
+                            nextData.awakenCost.Add(new() { materialType = int.Parse(item[22]), materialValue = int.Parse(item[23]) });
+                        if (int.Parse(item[24]) != 0)
+                            nextData.awakenCost.Add(new() { materialType = int.Parse(item[24]), materialValue = int.Parse(item[25]) });
+
+                        _charGrades.Add(nextData);
                     }
                 }
                 return _charGrades;

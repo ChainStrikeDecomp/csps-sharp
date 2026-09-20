@@ -393,6 +393,13 @@ namespace CSPS
 
         private static string CreateHeader(long seq, int error = 200, int type = 0)
         {
+            // set type to 'Custom' for custom error messages.
+            // otherwise set to 'ReStart'.
+            if (error == ResultConstants.RESULT_ERROR || error == ResultConstants.RESULT_RESTART)
+                type = 2;
+            else if (error != ResultConstants.RESULT_SUCCESS)
+                type = 1;
+
             return $"{{ \"seq\": {seq + 1}, \"error\": {error}, \"type\": {type} }}";
         }
 
@@ -433,14 +440,22 @@ namespace CSPS
             if (content == null || !content.ContainsKey("api_name"))
                 throw new NotImplementedException("All gateway requests must include api_name.");
 
+            var errorCode = ResultConstants.RESULT_SUCCESS;
+            var resultContent = string.Empty;
             var endpointName = content["api_name"] as string;
-            var endpointType = Enum.Parse<RequestType>(endpointName);
-
-            var resultContent = ChainStrike.Instance.MakeRequestLocal(endpointType, headerString, contentString);
+            if (Enum.TryParse<RequestType>(endpointName, false, out var endpointType))
+            {
+                resultContent = ChainStrike.Instance.MakeRequestLocal(endpointType, headerString, contentString, out errorCode);
+            }
+            else
+            {
+                resultContent = ChainStrike.Instance.GetEndpointError(endpointName);
+                errorCode = ResultConstants.RESULT_ERROR;
+            }
 
             Console.WriteLine($"Response: {resultContent}");
 
-            var headerData = CreateHeader((long)header["seq"]);
+            var headerData = CreateHeader((long)header["seq"], errorCode);
             var headerLen = BitConverter.GetBytes((short)headerData.Length);
             if (!BitConverter.IsLittleEndian)
                 Array.Reverse(headerLen);

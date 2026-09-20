@@ -1,18 +1,19 @@
-﻿using CSPS.Data.Request;
+﻿using CSPS.Data.DBO;
+using CSPS.Data.Request;
+using CSPS.Data.Response;
 using CSPS.Handler;
-using CSPS.Data.DBO;
-using System;
-using System.Collections.Generic;
+using CSPS.Manager;
+using CSPS.Shared;
+using GenHTTP.Engine.Shared.Types;
 using JWT.Algorithms;
 using JWT.Builder;
 using JWT.Serializers;
-using CSPS.Data.Response;
-using System.Text;
-using Newtonsoft.Json;
 using MiniJSON;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
-using CSPS.Shared;
-using CSPS.Manager;
+using System;
+using System.Collections.Generic;
+using System.Text;
 
 namespace CSPS
 {
@@ -96,12 +97,12 @@ namespace CSPS
             _chatKey = key;
         }
 
-        public string MakeRequestLocal(RequestType api, string headersJson, string bodyJson)
+        public string MakeRequestLocal(RequestType api, string headersJson, string bodyJson, out int errorCode)
         {
-            return MakeRequestInternal(api, headersJson, bodyJson);
+            return MakeRequestInternal(api, headersJson, bodyJson, out errorCode);
         }
 
-        public string MakeRequestInternal(RequestType api, string headersJson, string bodyJson)
+        public string MakeRequestInternal(RequestType api, string headersJson, string bodyJson, out int errorCode)
         {
             string result = "";
             Console.WriteLine($"CSPS backend received packet with API name {api}");
@@ -112,129 +113,139 @@ namespace CSPS
                 switch (api)
                 {
                     case RequestType.CheckPatch:
-                        result = HandleRequestInternal(new CheckPatch(), headersJson, bodyJson, authenticated: false);
+                        result = HandleRequestInternal(new CheckPatch(), headersJson, bodyJson, out errorCode, authenticated: false);
                         break;
                     case RequestType.Login:
-                        result = HandleRequestInternal(new Login(), headersJson, bodyJson, authenticated: false);
+                        result = HandleRequestInternal(new Login(), headersJson, bodyJson, out errorCode, authenticated: false);
                         break;
                     case RequestType.GetGameUrls:
                         // extension for Hive/qpyou forging
-                        result = HandleRequestInternal(new GetGameUrls(), headersJson, bodyJson, authenticated: false);
+                        result = HandleRequestInternal(new GetGameUrls(), headersJson, bodyJson, out errorCode, authenticated: false);
                         break;
                     case RequestType.SetUserNickname:
-                        result = HandleRequestInternal(new SetUserNickName(), headersJson, bodyJson);
+                        result = HandleRequestInternal(new SetUserNickName(), headersJson, bodyJson, out errorCode);
                         break;
                     case RequestType.GetStageClearList:
-                        result = HandleRequestInternal(new GetStageClearList(), headersJson, bodyJson);
+                        result = HandleRequestInternal(new GetStageClearList(), headersJson, bodyJson, out errorCode);
                         break;
                     case RequestType.GetChatServerInfo:
-                        result = HandleRequestInternal(new GetChatServerInfo(), headersJson, bodyJson);
+                        result = HandleRequestInternal(new GetChatServerInfo(), headersJson, bodyJson, out errorCode);
                         break;
                     case RequestType.GmsNoticeFix:
-                        result = HandleRequestInternal(new GmsNoticeFix(), headersJson, bodyJson, authenticated: false);
+                        result = HandleRequestInternal(new GmsNoticeFix(), headersJson, bodyJson, out errorCode, authenticated: false);
                         break;
                     case RequestType.CollectionInfo:
-                        result = HandleRequestInternal(new CollectionInfo(), headersJson, bodyJson);
+                        result = HandleRequestInternal(new CollectionInfo(), headersJson, bodyJson, out errorCode);
                         break;
                     case RequestType.GetBattleDeck:
-                        result = HandleRequestInternal(new GetBattleDeck(), headersJson, bodyJson);
+                        result = HandleRequestInternal(new GetBattleDeck(), headersJson, bodyJson, out errorCode);
                         break;
                     case RequestType.SetCalculateAllBattle:
                         // currently unimplemented, has server-side action only
-                        result = HandleRequestInternal(new SetCalculateAllBattle(), headersJson, bodyJson);
+                        result = HandleRequestInternal(new SetCalculateAllBattle(), headersJson, bodyJson, out errorCode);
                         break;
                     case RequestType.SetTutorialPveTicket:
                         // currently unimplemented, has server-side action only
-                        result = HandleRequestInternal(new SetTutorialPveTicket(), headersJson, bodyJson);
+                        result = HandleRequestInternal(new SetTutorialPveTicket(), headersJson, bodyJson, out errorCode);
                         break;
                     case RequestType.PrequelSkip:
                         // currently unimplemented, has server-side action only
-                        result = HandleRequestInternal(new PrequelSkip(), headersJson, bodyJson);
+                        result = HandleRequestInternal(new PrequelSkip(), headersJson, bodyJson, out errorCode);
                         break;
                     case RequestType.SetTutorial:
-                        result = HandleRequestInternal(new SetTutorial(), headersJson, bodyJson);
+                        result = HandleRequestInternal(new SetTutorial(), headersJson, bodyJson, out errorCode);
                         break;
                     case RequestType.GetGuardianMissionInfo:
-                        result = HandleRequestInternal(new GetGuardianMissionInfo(), headersJson, bodyJson);
+                        result = HandleRequestInternal(new GetGuardianMissionInfo(), headersJson, bodyJson, out errorCode);
                         break;
                     case RequestType.SetRefreshLobbyInfo:
-                        result = HandleRequestInternal(new SetRefreshLobbyInfo(), headersJson, bodyJson);
+                        result = HandleRequestInternal(new SetRefreshLobbyInfo(), headersJson, bodyJson, out errorCode);
                         break;
                     case RequestType.SetRefreshSpecialMissionInfo:
-                        result = HandleRequestInternal(new SetRefreshSpecialMissionInfo(), headersJson, bodyJson);
+                        result = HandleRequestInternal(new SetRefreshSpecialMissionInfo(), headersJson, bodyJson, out errorCode);
                         break;
                     case RequestType.SetRefreshServerInfo:
-                        result = HandleRequestInternal(new SetRefreshServerInfo(), headersJson, bodyJson);
+                        result = HandleRequestInternal(new SetRefreshServerInfo(), headersJson, bodyJson, out errorCode);
                         break;
                     case RequestType.StartDungeon:
-                        result = HandleRequestInternal(new StartDungeon(), headersJson, bodyJson);
+                        result = HandleRequestInternal(new StartDungeon(), headersJson, bodyJson, out errorCode);
                         break;
                     case RequestType.EndDungeon:
-                        result = HandleRequestInternal(new EndDungeon(), headersJson, bodyJson);
+                        result = HandleRequestInternal(new EndDungeon(), headersJson, bodyJson, out errorCode);
                         break;
                     case RequestType.GetSpecialAttendanceReward:
-                        result = HandleRequestInternal(new GetSpecialAttendanceReward(), headersJson, bodyJson);
+                        result = HandleRequestInternal(new GetSpecialAttendanceReward(), headersJson, bodyJson, out errorCode);
                         break;
                     case RequestType.GetCharSummon:
-                        result = HandleRequestInternal(new GetCharSummon(), headersJson, bodyJson);
+                        result = HandleRequestInternal(new GetCharSummon(), headersJson, bodyJson, out errorCode);
                         break;
                     case RequestType.AttendanceReward:
-                        result = HandleRequestInternal(new AttendanceReward(), headersJson, bodyJson);
+                        result = HandleRequestInternal(new AttendanceReward(), headersJson, bodyJson, out errorCode);
                         break;
                     case RequestType.GetMailBoxList:
-                        result = HandleRequestInternal(new GetMailBoxList(), headersJson, bodyJson);
+                        result = HandleRequestInternal(new GetMailBoxList(), headersJson, bodyJson, out errorCode);
                         break;
                     case RequestType.GetMailBoxItemReward:
-                        result = HandleRequestInternal(new GetMailBoxItemReward(), headersJson, bodyJson);
+                        result = HandleRequestInternal(new GetMailBoxItemReward(), headersJson, bodyJson, out errorCode);
                         break;
                     case RequestType.GetUserInfo:
-                        result = HandleRequestInternal(new GetUserInfo(), headersJson, bodyJson);
+                        result = HandleRequestInternal(new GetUserInfo(), headersJson, bodyJson, out errorCode);
                         break;
                     case RequestType.FriendshipPointSend:
-                        result = HandleRequestInternal(new FriendshipPointSend(), headersJson, bodyJson);
+                        result = HandleRequestInternal(new FriendshipPointSend(), headersJson, bodyJson, out errorCode);
                         break;
                     case RequestType.FriendList:
-                        result = HandleRequestInternal(new FriendList(), headersJson, bodyJson);
+                        result = HandleRequestInternal(new FriendList(), headersJson, bodyJson, out errorCode);
                         break;
                     case RequestType.GetGuildUser:
-                        result = HandleRequestInternal(new GetGuildUser(), headersJson, bodyJson);
+                        result = HandleRequestInternal(new GetGuildUser(), headersJson, bodyJson, out errorCode);
                         break;
                     case RequestType.FriendAddList:
-                        result = HandleRequestInternal(new FriendAddList(), headersJson, bodyJson);
+                        result = HandleRequestInternal(new FriendAddList(), headersJson, bodyJson, out errorCode);
                         break;
                     case RequestType.FriendRequestSend:
-                        result = HandleRequestInternal(new FriendRequestSend(), headersJson, bodyJson);
+                        result = HandleRequestInternal(new FriendRequestSend(), headersJson, bodyJson, out errorCode);
                         break;
                     case RequestType.FriendRequestAccept:
-                        result = HandleRequestInternal(new FriendRequestAccept(), headersJson, bodyJson);
+                        result = HandleRequestInternal(new FriendRequestAccept(), headersJson, bodyJson, out errorCode);
                         break;
                     case RequestType.FriendDelete:
-                        result = HandleRequestInternal(new FriendDelete(), headersJson, bodyJson);
+                        result = HandleRequestInternal(new FriendDelete(), headersJson, bodyJson, out errorCode);
                         break;
                     case RequestType.FriendRepresentativeList:
-                        result = HandleRequestInternal(new FriendRepresentativeList(), headersJson, bodyJson);
+                        result = HandleRequestInternal(new FriendRepresentativeList(), headersJson, bodyJson, out errorCode);
                         break;
                     case RequestType.GetVisitFriend:
-                        result = HandleRequestInternal(new GetVisitFriend(), headersJson, bodyJson);
+                        result = HandleRequestInternal(new GetVisitFriend(), headersJson, bodyJson, out errorCode);
                         break;
                     case RequestType.SetCharTranscendence:
-                        result = HandleRequestInternal(new SetCharTranscendence(), headersJson, bodyJson);
+                        result = HandleRequestInternal(new SetCharTranscendence(), headersJson, bodyJson, out errorCode);
                         break;
                     case RequestType.GetDungeonChapterStarReward:
-                        result = HandleRequestInternal(new GetDungeonChapterStarReward(), headersJson, bodyJson);
+                        result = HandleRequestInternal(new GetDungeonChapterStarReward(), headersJson, bodyJson, out errorCode);
                         break;
                     case RequestType.SellCharacter:
-                        result = HandleRequestInternal(new SellCharacter(), headersJson, bodyJson);
+                        result = HandleRequestInternal(new SellCharacter(), headersJson, bodyJson, out errorCode);
+                        break;
+                    case RequestType.SetChangeCharRangeStat:
+                        result = HandleRequestInternal(new SetChangeCharRangeStat(), headersJson, bodyJson, out errorCode);
+                        break;
+                    case RequestType.SetCharLevelUp:
+                        result = HandleRequestInternal(new SetCharLevelUp(), headersJson, bodyJson, out errorCode);
+                        break;
+                    case RequestType.SetCharDisassemble:
+                        result = HandleRequestInternal(new SetCharDisassemble(), headersJson, bodyJson, out errorCode);
                         break;
                     default:
                         result = JsonConvert.SerializeObject(new AbstractResponse<ErrorResponse>()
                         {
-                            ErrorCode = (int) ESERVER_ERROR_CUSTOM_ACTION_AND_RESTART.DATA_PAGE_NOT_EXIST,
+                            ErrorCode = ResultConstants.RESULT_ERROR,
                             Result = new()
                             {
-                                ErrorMessage = $"Unknown API request type {api}"
+                                CustomMessage = $"Provided endpoint {api} is unimplemented."
                             }
                         }, serializer);
+                        errorCode = ResultConstants.RESULT_ERROR;
                         break;
                 }
             } catch (Exception e)
@@ -245,15 +256,16 @@ namespace CSPS
                     ErrorCode = (int) ESERVER_ERROR_CUSTOM_ACTION_AND_RESTART.SYSTEM_ERROR,
                     Result = new()
                     {
-                        ErrorMessage = e.ToString()
+                        CustomMessage = e.ToString()
                     }
                 }, serializer);
+                errorCode = ResultConstants.RESULT_ERROR;
             }
 
             return result;
         }
 
-        public string HandleRequestInternal<T1, T2>(GenericHandler<T1, T2> handler, string headers, string body, bool authenticated = true)
+        public string HandleRequestInternal<T1, T2>(GenericHandler<T1, T2> handler, string headers, string body, out int errorCode, bool authenticated = true)
             where T1 : GenericRequestParams, new()
             where T2 : GenericResponseParams, new()
         {
@@ -263,6 +275,7 @@ namespace CSPS
             {
                 if (string.IsNullOrEmpty(request.Headers.Key))
                 {
+                    errorCode = (int)ESERVER_ERROR_CUSTOM_ACTION_AND_RESTART.SYSTEM_ERROR;
                     return JsonConvert.SerializeObject(new AbstractResponse<T2>()
                     {
                         ErrorCode = (int) ESERVER_ERROR_CUSTOM_ACTION_AND_RESTART.SYSTEM_ERROR
@@ -272,6 +285,7 @@ namespace CSPS
                 var gameToken = AuthManager.DecodeGameToken(request.Headers.Key);
                 if (gameToken == null)
                 {
+                    errorCode = (int)ESERVER_ERROR_CUSTOM_ACTION_AND_RESTART.AUTH_V4_ERROR;
                     return JsonConvert.SerializeObject(new AbstractResponse<T2>()
                     {
                         ErrorCode = (int)ESERVER_ERROR_CUSTOM_ACTION_AND_RESTART.AUTH_V4_ERROR
@@ -286,7 +300,7 @@ namespace CSPS
             try
             {
                 response = handler.HandleRequest(request, provider);
-                if (response.ErrorCode != (int)ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK)
+                if (response.ErrorCode != ResultConstants.RESULT_SUCCESS)
                 {
                     provider.Rollback();
                 }
@@ -299,6 +313,19 @@ namespace CSPS
             {
                 provider.Rollback();
                 throw;
+            }
+
+            errorCode = response.ErrorCode;
+            if (response.ErrorCode != ResultConstants.RESULT_SUCCESS)
+            {
+                return JsonConvert.SerializeObject(new AbstractResponse<ErrorResponse>()
+                {
+                    ErrorCode = response.ErrorCode,
+                    Result = new()
+                    {
+                        CustomMessage = response.ErrorMessage
+                    }
+                }, serializer);
             }
 
             long userID = 0;
@@ -329,6 +356,18 @@ namespace CSPS
         public void Shutdown()
         {
             _provider.Shutdown();
+        }
+
+        public string GetEndpointError(string endpoint)
+        {
+            return JsonConvert.SerializeObject(new AbstractResponse<ErrorResponse>()
+            {
+                ErrorCode = ResultConstants.RESULT_ERROR,
+                Result = new()
+                {
+                    CustomMessage = $"Requested endpoint {endpoint} is not implemented."
+                }
+            }, serializer);
         }
     }
 }

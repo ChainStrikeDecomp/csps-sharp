@@ -14,7 +14,8 @@ namespace CSPS.Handler
             {
                 return new()
                 {
-                    ErrorCode = (int)ESERVER_ERROR_CUSTOM_ACTION_AND_RESTART.GAME_DATA_NOT_EXIST
+                    ErrorCode = ResultConstants.RESULT_RESTART,
+                    ErrorMessage = $"The server does not contain data for a dungeon with ID {request.Data.Params.StageId}."
                 };
             }
 
@@ -24,7 +25,8 @@ namespace CSPS.Handler
             {
                 return new()
                 {
-                    ErrorCode = (int)ESERVER_ERROR_CUSTOM_ACTION_AND_RESTART.GAME_DATA_NOT_EXIST
+                    ErrorCode = ResultConstants.RESULT_RESTART,
+                    ErrorMessage = $"Current player does not own characters selected for dungeon."
                 };
             }
 
@@ -35,7 +37,8 @@ namespace CSPS.Handler
                 {
                     return new()
                     {
-                        ErrorCode = (int)ESERVER_ERROR_CUSTOM_ACTION_AND_RESTART.GAME_DATA_NOT_EXIST
+                        ErrorCode = ResultConstants.RESULT_ERROR,
+                        ErrorMessage = $"Attempted to use a representative of a user which you are not friends with."
                     };
                 }
 
@@ -44,7 +47,8 @@ namespace CSPS.Handler
                 {
                     return new()
                     {
-                        ErrorCode = (int)ESERVER_ERROR_CUSTOM_ACTION_AND_RESTART.GAME_DATA_NOT_EXIST
+                        ErrorCode = ResultConstants.RESULT_ERROR,
+                        ErrorMessage = $"Attempted to use a representative which is not owned by your friend."
                     };
                 }
             }
@@ -58,7 +62,8 @@ namespace CSPS.Handler
             {
                 return new()
                 {
-                    ErrorCode = (int)ESERVER_ERROR_CUSTOM_MESSAGE.DUNGEON_ENTER_PURCHASE_COUNT_LACK
+                    ErrorCode = ResultConstants.RESULT_ERROR,
+                    ErrorMessage = $"You do not have enough tickets to access this dungeon ({ticketCount} / {stageDetails.ticketValue})."
                 };
             }
             ItemManager.UpdateGoods(request.Token.User_Id, stageDetails.ticketType, -stageDetails.ticketValue, provider);
@@ -84,7 +89,7 @@ namespace CSPS.Handler
             };
             return new()
             {
-                ErrorCode = (int)ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK,
+                ErrorCode = ResultConstants.RESULT_SUCCESS,
                 Result = result
             };
         }

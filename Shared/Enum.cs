@@ -6,6 +6,13 @@ using System.Threading.Tasks;
 
 namespace CSPS.Shared
 {
+    public class ResultConstants
+    {
+        public const int RESULT_SUCCESS = (int)ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK;
+        public const int RESULT_ERROR = (int)ESERVER_ERROR_CUSTOM_MESSAGE.SERVER_CUSTOM_MESSAGE;
+        public const int RESULT_RESTART = (int)ESERVER_ERROR_CUSTOM_MESSAGE.SERVER_CUSTOM_MESSAGE_AND_RESTART;
+    }
+
     public enum ESERVER_ERROR_CUSTOM_MESSAGE // TypeDefIndex: 5588
     {
         RESULT_OK = 200,
@@ -74,6 +81,8 @@ namespace CSPS.Shared
         BATTLE_OUT_OF_DATE = 893,
         IAP_COMMON_ERROR = 900,
         IAP_RECEIPT_CONFIRM_TIMEOUT_ERROR = 901,
+        SERVER_CUSTOM_MESSAGE_AND_RESTART = 997,
+        SERVER_CUSTOM_MESSAGE = 998,
         CLOSE_CONTENTS = 999
     }
 

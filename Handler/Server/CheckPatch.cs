@@ -15,7 +15,8 @@ namespace CSPS.Handler
             {
                 return new()
                 {
-                    ErrorCode = (int) ESERVER_ERROR_CUSTOM_ACTION_AND_RESTART.GAME_DATA_NOT_EXIST
+                    ErrorCode = ResultConstants.RESULT_RESTART,
+                    ErrorMessage = $"Server is missing patch details."
                 };
             }
 
@@ -23,7 +24,7 @@ namespace CSPS.Handler
 
             return new()
             {
-                ErrorCode = (int) ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK,
+                ErrorCode = ResultConstants.RESULT_SUCCESS,
                 Result = new()
                 {
                     PatchVersion = patchDetails.PatchVersion,
