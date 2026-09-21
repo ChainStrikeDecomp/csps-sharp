@@ -142,11 +142,23 @@ namespace CSPS.Manager
                             attackRange = int.Parse(item[4]),
                             transcendance = int.Parse(item[5]),
                             awakened = int.Parse(item[6]),
+                            legendType = int.Parse(item[7]),
                             maxLevel = int.Parse(item[8]),
                             leaderSkillId = int.Parse(item[17]),
                             upgradeId = int.Parse(item[27]),
                             groupId = int.Parse(item[28]),
-                            conversionStones = int.Parse(item[36])
+                            materialType = int.Parse(item[31]),
+                            conversionStones = int.Parse(item[36]),
+                            skillIdList = new()
+                            {
+                                int.Parse(item[18]),
+                                int.Parse(item[19]),
+                                int.Parse(item[20]),
+                                int.Parse(item[21]),
+                                int.Parse(item[22]),
+                                int.Parse(item[23]),
+                                int.Parse(item[24])
+                            }
                         };
                     }
                 }
@@ -520,6 +532,7 @@ namespace CSPS.Manager
                                 { 5, int.Parse(item[15]) },
                                 { 6, int.Parse(item[16]) }
                             },
+                            enchantExpRequired = int.Parse(item[10]),
                             enchantGoldCost = int.Parse(item[17]),
                             transcendCost = new() { materialType = int.Parse(item[29]), materialValue = int.Parse(item[30]) },
                             transcendGoldCost = int.Parse(item[31]),
@@ -652,6 +665,31 @@ namespace CSPS.Manager
                     }
                 }
                 return _collectionRewards;
+            }
+        }
+
+        private static Dictionary<(int, int), SkillData> _skillData = null;
+        public static Dictionary<(int, int), SkillData> SkillData
+        {
+            get
+            {
+                if (_skillData == null)
+                {
+                    _skillData = new();
+                    var content = LoadCSV("Bundles/char_skill.txt");
+                    foreach (var item in content)
+                    {
+                        _skillData[(int.Parse(item[0]), int.Parse(item[2]))] = new()
+                        {
+                            id = int.Parse(item[0]),
+                            currentLevel = int.Parse(item[2]),
+                            maxLevel = int.Parse(item[3]),
+                            isLegend = int.Parse(item[6]) != 0,
+                            requiredGrade = int.Parse(item[1])
+                        };
+                    }
+                }
+                return _skillData;
             }
         }
 

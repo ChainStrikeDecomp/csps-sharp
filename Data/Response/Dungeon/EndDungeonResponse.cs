@@ -12,7 +12,7 @@ namespace CSPS.Data.Response
         public List<UserBoosterObj> BoosterList { get; set; }
         public int DungeonClearRank { get; set; }
         public DungeonStageObj DungeonStageInfo { get; set; }
-        public List<CharacterInfo> StageCharList { get; set; }
+        public List<CharacterObj> StageCharList { get; set; }
         public int EventGoodsType { get; set; }
         public List<RewardItem> AdditionalRewardList { get; set; }
         public RewardItem sRankRewardItem { get; set; }

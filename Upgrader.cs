@@ -202,11 +202,11 @@ VALUES
             {
                 query = $@"
                     CREATE TABLE characters
-                    (owner_id INTEGER, uid {_provider.AutoIncrement}, id INTEGER, level INTEGER, char_type INTEGER, awaken INTEGER, exp INTEGER,
+                    (owner_id INTEGER, uid {_provider.AutoIncrement}, id INTEGER, level INTEGER, type INTEGER, experience INTEGER,
                     upgrade_state INTEGER, battle_deck INTEGER, guild_battle_deck INTEGER, skill_1_level INTEGER, skill_2_level INTEGER, skill_3_level INTEGER,
-                    skill_4_level INTEGER, skill_5_level INTEGER, skill_6_level INTEGER, skill_7_level INTEGER, skill_leader INTEGER, skill_leader_level INTEGER,
-                    is_lock INTEGER, enchant_exp INTEGER, enchant_level INTEGER, cronus_die INTEGER, cronus_hard_die INTEGER, guild_battle_die INTEGER,
-                    daydungeon_used_time INTEGER, lobby_char_num INTEGER, stat_type INTEGER, expedition_state INTEGER, ultimate_transcendence_level INTEGER,
+                    skill_4_level INTEGER, skill_5_level INTEGER, skill_6_level INTEGER, skill_7_level INTEGER, leader_skill_level INTEGER,
+                    locked BOOLEAN, enchant_experience INTEGER, enchant_level INTEGER, died_in_cronus INTEGER, died_in_cronus_hard INTEGER, died_in_guild INTEGER,
+                    last_dungeon_use INTEGER, lobby_assignment INTEGER, stat_type INTEGER, expedition_state INTEGER, transcendence_level INTEGER,
                     get_api_code INTEGER, insert_time INTEGER,
                     {_provider.ForeignKey("characters", "owner_id", "game_users", "user_id")});
                 ",

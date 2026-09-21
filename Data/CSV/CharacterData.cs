@@ -18,8 +18,11 @@ public class CharacterData
     public int upgradeId;
     public int groupId;
     public int leaderSkillId;
+    public int materialType;
     public int attackRange;
     public int conversionStones;
+    public int legendType;
+    public List<int> skillIdList;
 
     public int baseCharacterId
     {

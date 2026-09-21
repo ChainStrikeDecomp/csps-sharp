@@ -1,4 +1,5 @@
 using CSPS.Data.DBO;
+using CSPS.Data.Game;
 using CSPS.Data.Request;
 using CSPS.Data.Response;
 using CSPS.Manager;
@@ -40,7 +41,7 @@ namespace CSPS.Handler
 
             CharacterManager.SetCharacterStatType(request.Data.Params.CharUid, request.Data.Params.ChangeStatId, provider);
             character.StatType = request.Data.Params.ChangeStatId;
-            result.CharObj = character;
+            result.CharObj = CharacterObj.FromCharacterInfo(character);
 
             return new()
             {

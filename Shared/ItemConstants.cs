@@ -68,5 +68,13 @@ public class ItemConstants
     public const int SUMMON_NORMAL_BOOK = 1000;
     public const int SUMMON_HIGH_BOOK = 1002;
 
+    public const int MATERIAL_TYPE_FLORA = 1;
+    public const int MATERIAL_TYPE_AWAKEN = 2;
+    public const int MATERIAL_TYPE_SKILLBOOK = 3;
+    public const int MATERIAL_TYPE_FLORA_AWAKENED = 4;
+    public const int MATERIAL_TYPE_FOURSTAR_SKILLBOOK = 5;
+    public const int MATERIAL_TYPE_LEGEND_AWAKEN = 6;
+    public const int MATERIAL_TYPE_LEGEND_SKILLBOOK = 7;
+
     public static List<int> FREE_SUMMON_IDS = [SUMMON_NORMAL_BOOK, SUMMON_HIGH_BOOK];
 }

@@ -12,7 +12,7 @@ public class FriendRepresentativeObj
     public long UserId { get; set; }
     public string Nickname { get; set; }
     public int State { get; set; }
-    public CharacterInfo Char { get; set; }
+    public CharacterObj Char { get; set; }
     public CharacterEquipmentInfo CharEquipment { get; set; }
     public List<CharacterCostumeInfo> CostumeList { get; set; }
     public List<EquipmentInfo> EquipmentList { get; set; }

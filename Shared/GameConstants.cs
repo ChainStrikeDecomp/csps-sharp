@@ -13,5 +13,8 @@ public class GameConstants
 
     public const int GAME_DATA_CHANGE_STAT_COST = 300701;
 
+    public const int GAME_DATA_FLORA_BONUS_EXP = 300501;
+
     public const int STAGE_RANK_S = 3;
+    public const int FLORA_GROUP_ID = 930;
 }

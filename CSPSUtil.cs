@@ -116,32 +116,47 @@ namespace CSPS
             return timestamp / TimeSpan.TicksPerSecond;
         }
 
-        public static CharacterInfo GrantCharacterExperience(int characterID, int experience, AbstractDataProvider provider)
+        public static CharacterObj GrantCharacterExperience(int characterID, int experience, AbstractDataProvider provider)
         {
             var character = CharacterManager.GetCharacterByID(characterID, provider);
             var characterDetails = CSVManager.Characters[character.ID];
             var experienceDetails = CSVManager.CharacterLevels.First(x => x.grade == characterDetails.currentGrade && x.level == character.Level);
 
             // increase the character's level each time they reach an exp threshold.
-            character.Exp += experience;
-            while (character.Exp >= experienceDetails.nextLevelExp)
+            character.Experience += experience;
+            while (character.Experience >= experienceDetails.nextLevelExp)
             {
                 // check if the level is maxed for the current grade.
                 if (experienceDetails.nextLevelExp == 0)
                 {
-                    character.Exp = 0;
+                    character.Experience = 0;
                     break;
                 }
 
                 // increase level, remove required exp
-                character.Exp -= experienceDetails.nextLevelExp;
+                character.Experience -= experienceDetails.nextLevelExp;
                 character.Level += 1;
                 experienceDetails = CSVManager.CharacterLevels.First(x => x.grade == characterDetails.currentGrade && x.level == character.Level);
             }
 
             // update
-            CharacterManager.SetCharacterExperience(characterID, character.Level, character.Exp, provider);
-            return character;
+            CharacterManager.SetCharacterExperience(characterID, character.Level, character.Experience, provider);
+            return CharacterObj.FromCharacterInfo(character);
+        }
+
+        public static int GetSkillLevel(CharacterInfo character, int index)
+        {
+            return index switch
+            {
+                0 => character.Skill1Level,
+                1 => character.Skill2Level,
+                2 => character.Skill3Level,
+                3 => character.Skill4Level,
+                4 => character.Skill5Level,
+                5 => character.Skill6Level,
+                6 => character.Skill7Level,
+                _ => 0
+            };
         }
     }
 }

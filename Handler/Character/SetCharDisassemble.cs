@@ -30,7 +30,7 @@ namespace CSPS.Handler
                     };
                 }
 
-                if (targetCharacter.LobbyCharNum != 0)
+                if (targetCharacter.LobbyAssignment != 0)
                 {
                     return new()
                     {
@@ -48,7 +48,7 @@ namespace CSPS.Handler
                     };
                 }
 
-                if (targetCharacter.IsLock != 0)
+                if (targetCharacter.Locked)
                 {
                     return new()
                     {

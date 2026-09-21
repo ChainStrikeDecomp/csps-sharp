@@ -49,5 +49,11 @@ public enum RequestType
     SellCharacter,
     SetChangeCharRangeStat,
     SetCharLevelUp,
-    SetCharDisassemble
+    SetCharDisassemble,
+    SetCharLock,
+    SetCharRepresentative,
+    SetCharEvolution,
+    SetCharEnchant,
+    SetCharAwaken,
+    SetFloraAwaken
 }

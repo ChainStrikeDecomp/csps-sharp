@@ -1,4 +1,5 @@
 using CSPS.Data.DBO;
+using CSPS.Data.Game;
 using System;
 using System.Collections.Generic;
 
@@ -13,8 +14,7 @@ namespace CSPS.Manager
             var timestamp = CSPSUtil.GetTimestamp();
             var character = new CharacterInfo
             {
-                OwnerID = playerID, ID = characterID, InsertTime = timestamp,
-                SkillLeader = characterData.leaderSkillId
+                OwnerID = playerID, ID = characterID, InsertTime = timestamp
             };
 
             var result = provider.Insert("characters", character, new[] { "uid" });
@@ -28,8 +28,8 @@ namespace CSPS.Manager
 
         public static void SetLobbyCharNum(long playerID, int characterUID, int lobbyNumber, AbstractDataProvider provider)
         {
-            provider.ExecuteQueryNoResult($"UPDATE characters SET lobby_char_num = 0 WHERE lobby_char_num = {provider.Parameter} AND owner_id = {provider.Parameter}", lobbyNumber, playerID);
-            provider.ExecuteQueryNoResult($"UPDATE characters SET lobby_char_num = {provider.Parameter} WHERE uid = {provider.Parameter} AND owner_id = {provider.Parameter}", lobbyNumber, characterUID, playerID);
+            provider.ExecuteQueryNoResult($"UPDATE characters SET lobby_assignment = 0 WHERE lobby_assignment = {provider.Parameter} AND owner_id = {provider.Parameter}", lobbyNumber, playerID);
+            provider.ExecuteQueryNoResult($"UPDATE characters SET lobby_assignment = {provider.Parameter} WHERE uid = {provider.Parameter} AND owner_id = {provider.Parameter}", lobbyNumber, characterUID, playerID);
         }
 
         public static List<CharacterInfo> GetCharacters(long userID, AbstractDataProvider provider)
@@ -55,12 +55,47 @@ namespace CSPS.Manager
 
         public static void SetCharacterExperience(int characterID, int level, int experience, AbstractDataProvider provider)
         {
-            provider.ExecuteQueryNoResult($"UPDATE characters SET level = {provider.Parameter}, exp = {provider.Parameter} WHERE uid = {provider.Parameter}", level, experience, characterID);
+            provider.ExecuteQueryNoResult($"UPDATE characters SET level = {provider.Parameter}, experience = {provider.Parameter} WHERE uid = {provider.Parameter}", level, experience, characterID);
+        }
+
+        public static void SetCharacterPowerUpExperience(int characterID, int level, int experience, AbstractDataProvider provider)
+        {
+            provider.ExecuteQueryNoResult($"UPDATE characters SET enchant_level = {provider.Parameter}, enchant_experience = {provider.Parameter} WHERE uid = {provider.Parameter}", level, experience, characterID);
         }
 
         public static void SetCharacterStatType(int characterID, int stat, AbstractDataProvider provider)
         {
             provider.ExecuteQueryNoResult($"UPDATE characters SET stat_type = {provider.Parameter} WHERE uid = {provider.Parameter}", stat, characterID);
+        }
+
+        public static void SetCharacterLockStatus(int characterID, bool locked, AbstractDataProvider provider)
+        {
+            provider.ExecuteQueryNoResult($"UPDATE characters SET locked = {provider.Parameter} WHERE uid = {provider.Parameter}", locked, characterID);
+        }
+
+        public static void IncreaseSkillLevel(int characterID, int skillIndex, AbstractDataProvider provider)
+        {
+            var targetSkill = $"skill_{skillIndex+1}_level";
+            provider.ExecuteQueryNoResult($"UPDATE characters SET {targetSkill} = {targetSkill} + 1 WHERE uid = {provider.Parameter}", characterID);
+        }
+
+        public static void SetCharacterEvolved(int characterID, int newTableID, AbstractDataProvider provider)
+        {
+            provider.ExecuteQueryNoResult($@"
+                UPDATE characters 
+                SET id = {provider.Parameter}, level = 1, experience = 0,
+                enchant_level = 0, enchant_experience = 0
+                WHERE uid = {provider.Parameter}
+            ", newTableID, characterID);
+        }
+
+        public static void SetCharacterAwakened(int characterID, int newTableID, AbstractDataProvider provider)
+        {
+            provider.ExecuteQueryNoResult($@"
+                UPDATE characters 
+                SET id = {provider.Parameter}
+                WHERE uid = {provider.Parameter}
+            ", newTableID, characterID);
         }
 
         public static CharacterEquipmentInfo GetCharacterEquipment(int characterID, AbstractDataProvider provider)

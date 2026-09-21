@@ -15,8 +15,8 @@ public class CharacterGradeData
     public List<CharacterMaterial> awakenCost;
     public int awakenGoldCost;
     public int legendAwakenSoulCost;
-    // TODO: enchant EXP
-    public Dictionary<int, int> enchantExp; // grade -> exp amount
+    public int enchantExpRequired;
+    public Dictionary<int, int> enchantExp; // grade -> exp amount granted
     public int enchantGoldCost;
     public CharacterMaterial transcendCost;
     public int transcendGoldCost;

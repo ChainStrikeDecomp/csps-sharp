@@ -1,4 +1,5 @@
 using CSPS.Data.DBO;
+using CSPS.Data.Game;
 using CSPS.Data.Request;
 using CSPS.Data.Response;
 using CSPS.Manager;
@@ -23,7 +24,7 @@ namespace CSPS.Handler
 
             var gameUser = UserManager.GetGameUserByUserID(friendId, provider);
             result.UserInfo = new CombinedUserInfo(UserManager.GetHiveUser(gameUser.HiveID, provider), gameUser);
-            result.CharList = CharacterManager.GetCharacters(gameUser.UserID, provider);
+            result.CharList = CharacterObj.FromCharacterInfo(CharacterManager.GetCharacters(gameUser.UserID, provider));
 
             var equipmentList = EquipmentManager.GetEquipmentByUserID(gameUser.UserID, provider);
             foreach (var equipment in equipmentList)

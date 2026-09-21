@@ -236,6 +236,24 @@ namespace CSPS
                     case RequestType.SetCharDisassemble:
                         result = HandleRequestInternal(new SetCharDisassemble(), headersJson, bodyJson, out errorCode);
                         break;
+                    case RequestType.SetCharLock:
+                        result = HandleRequestInternal(new SetCharLock(), headersJson, bodyJson, out errorCode);
+                        break;
+                    case RequestType.SetCharRepresentative:
+                        result = HandleRequestInternal(new SetCharRepresentative(), headersJson, bodyJson, out errorCode);
+                        break;
+                    case RequestType.SetCharEvolution:
+                        result = HandleRequestInternal(new SetCharEvolution(), headersJson, bodyJson, out errorCode);
+                        break;
+                    case RequestType.SetCharEnchant:
+                        result = HandleRequestInternal(new SetCharEnchant(), headersJson, bodyJson, out errorCode);
+                        break;
+                    case RequestType.SetCharAwaken:
+                        result = HandleRequestInternal(new SetCharAwaken(), headersJson, bodyJson, out errorCode);
+                        break;
+                    case RequestType.SetFloraAwaken:
+                        result = HandleRequestInternal(new SetFloraAwaken(), headersJson, bodyJson, out errorCode);
+                        break;
                     default:
                         result = JsonConvert.SerializeObject(new AbstractResponse<ErrorResponse>()
                         {

@@ -1,4 +1,5 @@
 using CSPS.Data.DBO;
+using CSPS.Data.Game;
 using CSPS.Data.Request;
 using CSPS.Data.Response;
 using CSPS.Manager;
@@ -38,7 +39,7 @@ namespace CSPS.Handler
                     UserId = friendUserId,
                     Nickname = friendUser.Nickname,
                     State = friendState,
-                    Char = representative,
+                    Char = CharacterObj.FromCharacterInfo(representative),
                     CharEquipment = equipmentDetail,
                     CostumeList = costumes,
                     EquipmentList = equipmentList.ToList()
