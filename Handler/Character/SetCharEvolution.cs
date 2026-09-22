@@ -99,6 +99,14 @@ namespace CSPS.Handler
                 && x.awakened == 0
             );
             var rewardData = UserManager.GrantReward(request.Token.User_Id, new() { value = 1, type = ItemConstants.GOODS_CHAR, output = flora.id }, provider);
+            if (rewardData == null)
+            {
+                return new()
+                {
+                    ErrorCode = ResultConstants.RESULT_ERROR,
+                    ErrorMessage = "Not enough character slots to grant evolution reward."
+                };
+            }
             result.EvoRewardItemObj = new()
             {
                 RewardId = 0,

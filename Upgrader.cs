@@ -344,7 +344,7 @@ VALUES
                 query = $@"
                     CREATE TABLE costumes
                     (owner_id INTEGER, uid {_provider.AutoIncrement}, id INTEGER, stat_type INTEGER, use_char_uid INTEGER,
-                    change_count INTEGER, visible BOOLEAN, locked BOOLEAN, insert_time INTEGER,
+                    change_count INTEGER, visible INTEGER, locked BOOLEAN, insert_time INTEGER,
                     {_provider.ForeignKey("costumes", "owner_id", "game_users", "user_id")});
                 ",
                 args = new object[] { }

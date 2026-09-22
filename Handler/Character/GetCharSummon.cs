@@ -87,6 +87,14 @@ namespace CSPS.Handler
                 var possibleRewards = CSVManager.Rewards.Where(x => x.id == selectedSummonData.rewardList);
                 var selectedReward = CSPSUtil.GetRandomItem(possibleRewards, x => x.weight);
                 var rewardData = UserManager.GrantReward(request.Token.User_Id, selectedReward, provider);
+                if (rewardData == null)
+                {
+                    return new()
+                    {
+                        ErrorCode = ResultConstants.RESULT_ERROR,
+                        ErrorMessage = "Not enough character slots to complete summon."
+                    };
+                }
                 result.RewardList.Add(new()
                 {
                     RewardId = selectedSummonData.rewardList,

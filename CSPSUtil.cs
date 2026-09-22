@@ -139,6 +139,11 @@ namespace CSPS
                 experienceDetails = CSVManager.CharacterLevels.First(x => x.grade == characterDetails.currentGrade && x.level == character.Level);
             }
 
+            if (character.Level == characterDetails.maxLevel)
+            {
+                character.Experience = 0;
+            }
+
             // update
             CharacterManager.SetCharacterExperience(characterID, character.Level, character.Experience, provider);
             return CharacterObj.FromCharacterInfo(character);

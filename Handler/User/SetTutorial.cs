@@ -54,7 +54,14 @@ namespace CSPS.Handler
                     var rewardsForId = allRewards.Where(x => x.id == rewardId).ToList();
                     var nextReward = CSPSUtil.GetRandomItem(rewardsForId, x => x.weight);
                     var rewardData = UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
-
+                    if (rewardData == null)
+                    {
+                        return new()
+                        {
+                            ErrorCode = ResultConstants.RESULT_ERROR,
+                            ErrorMessage = "Not enough character or equipment slots to receive tutorial rewards."
+                        };
+                    }
                     reward.RewardItemObjList.AddRange(rewardData);
                 }
             }

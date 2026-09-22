@@ -254,6 +254,21 @@ namespace CSPS
                     case RequestType.SetFloraAwaken:
                         result = HandleRequestInternal(new SetFloraAwaken(), headersJson, bodyJson, out errorCode);
                         break;
+                    case RequestType.SetCharSlotExtend:
+                        result = HandleRequestInternal(new SetCharSlotExtend(), headersJson, bodyJson, out errorCode);
+                        break;
+                    case RequestType.SetRelicSlotExtend:
+                        result = HandleRequestInternal(new SetRelicSlotExtend(), headersJson, bodyJson, out errorCode);
+                        break;
+                    case RequestType.SetEquipmentSlotExtend:
+                        result = HandleRequestInternal(new SetEquipmentSlotExtend(), headersJson, bodyJson, out errorCode);
+                        break;
+                    case RequestType.SetCostumeSlotExtend:
+                        result = HandleRequestInternal(new SetCostumeSlotExtend(), headersJson, bodyJson, out errorCode);
+                        break;
+                    case RequestType.CollectionStoryInfo:
+                        result = HandleRequestInternal(new CollectionStoryInfo(), headersJson, bodyJson, out errorCode);
+                        break;
                     default:
                         result = JsonConvert.SerializeObject(new AbstractResponse<ErrorResponse>()
                         {

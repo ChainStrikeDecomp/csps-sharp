@@ -1,6 +1,8 @@
 using CSPS.Data.DBO;
+using CSPS.Data.Game;
 using CSPS.Data.Request;
 using CSPS.Data.Response;
+using CSPS.Manager;
 using CSPS.Shared;
 
 namespace CSPS.Handler
@@ -10,6 +12,155 @@ namespace CSPS.Handler
         public override AbstractResponse<SetCharTranscendenceResponse> HandleRequest(AbstractRequest<SetCharTranscendenceRequest> request, AbstractDataProvider provider)
         {
             var result = new SetCharTranscendenceResponse();
+
+            var playerData = UserManager.GetGameUserByUserID(request.Token.User_Id, provider);
+            var allCharacters = CharacterManager.GetCharacters(request.Token.User_Id, provider);
+
+            // check the character is owned
+            var character = CharacterManager.GetCharacterByID(request.Data.Params.CharUid, provider);
+            if (character.OwnerID != request.Token.User_Id)
+            {
+                return new()
+                {
+                    ErrorCode = ResultConstants.RESULT_ERROR,
+                    ErrorMessage = "Current player does not own the selected character."
+                };
+            }
+
+            var characterData = CSVManager.Characters[character.ID];
+            var characterGradeData = CSVManager.CharacterGrades.First(x => x.NaturalGrade == characterData.naturalGrade && x.CurrentGrade == characterData.currentGrade && x.AttackRange == characterData.attackRange);
+
+            // check grade requirements before transcending.
+            // Flora is permitted to awaken at all times.
+            if (characterData.currentGrade < 6)
+            {
+                return new()
+                {
+                    ErrorCode = ResultConstants.RESULT_ERROR,
+                    ErrorMessage = $"Character must reach 6 star rank before transcendence can proceed."
+                };
+            }
+
+            if (character.Level < characterData.maxLevel)
+            {
+                return new()
+                {
+                    ErrorCode = ResultConstants.RESULT_ERROR,
+                    ErrorMessage = $"Character has not reached required level {characterData.maxLevel} for transcendence."
+                };
+            }
+
+            if (character.EnchantLevel < 5)
+            {
+                return new()
+                {
+                    ErrorCode = ResultConstants.RESULT_ERROR,
+                    ErrorMessage = $"Character has not reached required power-up level for transcendence."
+                };
+            }
+
+            if (characterData.awakened != 1)
+            {
+                return new()
+                {
+                    ErrorCode = ResultConstants.RESULT_ERROR,
+                    ErrorMessage = $"Character must be awakened before proceeding with transcendence."
+                };
+            }
+
+            // check input characters
+            foreach(var uid in request.Data.Params.UseCharUidList)
+            {
+                var targetCharacter = allCharacters.FirstOrDefault(x => x.UID == uid);
+                if (targetCharacter == null)
+                {
+                    return new()
+                    {
+                        ErrorCode = ResultConstants.RESULT_ERROR,
+                        ErrorMessage = $"Character with ID {uid} is not owned by current player."
+                    };
+                }
+
+                if (targetCharacter.LobbyAssignment != 0)
+                {
+                    return new()
+                    {
+                        ErrorCode = ResultConstants.RESULT_ERROR,
+                        ErrorMessage = $"Character with ID {uid} is assigned to lobby and must be removed first."
+                    };
+                }
+
+                if (targetCharacter.UID == playerData.Representative)
+                {
+                    return new()
+                    {
+                        ErrorCode = ResultConstants.RESULT_ERROR,
+                        ErrorMessage = $"Character with ID {uid} is assigned as representative and must be removed first."
+                    };
+                }
+
+                if (targetCharacter.Locked)
+                {
+                    return new()
+                    {
+                        ErrorCode = ResultConstants.RESULT_ERROR,
+                        ErrorMessage = $"Character with ID {uid} is locked and must be unlocked first."
+                    };
+                }
+
+                EquipmentManager.UnequipEquipment(request.Token.User_Id, targetCharacter.UID, provider);
+                CharacterManager.UnequipCostume(request.Token.User_Id, targetCharacter.UID, provider);
+
+                // input characters must be EITHER Moria or a matching 6-star guardian.
+                var targetData = CSVManager.Characters[targetCharacter.ID];
+                if (targetData.materialType != ItemConstants.MATERIAL_TYPE_AWAKEN)
+                {
+                    if (targetData.currentGrade != 6 || targetData.groupId != characterData.groupId)
+                    {
+                        return new()
+                        {
+                            ErrorCode = ResultConstants.RESULT_ERROR,
+                            ErrorMessage = $"Input character for transcendence is not a valid Moria or matching character."
+                        };
+                    }
+                }
+
+                CharacterManager.RemoveCharacter(request.Token.User_Id, targetCharacter.UID, provider);
+            }
+
+            // claim input items
+            var items = ItemManager.GetItemsByUserID(request.Token.User_Id, provider);
+            if (characterGradeData.transcendCost.materialType != 0)
+            {
+                var ownedCount = items.Find(x => x.ItemId == characterGradeData.transcendCost.materialType);
+                if (ownedCount == null || ownedCount.Count < characterGradeData.transcendCost.materialValue)
+                {
+                    return new()
+                    {
+                        ErrorCode = ResultConstants.RESULT_ERROR,
+                        ErrorMessage = $"You do not own enough items to transcend this character ({(ownedCount != null ? ownedCount.Count : 0)} / {characterGradeData.transcendCost.materialValue})."
+                    };
+                }
+                ItemManager.UpdateItem(request.Token.User_Id, characterGradeData.transcendCost.materialType, -characterGradeData.transcendCost.materialValue, provider);
+            }
+
+            // claim gold
+            var goldOwned = ItemManager.GetTotalGoldCount(request.Token.User_Id, provider);
+            if (goldOwned < characterGradeData.transcendGoldCost)
+            {
+                return new()
+                {
+                    ErrorCode = ResultConstants.RESULT_ERROR,
+                    ErrorMessage = $"You do not own enough gold to transcend this character ({goldOwned} / {characterGradeData.transcendGoldCost})."
+                };
+            }
+            ItemManager.SubtractTotalGold(request.Token.User_Id, characterGradeData.transcendGoldCost, provider);
+
+            // update character awakening state
+            var nextTable = characterData.upgradeId;
+            CharacterManager.SetCharacterAwakened(request.Data.Params.CharUid, nextTable, provider);
+
+            result.CharObj = CharacterObj.FromCharacterInfo(CharacterManager.GetCharacterByID(request.Data.Params.CharUid, provider));
 
             return new()
             {

@@ -134,8 +134,10 @@ namespace CSPS.Handler
 
             // determine enchant level by exp
             var totalEnchantExperience = totalExp + (character.EnchantLevel * characterGradeData.enchantExpRequired) + character.EnchantExperience;
-            var totalEnchantLevel = (int)Math.Floor(totalEnchantExperience / (float)characterGradeData.enchantExpRequired);
+            var totalEnchantLevel = Math.Min((int)Math.Floor(totalEnchantExperience / (float)characterGradeData.enchantExpRequired), 5);
             totalEnchantExperience -= (totalEnchantLevel * characterGradeData.enchantExpRequired);
+            if (totalEnchantLevel == 5) totalEnchantExperience = 0;
+
             CharacterManager.SetCharacterPowerUpExperience(request.Data.Params.Uid, totalEnchantLevel, totalEnchantExperience, provider);
 
             result.Char = CharacterObj.FromCharacterInfo(CharacterManager.GetCharacterByID(request.Data.Params.Uid, provider));

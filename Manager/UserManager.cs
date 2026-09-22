@@ -168,8 +168,10 @@ namespace CSPS.Manager
             provider.ExecuteQueryNoResult($"UPDATE game_users SET nickname = {provider.Parameter} where user_id = {provider.Parameter}", nickname, userID);
         }
 
-        public static List<object> GrantReward(long userID, RewardData reward, AbstractDataProvider provider)
+        public static List<object>? GrantReward(long userID, RewardData reward, AbstractDataProvider provider)
         {
+            var playerData = GetGameUserByUserID(userID, provider);
+
             var itemType = reward.type;
             var itemId = reward.output;
             var count = reward.value;
@@ -179,6 +181,12 @@ namespace CSPS.Manager
             switch(itemType)
             {
                 case ItemConstants.GOODS_CHAR:
+                    var characterCount = CharacterManager.GetCharacters(userID, provider).Count;
+                    if (characterCount + count > playerData.CharSlotCnt)
+                    {
+                        return null;
+                    }
+
                     while (count-- > 0)
                     {
                         var characterId = CharacterManager.CreateCharacter(userID, itemId, provider);
@@ -186,6 +194,12 @@ namespace CSPS.Manager
                     }
                     return result;
                 case ItemConstants.GOODS_EQUIPMENT:
+                    var equipmentCount = EquipmentManager.GetEquipmentByUserID(userID, provider).Count;
+                    if (equipmentCount + count > playerData.EquipmentSlotCnt)
+                    {
+                        return null;
+                    }
+
                     while (count-- > 0)
                     {
                         var equipmentId = EquipmentManager.CreateEquipment(userID, itemId, provider);
@@ -416,6 +430,11 @@ namespace CSPS.Manager
             provider.ExecuteQueryNoResult($"UPDATE goods SET pve_ticket = {provider.Parameter}, pvp_ticket = {provider.Parameter} WHERE user_id = {provider.Parameter}", pve, pvp, userID);
         }
 
+        public static void AddTickets(long userID, int pve, int pvp, AbstractDataProvider provider)
+        {
+            provider.ExecuteQueryNoResult($"UPDATE goods SET pve_ticket = pve_ticket + {provider.Parameter}, pvp_ticket = pvp_ticket + {provider.Parameter} WHERE user_id = {provider.Parameter}", pve, pvp, userID);
+        }
+
         public static void AddSummonPoints(long userID, int amount, AbstractDataProvider provider)
         {
             var pts = GetSummonPointsByUserID(userID, provider);
@@ -446,7 +465,7 @@ namespace CSPS.Manager
                     StatType = costume.StatType,
                     UseCharUid = costume.UseCharUid,
                     ChangeCnt = costume.ChangeCount,
-                    IsVisible = costume.Visible ? 1 : 0,
+                    IsVisible = costume.Visible,
                     IsLock = costume.Locked ? 1 : 0,
                     InsertTime = costume.InsertTime
                 });
@@ -476,25 +495,41 @@ namespace CSPS.Manager
             return results;
         }
 
-        public static int GetPendingCollectionRewardCount(long userID, AbstractDataProvider provider)
+        public static List<CollectionRewardInfo> GetPendingCollectionRewards(long userID, AbstractDataProvider provider)
         {
-            var count = 0;
+            var pending = new List<CollectionRewardInfo>();
 
             var received = GetOwnedCollectionRewards(userID, provider);
             var collected = CharacterManager.GetCollectionInfo(userID, provider);
-            foreach(var coll in CSVManager.CollectionRewards.Where(x => !received.Any(y => y.CollectionID == x.id)))
+            foreach (var coll in CSVManager.CollectionRewards.Where(x => !received.Any(y => y.CollectionID == x.id)))
             {
                 bool hasAll = true;
-                foreach(var group in coll.charGroups)
+                foreach (var group in coll.charGroups)
                 {
                     var matchingCharacters = CSVManager.Characters.Values.Where(x => x.groupId == group).Select(x => x.id).ToList();
                     if (!collected.Any(x => matchingCharacters.Contains(x.ID)))
                         hasAll = false;
                 }
-                if (hasAll) count++;
+                if (hasAll)
+                {
+                    pending.Add(new()
+                    {
+                        CollectionID = coll.id
+                    });
+                }
             }
 
-            return count;
+            return pending;
+        }
+
+        public static int GetPendingCollectionRewardCount(long userID, AbstractDataProvider provider)
+        {
+            return GetPendingCollectionRewards(userID, provider).Count;
+        }
+
+        public static void AddSlots(long userID, string type, int slots, AbstractDataProvider provider)
+        {
+            provider.ExecuteQueryNoResult($"UPDATE game_users SET {type}_slot_cnt = {type}_slot_cnt + {provider.Parameter} WHERE user_id = {provider.Parameter}", slots, userID);
         }
     }
 }

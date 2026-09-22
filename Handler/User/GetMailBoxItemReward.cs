@@ -29,6 +29,14 @@ namespace CSPS.Handler
                     if (nextReward != null)
                     {
                         var rewardData = UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
+                        if (rewardData == null)
+                        {
+                            return new()
+                            {
+                                ErrorCode = ResultConstants.RESULT_ERROR,
+                                ErrorMessage = "Not enough character or equipment slots to receive mail contents."
+                            };
+                        }
                         result.RewardItemList.Add(new()
                         {
                             RewardId = 0,

@@ -125,14 +125,15 @@ namespace CSPS.Handler
                 if (nextReward.value != 0)
                 {
                     var rewardData = UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
-                    result.RewardItemList.Add(new()
-                    {
-                        RewardId = 0,
-                        ItemType = ItemConstants.GOODS_ELYON,
-                        ItemId = 0,
-                        ItemIndex = -1,
-                        RewardItemObjList = rewardData
-                    });
+                    if (rewardData != null)
+                        result.RewardItemList.Add(new()
+                        {
+                            RewardId = 0,
+                            ItemType = ItemConstants.GOODS_ELYON,
+                            ItemId = 0,
+                            ItemIndex = -1,
+                            RewardItemObjList = rewardData
+                        });
                 }
             }
 
@@ -143,14 +144,15 @@ namespace CSPS.Handler
                 if (nextReward.value != 0)
                 {
                     var rewardData = UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
-                    result.RewardItemList.Add(new()
-                    {
-                        RewardId = 0,
-                        ItemType = stageDetails.ticketType,
-                        ItemId = 0,
-                        ItemIndex = -1,
-                        RewardItemObjList = rewardData
-                    });
+                    if (rewardData != null)
+                        result.RewardItemList.Add(new()
+                        {
+                            RewardId = 0,
+                            ItemType = stageDetails.ticketType,
+                            ItemId = 0,
+                            ItemIndex = -1,
+                            RewardItemObjList = rewardData
+                        });
                 }
             }
 
@@ -162,14 +164,15 @@ namespace CSPS.Handler
                 if (nextReward.value != 0)
                 {
                     var rewardData = UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
-                    result.sRankRewardItem = new()
-                    {
-                        RewardId = 0,
-                        ItemType = nextReward.type,
-                        ItemId = 0,
-                        ItemIndex = -1,
-                        RewardItemObjList = rewardData
-                    };
+                    if (rewardData != null)
+                        result.sRankRewardItem = new()
+                        {
+                            RewardId = 0,
+                            ItemType = nextReward.type,
+                            ItemId = 0,
+                            ItemIndex = -1,
+                            RewardItemObjList = rewardData
+                        };
                 }
             }
 
@@ -201,7 +204,7 @@ namespace CSPS.Handler
                 playerDetails.Level += 1;
 
                 userExperienceDetails = CSVManager.UserLevels[playerDetails.Level];
-                UserManager.SetTickets(request.Token.User_Id, userExperienceDetails.maxPveTickets, userExperienceDetails.maxPvpTickets, provider);
+                UserManager.AddTickets(request.Token.User_Id, userExperienceDetails.maxPveTickets, userExperienceDetails.maxPvpTickets, provider);
             }
 
             // update
@@ -219,6 +222,14 @@ namespace CSPS.Handler
                 if (nextReward.value != 0)
                 {
                     var rewardData = UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
+                    if (rewardData == null)
+                    {
+                        return new()
+                        {
+                            ErrorCode = ResultConstants.RESULT_ERROR,
+                            ErrorMessage = "Not enough character or equipment slots to receive dungeon rewards."
+                        };
+                    }
                     result.AdditionalRewardList.Add(new()
                     {
                         RewardId = 0,
@@ -236,6 +247,14 @@ namespace CSPS.Handler
                 if (nextReward.value != 0)
                 {
                     var rewardData = UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
+                    if (rewardData == null)
+                    {
+                        return new()
+                        {
+                            ErrorCode = ResultConstants.RESULT_ERROR,
+                            ErrorMessage = "Not enough character or equipment slots to receive dungeon rewards."
+                        };
+                    }
                     result.AdditionalRewardList.Add(new()
                     {
                         RewardId = 0,
@@ -253,6 +272,14 @@ namespace CSPS.Handler
                 if (nextReward.value != 0)
                 {
                     var rewardData = UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
+                    if (rewardData == null)
+                    {
+                        return new()
+                        {
+                            ErrorCode = ResultConstants.RESULT_ERROR,
+                            ErrorMessage = "Not enough character or equipment slots to receive dungeon rewards."
+                        };
+                    }
                     result.AdditionalRewardList.Add(new()
                     {
                         RewardId = 0,

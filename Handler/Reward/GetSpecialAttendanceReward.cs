@@ -37,14 +37,15 @@ namespace CSPS.Handler
                 if (nextReward.value != 0)
                 {
                     var insertedReward = UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
-                    result.RewardList.Add(new()
-                    {
-                        RewardId = nextReward.id,
-                        ItemType = nextReward.type,
-                        ItemId = nextReward.output,
-                        ItemIndex = -1,
-                        RewardItemObjList = insertedReward
-                    });
+                    if (insertedReward != null)
+                        result.RewardList.Add(new()
+                        {
+                            RewardId = nextReward.id,
+                            ItemType = nextReward.type,
+                            ItemId = nextReward.output,
+                            ItemIndex = -1,
+                            RewardItemObjList = insertedReward
+                        });
                 }
             }
 

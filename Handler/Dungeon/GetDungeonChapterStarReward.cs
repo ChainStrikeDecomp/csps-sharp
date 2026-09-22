@@ -55,14 +55,15 @@ namespace CSPS.Handler
             if (nextReward.value != 0)
             {
                 var rewardData = UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
-                result.RewardItemList.Add(new()
-                {
-                    RewardId = 0,
-                    ItemType = nextReward.type,
-                    ItemId = 0,
-                    ItemIndex = -1,
-                    RewardItemObjList = rewardData
-                });
+                if (rewardData != null)
+                    result.RewardItemList.Add(new()
+                    {
+                        RewardId = 0,
+                        ItemType = nextReward.type,
+                        ItemId = 0,
+                        ItemIndex = -1,
+                        RewardItemObjList = rewardData
+                    });
             }
 
             DungeonManager.AddChapterStarReward(request.Token.User_Id, request.Data.Params.ChapterId, request.Data.Params.ClearRankCount, provider);

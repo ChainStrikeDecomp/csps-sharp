@@ -55,5 +55,10 @@ public enum RequestType
     SetCharEvolution,
     SetCharEnchant,
     SetCharAwaken,
-    SetFloraAwaken
+    SetFloraAwaken,
+    SetCharSlotExtend,
+    SetRelicSlotExtend,
+    SetEquipmentSlotExtend,
+    SetCostumeSlotExtend,
+    CollectionStoryInfo
 }

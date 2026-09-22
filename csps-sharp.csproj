@@ -474,6 +474,9 @@
     <None Update="sqlite3.dll">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="Tools\grant-flora.py">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
   </ItemGroup>
 
   <ItemGroup>
@@ -484,6 +487,7 @@
     <Folder Include="Data\Response\Guild\" />
     <Folder Include="Handler\Friend\" />
     <Folder Include="Handler\Guild\" />
+    <Folder Include="Tools\" />
   </ItemGroup>
 
 </Project>
