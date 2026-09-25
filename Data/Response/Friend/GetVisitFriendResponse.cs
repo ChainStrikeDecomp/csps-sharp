@@ -10,7 +10,7 @@ namespace CSPS.Data.Response
         public CombinedUserInfo UserInfo { get; set; }
         public List<CharacterCostumeInfo> CostumeList { get; set; }
         public List<CharacterObj> CharList { get; set; }
-        public List<CharacterEquipmentInfo> CharEquipmentList { get; set; }
+        public List<CharacterEquipmentObj> CharEquipmentList { get; set; }
         public List<EquipmentInfo> TotalEquipmentList { get; set; }
         public CombinedNexusInfo Nexus { get; set; }
         public List<CollectionRangeObj> CharCollectionRangeList { get; set; }

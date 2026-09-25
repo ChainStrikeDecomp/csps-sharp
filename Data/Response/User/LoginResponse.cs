@@ -14,7 +14,7 @@ namespace CSPS.Data.Response
         public Dictionary<int, ObjectBuffInfo> ObjectBuffs { get; set; }
         public List<ItemInfo> ItemInventoryList { get; set; }
         public List<EquipmentInfo> TotalEquipmentList { get; set; }
-        public List<CharacterEquipmentInfo> CharEquipmentList { get; set; }
+        public List<CharacterEquipmentObj> CharEquipmentList { get; set; }
         public List<TutorialInfo> TutorialList { get; set; }
         public List<QuestInfo> QuestAchievementList { get; set; }
         public List<ChapterStarRewardInfo> DungeonChapterStarRewardList { get; set; }

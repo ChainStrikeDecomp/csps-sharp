@@ -24,7 +24,7 @@ namespace CSPS.Data.DBO
 
         public void SetSubProperties(List<EquipmentSubPropertyInfo> subProperties)
         {
-            foreach(var property in subProperties)
+            foreach(var property in subProperties.OrderBy(x => x.Slot))
             {
                 SubOptTypeList.Add(property.OptType);
                 SubOptValueList.Add(property.OptValue);
@@ -34,8 +34,8 @@ namespace CSPS.Data.DBO
 
     public class EquipmentSubPropertyInfo
     {
-        public int UID { get; set; }
         public int EquipmentUID { get; set; }
+        public int Slot { get; set; }
         public int OptType { get; set; }
         public int OptValue { get; set; }
     }

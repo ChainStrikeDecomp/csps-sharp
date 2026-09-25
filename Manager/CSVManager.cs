@@ -333,6 +333,55 @@ namespace CSPS.Manager
         public static List<EquipmentData.OptionRateData> EquipmentOptionRates => _equipmentOptionRates;
         public static List<EquipmentData.OptionData> EquipmentOptions => _equipmentOptions;
 
+        private static Dictionary<(int, int), EquipmentGradeData> _equipmentGrades = null;
+        public static Dictionary<(int, int), EquipmentGradeData> EquipmentGrades
+        {
+            get
+            {
+                if (_equipmentGrades == null)
+                {
+                    _equipmentGrades = new();
+                    var content = LoadCSV("Bundles/equipment_grade.txt");
+                    foreach (var item in content)
+                    {
+                        var nextData = new EquipmentGradeData()
+                        {
+                            id = int.Parse(item[0]),
+                            enchantLevel = int.Parse(item[1]),
+                            upgradeChance = int.Parse(item[2]),
+                            enchantCost = int.Parse(item[3]),
+                            maxLevel = int.Parse(item[4]),
+                            uninstallCost = new()
+                            {
+                                int.Parse(item[5]), int.Parse(item[6]), int.Parse(item[7]),
+                                int.Parse(item[8]), int.Parse(item[9])
+                            },
+                            sellValue = int.Parse(item[10]),
+                            disassembleCost = new()
+                            {
+                                int.Parse(item[11]), int.Parse(item[12]), int.Parse(item[13]),
+                                int.Parse(item[14]), int.Parse(item[15])
+                            },
+                            disassembleValue = new()
+                            {
+                                int.Parse(item[19]), int.Parse(item[20]), int.Parse(item[21]),
+                                int.Parse(item[22]), int.Parse(item[23])
+                            },
+                            awakenCost = new()
+                            {
+                                materialType = int.Parse(item[17]),
+                                materialValue = int.Parse(item[16])
+                            },
+                            upgradeBoost = int.Parse(item[24])
+                        };
+
+                        _equipmentGrades[(nextData.id, nextData.enchantLevel)] = nextData;
+                    }
+                }
+                return _equipmentGrades;
+            }
+        }
+
         private static Dictionary<int, DungeonStageData> _dungeonStages = null;
         public static Dictionary<int, DungeonStageData> DungeonStages
         {

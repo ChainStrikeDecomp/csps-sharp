@@ -98,16 +98,20 @@ namespace CSPS.Manager
             ", newTableID, characterID);
         }
 
-        public static CharacterEquipmentInfo GetCharacterEquipment(int characterID, AbstractDataProvider provider)
+        public static List<CharacterEquipmentInfo> GetCharacterEquipment(int characterID, AbstractDataProvider provider)
         {
-            var result = provider.ExecuteQuery<CharacterEquipmentInfo>($"SELECT * FROM character_equipment WHERE uid = {provider.Parameter}", characterID);
-            if (result.Count == 0) return new();
-            return result[0];
+            return provider.ExecuteQuery<CharacterEquipmentInfo>($"SELECT * FROM character_equipment WHERE character_id = {provider.Parameter}", characterID);
         }
 
-        public static List<CharacterEquipmentInfo> GetCharacterEquipmentByUserID(long userID, AbstractDataProvider provider)
+        public static List<CharacterEquipmentObj> GetCharacterEquipmentByUserID(long userID, AbstractDataProvider provider)
         {
-            return provider.ExecuteQuery<CharacterEquipmentInfo>($"SELECT * FROM character_equipment INNER JOIN characters ON characters.uid = character_equipment.uid WHERE characters.owner_id = {provider.Parameter}", userID);
+            var result = new List<CharacterEquipmentObj>();
+            var equipmentList = provider.ExecuteQuery<CharacterEquipmentInfo>($"SELECT * FROM character_equipment INNER JOIN characters ON characters.uid = character_equipment.character_id WHERE characters.owner_id = {provider.Parameter}", userID);
+            foreach(var characterID in equipmentList.Select(x => x.CharacterId).Distinct())
+            {
+                result.Add(CharacterEquipmentObj.FromEquipmentList(characterID, equipmentList.Where(x => x.CharacterId == characterID).ToList()));
+            }
+            return result;
         }
 
         public static List<CharacterCollectionInfo> GetCollectionInfo(long userID, AbstractDataProvider provider)

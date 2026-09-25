@@ -269,6 +269,33 @@ namespace CSPS
                     case RequestType.CollectionStoryInfo:
                         result = HandleRequestInternal(new CollectionStoryInfo(), headersJson, bodyJson, out errorCode);
                         break;
+                    case RequestType.SetCharEquipmentUninstall:
+                        result = HandleRequestInternal(new SetCharEquipmentUninstall(), headersJson, bodyJson, out errorCode);
+                        break;
+                    case RequestType.SetCharEquipmentInstall:
+                        result = HandleRequestInternal(new SetCharEquipmentInstall(), headersJson, bodyJson, out errorCode);
+                        break;
+                    case RequestType.SetEquipmentReplace:
+                        result = HandleRequestInternal(new SetEquipmentReplace(), headersJson, bodyJson, out errorCode);
+                        break;
+                    case RequestType.SellEquipment:
+                        result = HandleRequestInternal(new SellEquipment(), headersJson, bodyJson, out errorCode);
+                        break;
+                    case RequestType.SetEquipmentEnchant:
+                        result = HandleRequestInternal(new SetEquipmentEnchant(), headersJson, bodyJson, out errorCode);
+                        break;
+                    case RequestType.SetEquipmentAwaken:
+                        result = HandleRequestInternal(new SetEquipmentAwaken(), headersJson, bodyJson, out errorCode);
+                        break;
+                    case RequestType.SetEquipmentLock:
+                        result = HandleRequestInternal(new SetEquipmentLock(), headersJson, bodyJson, out errorCode);
+                        break;
+                    case RequestType.SetEquipmentRelicEnchant:
+                        result = HandleRequestInternal(new SetEquipmentRelicEnchant(), headersJson, bodyJson, out errorCode);
+                        break;
+                    case RequestType.SetEquipmentDisassemble:
+                        result = HandleRequestInternal(new SetEquipmentDisassemble(), headersJson, bodyJson, out errorCode);
+                        break;
                     default:
                         result = JsonConvert.SerializeObject(new AbstractResponse<ErrorResponse>()
                         {

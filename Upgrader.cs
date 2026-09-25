@@ -292,7 +292,7 @@ VALUES
             {
                 query = $@"
                     CREATE TABLE equipment
-                    (owner_id INTEGER, uid {_provider.AutoIncrement}, id INTEGER, type INTEGER, grade INTEGER, use_char_uid INTEGER, level INTEGER,
+                    (owner_id INTEGER, uid {_provider.AutoIncrement}, id INTEGER, type INTEGER, grade INTEGER, level INTEGER,
                     main_opt_type INTEGER, main_opt_value INTEGER, prefix_opt_type INTEGER, prefix_opt_value INTEGER,
                     locked INTEGER, enchant_correction INTEGER, get_api_code INTEGER, insert_time INTEGER,
                     {_provider.ForeignKey("equipment", "owner_id", "game_users", "user_id")});
@@ -307,7 +307,8 @@ VALUES
             {
                 query = $@"
                     CREATE TABLE equipment_subs
-                    (uid {_provider.AutoIncrement}, equipment_uid INTEGER, opt_type INTEGER, opt_value INTEGER,
+                    (equipment_uid INTEGER, slot INTEGER, opt_type INTEGER, opt_value INTEGER,
+                    {_provider.PrimaryKey("equipment_subs", "equipment_uid", "slot")},
                     {_provider.ForeignKey("equipment_subs", "equipment_uid", "equipment", "uid")});
                 ",
                 args = new object[] { }
@@ -320,18 +321,10 @@ VALUES
             {
                 query = $@"
                     CREATE TABLE character_equipment
-                    (uid INTEGER, equipment_1_uid INTEGER, equipment_2_uid INTEGER, equipment_3_uid INTEGER, equipment_4_uid INTEGER,
-                    equipment_5_uid INTEGER,  equipment_6_uid INTEGER, equipment_awaken_1 INTEGER, equipment_awaken_2 INTEGER,
-                    {_provider.PrimaryKey("character_equipment", "uid")},
-                    {_provider.ForeignKey("character_equipment", "uid", "characters", "uid")}
-                    {_provider.ForeignKey("character_equipment", "equipment_1_uid", "equipment", "uid")},
-                    {_provider.ForeignKey("character_equipment", "equipment_2_uid", "equipment", "uid")},
-                    {_provider.ForeignKey("character_equipment", "equipment_3_uid", "equipment", "uid")},
-                    {_provider.ForeignKey("character_equipment", "equipment_4_uid", "equipment", "uid")},
-                    {_provider.ForeignKey("character_equipment", "equipment_5_uid", "equipment", "uid")},
-                    {_provider.ForeignKey("character_equipment", "equipment_6_uid", "equipment", "uid")},
-                    {_provider.ForeignKey("character_equipment", "equipment_awaken_1", "equipment", "uid")},
-                    {_provider.ForeignKey("character_equipment", "equipment_awaken_2", "equipment", "uid")});
+                    (character_id INTEGER, equipment_id INTEGER, slot INTEGER,
+                    {_provider.PrimaryKey("character_equipment", "character_id", "equipment_id", "slot")},
+                    {_provider.ForeignKey("character_equipment", "character_id", "characters", "uid")},
+                    {_provider.ForeignKey("character_equipment", "equipment_id", "equipment", "uid")});
                 ",
                 args = new object[] { }
             }

@@ -1,0 +1,71 @@
+using CSPS.Data.DBO;
+using CSPS.Data.Request;
+using CSPS.Data.Response;
+using CSPS.Manager;
+using CSPS.Shared;
+
+namespace CSPS.Handler
+{
+    public class SetEquipmentAwaken : GenericHandler<SetEquipmentAwakenRequest, SetEquipmentAwakenResponse>
+    {
+        public override AbstractResponse<SetEquipmentAwakenResponse> HandleRequest(AbstractRequest<SetEquipmentAwakenRequest> request, AbstractDataProvider provider)
+        {
+            var result = new SetEquipmentAwakenResponse();
+
+            var equipmentData = EquipmentManager.GetEquipmentByID(request.Data.Params.EquipmentUid, provider);
+            var equipmentDetail = CSVManager.Equipment[equipmentData.ID];
+            if (equipmentData.OwnerID != request.Token.User_Id)
+            {
+                return new()
+                {
+                    ErrorCode = ResultConstants.RESULT_ERROR,
+                    ErrorMessage = $"Equipment with ID {request.Data.Params.EquipmentUid} is not owned by current player."
+                };
+            }
+
+            var equipmentGradeData = CSVManager.EquipmentGrades[(equipmentData.Grade, equipmentData.Level)];
+            if (equipmentGradeData.enchantLevel != equipmentGradeData.maxLevel)
+            {
+                return new()
+                {
+                    ErrorCode = ResultConstants.RESULT_ERROR,
+                    ErrorMessage = $"Equipment with ID {request.Data.Params.EquipmentUid} is not at maximum enchant level."
+                };
+            }
+
+            var ownedGold = ItemManager.GetTotalGoldCount(request.Token.User_Id, provider);
+            if (ownedGold < equipmentGradeData.awakenCost.materialValue)
+            {
+                return new()
+                {
+                    ErrorCode = ResultConstants.RESULT_ERROR,
+                    ErrorMessage = $"You do not own enough gold to awaken this equipment ({ownedGold} / {equipmentGradeData.awakenCost.materialValue})."
+                };
+            }
+            ItemManager.SubtractTotalGold(request.Token.User_Id, equipmentGradeData.enchantCost, provider);
+
+            // check if upgrade is successful.
+            var upgradeChance = equipmentGradeData.upgradeChance + equipmentData.EnchantCorrection;
+            if (Random.Shared.Next(10000) < upgradeChance)
+            {
+                var targetLevel = equipmentData.Level + 1;
+                var mainStatBoost = equipmentDetail.AwakenOptions.FirstOrDefault(x => x.target == equipmentData.MainOptType);
+                EquipmentManager.SetEquipmentLevel(request.Data.Params.EquipmentUid, targetLevel, mainStatBoost.max, provider);
+            }
+            else
+            {
+                EquipmentManager.AddUpgradeBoostChance(request.Data.Params.EquipmentUid, equipmentGradeData.upgradeBoost, provider);
+            }
+
+            equipmentData = EquipmentManager.GetEquipmentByID(request.Data.Params.EquipmentUid, provider);
+            equipmentData.SetSubProperties(EquipmentManager.GetEquipmentSubPropertiesByEquipmentUID(request.Data.Params.EquipmentUid, provider));
+            result.Equipment = equipmentData;
+
+            return new()
+            {
+                ErrorCode = (int) ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK,
+                Result = result
+            };
+        }
+    }
+}

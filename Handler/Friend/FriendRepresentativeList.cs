@@ -40,7 +40,7 @@ namespace CSPS.Handler
                     Nickname = friendUser.Nickname,
                     State = friendState,
                     Char = CharacterObj.FromCharacterInfo(representative),
-                    CharEquipment = equipmentDetail,
+                    CharEquipment = CharacterEquipmentObj.FromEquipmentList(representative.UID, equipmentDetail),
                     CostumeList = costumes,
                     EquipmentList = equipmentList.ToList()
                 });

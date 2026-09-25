@@ -60,5 +60,14 @@ public enum RequestType
     SetRelicSlotExtend,
     SetEquipmentSlotExtend,
     SetCostumeSlotExtend,
-    CollectionStoryInfo
+    CollectionStoryInfo,
+    SetCharEquipmentUninstall,
+    SetCharEquipmentInstall,
+    SetEquipmentReplace,
+    SellEquipment,
+    SetEquipmentEnchant,
+    SetEquipmentAwaken,
+    SetEquipmentLock,
+    SetEquipmentRelicEnchant,
+    SetEquipmentDisassemble
 }

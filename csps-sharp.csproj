@@ -483,10 +483,13 @@
     <Folder Include="Bundles\" />
     <Folder Include="Data\Request\Friend\" />
     <Folder Include="Data\Request\Guild\" />
+    <Folder Include="Data\Request\Equipment\" />
     <Folder Include="Data\Response\Friend\" />
     <Folder Include="Data\Response\Guild\" />
+    <Folder Include="Data\Response\Equipment\" />
     <Folder Include="Handler\Friend\" />
     <Folder Include="Handler\Guild\" />
+    <Folder Include="Handler\Equipment\" />
     <Folder Include="Tools\" />
   </ItemGroup>
 
