@@ -190,7 +190,7 @@ namespace CSPS.Manager
                     while (count-- > 0)
                     {
                         var characterId = CharacterManager.CreateCharacter(userID, itemId, provider);
-                        result.Add(CharacterManager.GetCharacterByID(characterId, provider));
+                        result.Add(CharacterObj.FromCharacterInfo(CharacterManager.GetCharacterByID(characterId, provider)));
                     }
                     return result;
                 case ItemConstants.GOODS_EQUIPMENT:
