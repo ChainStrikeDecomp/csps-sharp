@@ -69,5 +69,13 @@ public enum RequestType
     SetEquipmentAwaken,
     SetEquipmentLock,
     SetEquipmentRelicEnchant,
-    SetEquipmentDisassemble
+    SetEquipmentDisassemble,
+    SetLobbyChar,
+    SellCostume,
+    SetCostumeInstall,
+    SetCostumeLock,
+    SetCostumeReplace,
+    SetCostumeUninstall,
+    SetCostumeVisible,
+    SetChangeCostumeStatType
 }

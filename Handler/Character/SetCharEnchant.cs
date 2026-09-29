@@ -74,7 +74,7 @@ namespace CSPS.Handler
                 }
 
                 EquipmentManager.UnequipEquipment(request.Token.User_Id, targetCharacter.UID, provider);
-                CharacterManager.UnequipCostume(request.Token.User_Id, targetCharacter.UID, provider);
+                CharacterManager.UnequipCharacterCostumes(request.Token.User_Id, targetCharacter.UID, provider);
 
                 var targetData = CSVManager.Characters[targetCharacter.ID];
                 

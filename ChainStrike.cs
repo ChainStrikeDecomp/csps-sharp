@@ -296,6 +296,30 @@ namespace CSPS
                     case RequestType.SetEquipmentDisassemble:
                         result = HandleRequestInternal(new SetEquipmentDisassemble(), headersJson, bodyJson, out errorCode);
                         break;
+                    case RequestType.SetLobbyChar:
+                        result = HandleRequestInternal(new SetLobbyChar(), headersJson, bodyJson, out errorCode);
+                        break;
+                    case RequestType.SellCostume:
+                        result = HandleRequestInternal(new SellCostume(), headersJson, bodyJson, out errorCode);
+                        break;
+                    case RequestType.SetCostumeInstall:
+                        result = HandleRequestInternal(new SetCostumeInstall(), headersJson, bodyJson, out errorCode);
+                        break;
+                    case RequestType.SetCostumeLock:
+                        result = HandleRequestInternal(new SetCostumeLock(), headersJson, bodyJson, out errorCode);
+                        break;
+                    case RequestType.SetCostumeReplace:
+                        result = HandleRequestInternal(new SetCostumeReplace(), headersJson, bodyJson, out errorCode);
+                        break;
+                    case RequestType.SetCostumeUninstall:
+                        result = HandleRequestInternal(new SetCostumeUninstall(), headersJson, bodyJson, out errorCode);
+                        break;
+                    case RequestType.SetCostumeVisible:
+                        result = HandleRequestInternal(new SetCostumeVisible(), headersJson, bodyJson, out errorCode);
+                        break;
+                    case RequestType.SetChangeCostumeStatType:
+                        result = HandleRequestInternal(new SetChangeCostumeStatType(), headersJson, bodyJson, out errorCode);
+                        break;
                     default:
                         result = JsonConvert.SerializeObject(new AbstractResponse<ErrorResponse>()
                         {
@@ -316,7 +340,7 @@ namespace CSPS
                     ErrorCode = (int) ESERVER_ERROR_CUSTOM_ACTION_AND_RESTART.SYSTEM_ERROR,
                     Result = new()
                     {
-                        CustomMessage = e.ToString()
+                        CustomMessage = e.ToString().Split("\n")[0]
                     }
                 }, serializer);
                 errorCode = ResultConstants.RESULT_ERROR;

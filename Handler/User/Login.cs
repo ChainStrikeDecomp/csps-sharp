@@ -130,7 +130,7 @@ namespace CSPS.Handler
                     SessionKey = gameToken,
                     BlueSword = guildMemberInfo.BlueSword,
                     RedSword = guildMemberInfo.RedSword,
-                    CostumeList = costumes,
+                    CostumeList = CharacterCostumeObj.FromCostumeInfo(costumes),
                     DungeonSrankRewardList = difficultyRewardList,
                     CharSummonLogList = freeSummonLog,
                     SpecialMissionLogList = specialMissionLog,

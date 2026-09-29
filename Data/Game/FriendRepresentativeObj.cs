@@ -14,6 +14,6 @@ public class FriendRepresentativeObj
     public int State { get; set; }
     public CharacterObj Char { get; set; }
     public CharacterEquipmentObj CharEquipment { get; set; }
-    public List<CharacterCostumeInfo> CostumeList { get; set; }
+    public List<CharacterCostumeObj> CostumeList { get; set; }
     public List<EquipmentInfo> EquipmentList { get; set; }
 }

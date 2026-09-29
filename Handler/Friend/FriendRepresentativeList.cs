@@ -41,7 +41,7 @@ namespace CSPS.Handler
                     State = friendState,
                     Char = CharacterObj.FromCharacterInfo(representative),
                     CharEquipment = CharacterEquipmentObj.FromEquipmentList(representative.UID, equipmentDetail),
-                    CostumeList = costumes,
+                    CostumeList = CharacterCostumeObj.FromCostumeInfo(costumes),
                     EquipmentList = equipmentList.ToList()
                 });
             }

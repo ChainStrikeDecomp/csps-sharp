@@ -162,5 +162,61 @@ WHERE uid = {provider.Parameter}", equipmentID);
         {
             provider.ExecuteQueryNoResult($"UPDATE equipment SET locked = {provider.Parameter} WHERE uid = {provider.Parameter}", locked, equipmentID);
         }
+
+        public static void DeleteCostume(int costumeID, AbstractDataProvider provider)
+        {
+            provider.ExecuteQueryNoResult($"DELETE FROM costumes WHERE uid = {provider.Parameter}", costumeID);
+        }
+
+        public static CostumeInfo? GetCostumeByID(int costumeID, AbstractDataProvider provider)
+        {
+            var result = provider.ExecuteQuery<CostumeInfo>($@"
+SELECT costumes.*, COALESCE(character_costume.character_id, 0) AS equipped_character_id 
+FROM costumes 
+LEFT JOIN character_costume
+ON costumes.uid = character_costume.costume_id
+WHERE uid = {provider.Parameter}", costumeID);
+            if (result.Count == 0) return null;
+            return result[0];
+        }
+
+        public static CharacterCostumeInfo? GetCharacterCostume(int characterId, AbstractDataProvider provider)
+        {
+            var result = provider.ExecuteQuery<CharacterCostumeInfo>($"SELECT * FROM character_costume WHERE character_id = {provider.Parameter}", characterId);
+            if (result.Count == 0) return null;
+            return result[0];
+        }
+
+        public static CharacterCostumeInfo? GetCostumeAssignmentInfo(int costumeId, AbstractDataProvider provider)
+        {
+            var result = provider.ExecuteQuery<CharacterCostumeInfo>($"SELECT * FROM character_costume WHERE costume_id = {provider.Parameter}", costumeId);
+            if (result.Count == 0) return null;
+            return result[0];
+        }
+
+        public static void InstallCharacterCostume(int characterId, int costumeId, AbstractDataProvider provider)
+        {
+            provider.Insert("character_costume", new CharacterCostumeInfo() { CharacterId = characterId, CostumeId = costumeId });
+        }
+
+        public static void UninstallCharacterCostume(int costumeId, AbstractDataProvider provider)
+        {
+            provider.ExecuteQueryNoResult($"DELETE FROM character_costume WHERE costume_id = {provider.Parameter}", costumeId);
+        }
+
+        public static void SetCostumeLockStatus(int costumeID, bool locked, AbstractDataProvider provider)
+        {
+            provider.ExecuteQueryNoResult($"UPDATE costumes SET locked = {provider.Parameter} WHERE uid = {provider.Parameter}", locked, costumeID);
+        }
+
+        public static void SetCostumeVisibleStatus(int costumeID, int visibility, AbstractDataProvider provider)
+        {
+            provider.ExecuteQueryNoResult($"UPDATE costumes SET visible = {provider.Parameter} WHERE uid = {provider.Parameter}", visibility, costumeID);
+        }
+
+        public static void SetCostumeStatType(int costumeID, int type, AbstractDataProvider provider)
+        {
+            provider.ExecuteQueryNoResult($"UPDATE costumes SET stat_type = {provider.Parameter}, change_count = change_count + 1 WHERE uid = {provider.Parameter}", type, costumeID);
+        }
     }
 }

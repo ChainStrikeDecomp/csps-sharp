@@ -29,7 +29,7 @@ namespace CSPS.Data.Response
         public string SessionKey { get; set; }
         public int BlueSword { get; set; }
         public int RedSword { get; set; }
-        public List<CharacterCostumeInfo> CostumeList { get; set; }
+        public List<CharacterCostumeObj> CostumeList { get; set; }
         public List<int> DungeonSrankRewardList { get; set; }
         public List<FreeSummonLog> CharSummonLogList { get; set; }
         public List<SpecialMissionLogObj> SpecialMissionLogList { get; set; }

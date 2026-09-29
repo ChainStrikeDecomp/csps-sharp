@@ -452,38 +452,28 @@ namespace CSPS.Manager
             return sampledUsers.OrderBy(x => Random.Shared.Next()).Take(5).ToList();
         }
 
-        public static List<CharacterCostumeInfo> GetAllCostumes(long userID, AbstractDataProvider provider)
+        public static List<CostumeInfo> GetAllCostumes(long userID, AbstractDataProvider provider)
         {
-            var costumes = provider.ExecuteQuery<CostumeInfo>($"SELECT * FROM costumes WHERE owner_id = {provider.Parameter}", userID);
-            var result = new List<CharacterCostumeInfo>();
-            foreach (var costume in costumes)
-            {
-                result.Add(new()
-                {
-                    Uid = costume.UID,
-                    Id = costume.ID,
-                    StatType = costume.StatType,
-                    UseCharUid = costume.UseCharUid,
-                    ChangeCnt = costume.ChangeCount,
-                    IsVisible = costume.Visible,
-                    IsLock = costume.Locked ? 1 : 0,
-                    InsertTime = costume.InsertTime
-                });
-            }
-            return result;
+            var costumes = provider.ExecuteQuery<CostumeInfo>($@"
+SELECT costumes.*, COALESCE(character_costume.character_id, 0) AS equipped_character_id
+FROM costumes 
+LEFT JOIN character_costume
+ON costumes.uid = character_costume.costume_id
+WHERE owner_id = {provider.Parameter}", userID);
+            return costumes;
         }
 
         public static List<BackgroundObj> GetAllBackgrounds(long userID, AbstractDataProvider provider)
         {
-            var costumes = provider.ExecuteQuery<BackgroundInfo>($"SELECT * FROM backgrounds WHERE owner_id = {provider.Parameter}", userID);
+            var backgrounds = provider.ExecuteQuery<BackgroundInfo>($"SELECT * FROM backgrounds WHERE owner_id = {provider.Parameter}", userID);
             var result = new List<BackgroundObj>();
-            foreach (var costume in costumes)
+            foreach (var background in backgrounds)
             {
                 result.Add(new()
                 {
-                    ID = costume.ID,
-                    BgUse = costume.InUse ? 1 : 0,
-                    InsertTime = costume.InsertTime
+                    ID = background.ID,
+                    BgUse = background.InUse ? 1 : 0,
+                    InsertTime = background.InsertTime
                 });
             }
             return result;

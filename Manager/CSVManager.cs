@@ -382,6 +382,33 @@ namespace CSPS.Manager
             }
         }
 
+        private static Dictionary<int, CostumeData> _costumes = null;
+        public static Dictionary<int, CostumeData> Costumes
+        {
+            get
+            {
+                if (_costumes == null)
+                {
+                    _costumes = new();
+                    var content = LoadCSV("Bundles/equipment_costume.txt");
+                    foreach (var item in content)
+                    {
+                        _costumes[int.Parse(item[0])] = new()
+                        {
+                            id = int.Parse(item[0]),
+                            grade = int.Parse(item[1]),
+                            slot = int.Parse(item[2]),
+                            group = int.Parse(item[3]),
+                            optionType = int.Parse(item[4]),
+                            unequipCost = int.Parse(item[11]),
+                            sellValue = int.Parse(item[12])
+                        };
+                    }
+                }
+                return _costumes;
+            }
+        }
+
         private static Dictionary<int, DungeonStageData> _dungeonStages = null;
         public static Dictionary<int, DungeonStageData> DungeonStages
         {

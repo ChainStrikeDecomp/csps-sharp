@@ -56,7 +56,7 @@ namespace CSPS.Handler
                 }
 
                 EquipmentManager.UnequipEquipment(request.Token.User_Id, targetCharacter.UID, provider);
-                CharacterManager.UnequipCostume(request.Token.User_Id, targetCharacter.UID, provider);
+                CharacterManager.UnequipCharacterCostumes(request.Token.User_Id, targetCharacter.UID, provider);
 
                 var characterData = CSVManager.Characters[targetCharacter.ID];
                 var characterGradeData = CSVManager.CharacterGrades.First(x => x.NaturalGrade == characterData.naturalGrade && x.CurrentGrade == characterData.currentGrade && x.AttackRange == characterData.attackRange);

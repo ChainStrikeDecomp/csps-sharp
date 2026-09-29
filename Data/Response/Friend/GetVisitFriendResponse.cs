@@ -8,7 +8,7 @@ namespace CSPS.Data.Response
     public class GetVisitFriendResponse : GenericResponseParams
     {
         public CombinedUserInfo UserInfo { get; set; }
-        public List<CharacterCostumeInfo> CostumeList { get; set; }
+        public List<CharacterCostumeObj> CostumeList { get; set; }
         public List<CharacterObj> CharList { get; set; }
         public List<CharacterEquipmentObj> CharEquipmentList { get; set; }
         public List<EquipmentInfo> TotalEquipmentList { get; set; }

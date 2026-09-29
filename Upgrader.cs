@@ -33,6 +33,8 @@ namespace CSPS
             DoSingleUpgrade(_provider, "AddCharacterEquipmentTable", AddCharacterEquipmentTable(_provider));
 
             DoSingleUpgrade(_provider, "AddCostumesTable", AddCostumesTable(_provider));
+            DoSingleUpgrade(_provider, "AddCharacterCostumesTable", AddCharacterCostumesTable(_provider));
+
             DoSingleUpgrade(_provider, "AddBackgroundsTable", AddBackgroundsTable(_provider));
 
             DoSingleUpgrade(_provider, "AddTutorialTable", AddTutorialTable(_provider));
@@ -336,9 +338,24 @@ VALUES
             {
                 query = $@"
                     CREATE TABLE costumes
-                    (owner_id INTEGER, uid {_provider.AutoIncrement}, id INTEGER, stat_type INTEGER, use_char_uid INTEGER,
+                    (owner_id INTEGER, uid {_provider.AutoIncrement}, id INTEGER, stat_type INTEGER,
                     change_count INTEGER, visible INTEGER, locked BOOLEAN, insert_time INTEGER,
                     {_provider.ForeignKey("costumes", "owner_id", "game_users", "user_id")});
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddCharacterCostumesTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE character_costume
+                    (character_id INTEGER, costume_id INTEGER
+                    {_provider.PrimaryKey("character_costume", "character_id")},
+                    {_provider.ForeignKey("character_costume", "character_id", "characters", "uid")},
+                    {_provider.ForeignKey("character_costume", "costume_id", "costumes", "uid")});
                 ",
                 args = new object[] { }
             }

@@ -12,6 +12,7 @@ public class GameConstants
     public const int GAME_DATA_PVP_TICKET_INTERVAL = 200103;
 
     public const int GAME_DATA_CHANGE_STAT_COST = 300701;
+    public const int GAME_DATA_COSTUME_CHANGE_STAT_COST = 300702;
 
     public const int GAME_DATA_FLORA_BONUS_EXP = 300501;
 

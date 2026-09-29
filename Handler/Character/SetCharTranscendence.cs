@@ -109,7 +109,7 @@ namespace CSPS.Handler
                 }
 
                 EquipmentManager.UnequipEquipment(request.Token.User_Id, targetCharacter.UID, provider);
-                CharacterManager.UnequipCostume(request.Token.User_Id, targetCharacter.UID, provider);
+                CharacterManager.UnequipCharacterCostumes(request.Token.User_Id, targetCharacter.UID, provider);
 
                 // input characters must be EITHER Moria or a matching 6-star guardian.
                 var targetData = CSVManager.Characters[targetCharacter.ID];

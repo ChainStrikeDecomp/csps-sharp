@@ -1,7 +1,5 @@
 using CSPS.Data.DBO;
 using CSPS.Data.Game;
-using System;
-using System.Collections.Generic;
 
 namespace CSPS.Manager
 {
@@ -30,6 +28,11 @@ namespace CSPS.Manager
         {
             provider.ExecuteQueryNoResult($"UPDATE characters SET lobby_assignment = 0 WHERE lobby_assignment = {provider.Parameter} AND owner_id = {provider.Parameter}", lobbyNumber, playerID);
             provider.ExecuteQueryNoResult($"UPDATE characters SET lobby_assignment = {provider.Parameter} WHERE uid = {provider.Parameter} AND owner_id = {provider.Parameter}", lobbyNumber, characterUID, playerID);
+        }
+
+        public static void RemoveLobbyCharacters(long playerID, AbstractDataProvider provider)
+        {
+            provider.ExecuteQueryNoResult($"UPDATE characters SET lobby_assignment = 0 WHERE owner_id = {provider.Parameter}", playerID);
         }
 
         public static List<CharacterInfo> GetCharacters(long userID, AbstractDataProvider provider)
@@ -119,9 +122,9 @@ namespace CSPS.Manager
             return provider.ExecuteQuery<CharacterCollectionInfo>($"SELECT * FROM character_collection WHERE user_id = {provider.Parameter}", userID);
         }
 
-        public static void UnequipCostume(long userID, long characterID, AbstractDataProvider provider)
+        public static void UnequipCharacterCostumes(long userID, long characterID, AbstractDataProvider provider)
         {
-            provider.ExecuteQueryNoResult($"UPDATE costumes SET use_char_uid = 0 WHERE owner_id = {provider.Parameter} AND use_char_uid = {provider.Parameter}", userID, characterID);
+            provider.ExecuteQueryNoResult($"DELETE FROM character_costume WHERE character_id = {provider.Parameter}", characterID);
         }
     }
 }

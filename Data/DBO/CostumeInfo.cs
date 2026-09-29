@@ -8,10 +8,11 @@ namespace CSPS.Data.DBO;
 
 public class CostumeInfo
 {
+    public int OwnerID { get; set; }
     public int UID { get; set; }
     public int ID { get; set; }
     public int StatType { get; set; }
-    public int UseCharUid { get; set; }
+    public int EquippedCharacterID { get; set; }
     public int ChangeCount { get; set; }
     public int Visible { get; set; }
     public bool Locked { get; set; }

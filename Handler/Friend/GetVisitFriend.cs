@@ -14,6 +14,17 @@ namespace CSPS.Handler
             var result = new GetVisitFriendResponse();
             var friendId = request.Data.Params.VisitUserId;
 
+            // for some insane reason this endpoint is overloaded to reload costumes after equip.
+            if (request.Token.User_Id == friendId)
+            {
+                result.CostumeList = CharacterCostumeObj.FromCostumeInfo(UserManager.GetAllCostumes(request.Token.User_Id, provider));
+                return new()
+                {
+                    ErrorCode = (int)ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK,
+                    Result = result
+                };
+            }
+
             if (!UserManager.AreUsersFriends(request.Token.User_Id, friendId, provider))
             {
                 return new()
@@ -34,7 +45,7 @@ namespace CSPS.Handler
             result.TotalEquipmentList = equipmentList;
             result.CharEquipmentList = CharacterManager.GetCharacterEquipmentByUserID(gameUser.UserID, provider);
 
-            result.CostumeList = UserManager.GetAllCostumes(gameUser.UserID, provider);
+            result.CostumeList = CharacterCostumeObj.FromCostumeInfo(UserManager.GetAllCostumes(gameUser.UserID, provider));
 
             var nexus = NexusManager.GetNexusInfoByUserID(gameUser.UserID, provider);
             result.Nexus = new CombinedNexusInfo(nexus, NexusManager.GetNexusBuffsByNexusUID(nexus.UID, provider));
