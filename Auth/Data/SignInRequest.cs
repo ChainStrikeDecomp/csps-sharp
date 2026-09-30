@@ -10,4 +10,5 @@ public class SignInRequest
 {
     public int ProviderType { get; set; }
     public int OtherUserID { get; set; }
+    public string AccessToken { get; set; } = string.Empty;
 }

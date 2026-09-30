@@ -144,7 +144,7 @@ VALUES
                     CREATE TABLE hive_users 
                     (player_id {_provider.AutoIncrement}, channel STRING, channel_id STRING, channel_did STRING, hub_picture STRING, country STRING, 
                     network_type INTEGER, device_model STRING, os_version STRING, game_index STRING, app_version STRING, patch_version STRING,
-                    server_version STRING, device_language STRING, game_language STRING, is_emulator INTEGER, is_repackaged INTEGER, funnels STRING,
+                    server_version STRING, device_language STRING, game_language STRING, is_emulator INTEGER, is_repackaged INTEGER, funnels STRING, provider_id STRING,
                     update_time INTEGER, insert_time INTEGER,
                     {_provider.PrimaryKey("hive_users", "player_id")});
                 ",

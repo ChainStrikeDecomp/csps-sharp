@@ -36,6 +36,49 @@ namespace CSPS.Manager
             }
         }
 
+        public static HiveUserInfo? CreateOrUpdateHiveProviderUser(string providerID, AbstractDataProvider provider)
+        {
+            if (GetHiveUserByProviderID(providerID, provider) == null)
+            {
+                // create new hive user
+                var timestamp = CSPSUtil.GetTimestamp();
+                var newUserInfo = new HiveUserInfo()
+                {
+                    Channel = "hive",
+                    ChannelID = "0",
+                    ChannelDID = 0,
+                    HubPicture = "",
+                    Country = "US",
+                    NetworkType = 1,
+                    DeviceModel = "",
+                    OsVersion = "",
+                    GameIndex = "2829",
+                    AppVersion = "0",
+                    PatchVersion = "0",
+                    ServerVersion = "0",
+                    DeviceLanguage = "English",
+                    GameLanguage = "en",
+                    IsEmulator = 0,
+                    IsRepackaged = 0,
+                    Funnels = "",
+                    ProviderID = providerID,
+                    UpdateTime = timestamp,
+                    InsertTime = timestamp
+                };
+
+                provider.Insert("hive_users", newUserInfo, new[] { "player_id" });
+            }
+            else
+            {
+                // update timestamps on existing hive user
+                var timestamp = CSPSUtil.GetTimestamp();
+                provider.ExecuteQueryNoResult($"UPDATE hive_users SET update_time = {provider.Parameter} where provider_id = {provider.Parameter}",
+                timestamp, providerID);
+            }
+
+            return GetHiveUserByProviderID(providerID, provider);
+        }
+
         // returns true if a new user was created.
         public static bool CreateOrUpdateGameUser(HiveUserInfo hiveInfo, AbstractDataProvider provider)
         {
@@ -127,6 +170,18 @@ namespace CSPS.Manager
             var user = provider.ExecuteQuery<HiveUserInfo>($"SELECT * FROM hive_users WHERE player_id = {provider.Parameter}", hiveUserID);
             if (user.Count != 1) throw new Exception($"Could not identify hive user with ID {hiveUserID}, {user.Count} matching records found");
             return user[0];
+        }
+
+        public static HiveUserInfo? GetHiveUserByProviderID(string providerID, AbstractDataProvider provider)
+        {
+            var user = provider.ExecuteQuery<HiveUserInfo>($"SELECT * FROM hive_users WHERE provider_id = {provider.Parameter}", providerID);
+            if (user.Count != 1) return null;
+            return user[0];
+        }
+
+        public static void SetHiveUserProviderID(long hiveUserID, string providerID, AbstractDataProvider provider)
+        {
+            provider.ExecuteQueryNoResult($"UPDATE hive_users SET provider_id = {provider.Parameter} WHERE player_id = {provider.Parameter}", providerID, hiveUserID);
         }
 
         public static GameUserInfo GetGameUserByHiveID(long hiveUserID, AbstractDataProvider provider)

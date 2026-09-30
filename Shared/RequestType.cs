@@ -77,5 +77,6 @@ public enum RequestType
     SetCostumeReplace,
     SetCostumeUninstall,
     SetCostumeVisible,
-    SetChangeCostumeStatType
+    SetChangeCostumeStatType,
+    ConnectUnity
 }

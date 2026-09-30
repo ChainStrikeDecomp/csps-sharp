@@ -11,6 +11,8 @@ using GenHTTP.Engine.Internal;
 using GenHTTP.Modules.Basics;
 using GenHTTP.Modules.IO;
 using GenHTTP.Modules.Layouting;
+using Microsoft.IdentityModel.JsonWebTokens;
+using Microsoft.IdentityModel.Tokens;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
 using Patch;
@@ -102,13 +104,13 @@ namespace CSPS
             {
                 providers.Add(AuthConstants.PROVIDER_LOCAL_OTHER);
             }
-            if (ConfigurationManager.AppSettings.Get("Provider.Google") == "enabled")
+            if (ConfigurationManager.AppSettings.Get("Provider.Unity") == "enabled")
             {
-                providers.Add(AuthConstants.PROVIDER_GOOGLE);
+                providers.Add(AuthConstants.PROVIDER_UNITY);
             }
-            if (ConfigurationManager.AppSettings.Get("Provider.Apple") == "enabled")
+            if (ConfigurationManager.AppSettings.Get("Provider.Guest") == "enabled")
             {
-                providers.Add(AuthConstants.PROVIDER_APPLE);
+                providers.Add(AuthConstants.PROVIDER_GUEST);
             }
 
             var bundleLayout = Layout.Create().Add(new BundleHandler(patch));
@@ -117,7 +119,7 @@ namespace CSPS
                 .Add("/Report", new ReportHandler())
                 .Add("/Bundles", bundleLayout)
                 .Add("/Chat", new ChatHandler())
-                .Add("/Auth", new AuthHandler(providers));
+                .Add("/Auth", new AuthHandler(providers, provider));
 
             Console.WriteLine($"Will launch API service on {address}:{port}");
             await Host.Create()
@@ -313,10 +315,14 @@ namespace CSPS
         };
 
         private List<int> providers;
+        private AbstractDataProvider database;
+        private static readonly HttpClient Http = new HttpClient();
+        private readonly JsonWebTokenHandler tokenHandler = new JsonWebTokenHandler();
 
-        public AuthHandler(List<int> providers)
+        public AuthHandler(List<int> providers, AbstractDataProvider database)
         {
             this.providers = providers;
+            this.database = database;
         }
 
         public async ValueTask<IResponse?> HandleAsync(IRequest request)
@@ -358,6 +364,59 @@ namespace CSPS
                                 ProviderUser = $"{body.ProviderType}::Internal_Local::{userId}"
                             }, serializer);
                         }
+                        else if (body.ProviderType == AuthConstants.PROVIDER_UNITY)
+                        {
+                            // verify Unity token
+                            var jwksText = await Http.GetStringAsync("https://player-auth.services.api.unity.com/.well-known/jwks.json");
+                            var jwks = new JsonWebKeySet(jwksText);
+                            var parameters = new TokenValidationParameters
+                            {
+                                ValidateIssuer = false,
+                                ValidateAudience = false,
+                                ValidateLifetime = true,
+                                RequireExpirationTime = true,
+                                ClockSkew = TimeSpan.FromMinutes(2),
+                                ValidateIssuerSigningKey = true,
+                                IssuerSigningKeys = jwks.Keys,
+                                RequireSignedTokens = true,
+                                ValidAlgorithms = new[]
+                                {
+                                    SecurityAlgorithms.RsaSha256
+                                }
+                            };
+
+                            var result = await tokenHandler.ValidateTokenAsync(body.AccessToken, parameters);
+
+                            if (!result.IsValid)
+                            {
+                                return request.Respond().Status(403, "Invalid authentication token").Build();
+                            }
+
+                            var jwtToken = result.SecurityToken as JsonWebToken;
+                            string playerId = jwtToken?.Subject ?? "";
+
+                            if (string.IsNullOrEmpty(playerId))
+                            {
+                                return request.Respond().Status(403, "Invalid authentication ID").Build();
+                            }
+
+                            // lookup the user ID, or create a new user if needed.
+                            var hiveUser = UserManager.CreateOrUpdateHiveProviderUser(playerId, database);
+                            if (hiveUser == null)
+                            {
+                                return request.Respond().Status(500, "Hive user is invalid").Build();
+                            }
+
+                            response = JsonConvert.SerializeObject(new PlayerInfo()
+                            {
+                                PlayerToken = AuthManager.CreateHiveToken(new() { User_Id = hiveUser.PlayerID, Exp = int.MaxValue }),
+                                DID = hiveUser.PlayerID.ToString(),
+                                PlayerID = hiveUser.PlayerID,
+                                PlayerName = "Internal",
+                                ProviderType = body.ProviderType,
+                                ProviderUser = $"{body.ProviderType}::Provider::{hiveUser.ProviderID}"
+                            }, serializer);
+                        }
                         else
                         {
                             return request.Respond().Status(404, "No such auth provider implementation").Build();
@@ -367,7 +426,7 @@ namespace CSPS
                 default:
                     return request.Respond().Status(404, "No such auth endpoint").Build();
             }
-            Console.WriteLine($"ChatServer :: WebRequest {request.Target.GetRemaining()}: {response}");
+            Console.WriteLine($"AuthServer :: WebRequest {request.Target.GetRemaining()}: {response}");
             return request.Respond()
                     .Content(response)
                     .Type(ContentType.ApplicationJson)

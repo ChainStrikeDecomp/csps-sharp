@@ -115,6 +115,7 @@ namespace CSPS.Data.DBO
         public int IsEmulator { get; set; }
         public int IsRepackaged { get; set; } = 0;
         public string Funnels { get; set; } = "";
+        public string ProviderID { get; set; } = "";
         public long InsertTime { get; set; }
         public long UpdateTime { get; set; }
 
@@ -162,6 +163,7 @@ namespace CSPS.Data.DBO
             IsEmulator = other.IsEmulator;
             IsRepackaged = other.IsRepackaged;
             Funnels = other.Funnels ?? "";
+            ProviderID = other.ProviderID ?? "";
         }
     }
 

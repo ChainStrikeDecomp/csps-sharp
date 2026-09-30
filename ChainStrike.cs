@@ -320,6 +320,9 @@ namespace CSPS
                     case RequestType.SetChangeCostumeStatType:
                         result = HandleRequestInternal(new SetChangeCostumeStatType(), headersJson, bodyJson, out errorCode);
                         break;
+                    case RequestType.ConnectUnity:
+                        result = HandleRequestInternal(new ConnectUnity(), headersJson, bodyJson, out errorCode);
+                        break;
                     default:
                         result = JsonConvert.SerializeObject(new AbstractResponse<ErrorResponse>()
                         {
