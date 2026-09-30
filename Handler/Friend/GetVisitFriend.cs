@@ -14,18 +14,7 @@ namespace CSPS.Handler
             var result = new GetVisitFriendResponse();
             var friendId = request.Data.Params.VisitUserId;
 
-            // for some insane reason this endpoint is overloaded to reload costumes after equip.
-            if (request.Token.User_Id == friendId)
-            {
-                result.CostumeList = CharacterCostumeObj.FromCostumeInfo(UserManager.GetAllCostumes(request.Token.User_Id, provider));
-                return new()
-                {
-                    ErrorCode = (int)ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK,
-                    Result = result
-                };
-            }
-
-            if (!UserManager.AreUsersFriends(request.Token.User_Id, friendId, provider))
+            if (!UserManager.AreUsersFriends(request.Token.User_Id, friendId, provider) && request.Token.User_Id != friendId)
             {
                 return new()
                 {
