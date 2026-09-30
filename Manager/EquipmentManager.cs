@@ -83,7 +83,10 @@ WHERE uid = {provider.Parameter}", equipmentID);
 
         public static void CreateEquipmentSubProperty(int equipmentID, int slot, List<EquipmentData.OptionData> options, AbstractDataProvider provider)
         {
-            var propertyOption = CSPSUtil.GetRandomItem(options, x => 1);
+            var equipmentDetail = GetEquipmentByID(equipmentID, provider);
+            var existingOptions = GetEquipmentSubPropertiesByEquipmentUID(equipmentID, provider).Select(x => x.OptType);
+            var filteredOptions = options.Where(x => !existingOptions.Contains(x.target) && x.target != equipmentDetail.PrefixOptType);
+            var propertyOption = CSPSUtil.GetRandomItem(filteredOptions, x => 1);
             var property = new EquipmentSubPropertyInfo()
             {
                 EquipmentUID = equipmentID,

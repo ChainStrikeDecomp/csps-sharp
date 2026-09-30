@@ -258,7 +258,9 @@ namespace CSPS.Manager
                     while (count-- > 0)
                     {
                         var equipmentId = EquipmentManager.CreateEquipment(userID, itemId, provider);
-                        result.Add(EquipmentManager.GetEquipmentByID(equipmentId, provider));
+                        var equipmentData = EquipmentManager.GetEquipmentByID(equipmentId, provider);
+                        equipmentData.SetSubProperties(EquipmentManager.GetEquipmentSubPropertiesByEquipmentUID(equipmentData.UID, provider));
+                        result.Add(equipmentData);
                     }
                     return result;
                 case ItemConstants.GOODS_ITEM:

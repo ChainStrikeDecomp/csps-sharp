@@ -769,6 +769,74 @@ namespace CSPS.Manager
             }
         }
 
+        private static Dictionary<int, ItemCraftData> _craftData = null;
+        public static Dictionary<int, ItemCraftData> ItemCrafts
+        {
+            get
+            {
+                if (_craftData == null)
+                {
+                    _craftData = new();
+                    var content = LoadCSV("Bundles/manufacturing.txt");
+                    foreach (var item in content)
+                    {
+                        _craftData[int.Parse(item[0])] = new()
+                        {
+                            id = int.Parse(item[0]),
+                            baseMaterial = new()
+                            {
+                                materialType = int.Parse(item[1]),
+                                materialId = int.Parse(item[2]),
+                                materialValue = int.Parse(item[3])
+                            },
+                            additionalMaterial = new()
+                            {
+                                materialType = int.Parse(item[4]),
+                                materialId = int.Parse(item[5]),
+                                materialValue = int.Parse(item[6])
+                            },
+                            goldCost = int.Parse(item[7]),
+                            rewardId = int.Parse(item[8]),
+                            craftType = (ItemCraftType) int.Parse(item[9])
+                        };
+                    }
+                }
+                return _craftData;
+            }
+        }
+
+        private static Dictionary<(int, int), RelicData> _relicData = null;
+        public static Dictionary<(int, int), RelicData> Relics
+        {
+            get
+            {
+                if (_relicData == null)
+                {
+                    _relicData = new();
+                    var content = LoadCSV("Bundles/equipment_relic.txt");
+                    foreach (var item in content)
+                    {
+                        _relicData[(int.Parse(item[0]), int.Parse(item[1]))] = new()
+                        {
+                            id = int.Parse(item[0]),
+                            level = int.Parse(item[1]),
+                            coreMaterial = new()
+                            {
+                                materialType = int.Parse(item[2]),
+                                materialValue = int.Parse(item[3])
+                            },
+                            additionalMaterial = new()
+                            {
+                                materialType = int.Parse(item[4]),
+                                materialValue = int.Parse(item[5])
+                            }
+                        };
+                    }
+                }
+                return _relicData;
+            }
+        }
+
         private static List<List<string>> LoadCSV(string filename)
         {
             var result = new List<List<string>>();

@@ -323,6 +323,12 @@ namespace CSPS
                     case RequestType.ConnectUnity:
                         result = HandleRequestInternal(new ConnectUnity(), headersJson, bodyJson, out errorCode);
                         break;
+                    case RequestType.GetEquipmentMaking:
+                        result = HandleRequestInternal(new GetEquipmentMaking(), headersJson, bodyJson, out errorCode);
+                        break;
+                    case RequestType.GetItemMaking:
+                        result = HandleRequestInternal(new GetItemMaking(), headersJson, bodyJson, out errorCode);
+                        break;
                     default:
                         result = JsonConvert.SerializeObject(new AbstractResponse<ErrorResponse>()
                         {

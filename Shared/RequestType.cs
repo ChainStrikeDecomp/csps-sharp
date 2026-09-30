@@ -78,5 +78,7 @@ public enum RequestType
     SetCostumeUninstall,
     SetCostumeVisible,
     SetChangeCostumeStatType,
-    ConnectUnity
+    ConnectUnity,
+    GetEquipmentMaking,
+    GetItemMaking
 }

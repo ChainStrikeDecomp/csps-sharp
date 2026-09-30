@@ -59,7 +59,7 @@ namespace CSPS.Handler
                     var targetSlot = targetLevel / 3;
                     if (equipmentProperties.Any(x => x.Slot == targetSlot))
                     {
-                        EquipmentManager.BoostEquipmentSubProperty(request.Data.Params.EquipmentUid, Random.Shared.Next(1, targetSlot + 1), equipmentDetail.PropertyOptions, provider);
+                        EquipmentManager.BoostEquipmentSubProperty(request.Data.Params.EquipmentUid, Random.Shared.Next(0, targetSlot), equipmentDetail.PropertyOptions, provider);
                     }
                     else
                     {
@@ -68,7 +68,7 @@ namespace CSPS.Handler
                 }
                 else if (targetLevel == 15)
                 {
-                    EquipmentManager.BoostEquipmentSubProperty(request.Data.Params.EquipmentUid, Random.Shared.Next(1, 5), equipmentDetail.PropertyOptions, provider);
+                    EquipmentManager.BoostEquipmentSubProperty(request.Data.Params.EquipmentUid, Random.Shared.Next(0, 4), equipmentDetail.PropertyOptions, provider);
                 }
             }
             else
