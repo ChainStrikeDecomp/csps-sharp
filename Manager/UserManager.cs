@@ -554,7 +554,7 @@ WHERE owner_id = {provider.Parameter}", userID);
                 foreach (var group in coll.charGroups)
                 {
                     var matchingCharacters = CSVManager.Characters.Values.Where(x => x.groupId == group).Select(x => x.id).ToList();
-                    if (!collected.Any(x => matchingCharacters.Contains(x.ID)))
+                    if (group != 0 && !collected.Any(x => matchingCharacters.Contains(x.ID)))
                         hasAll = false;
                 }
                 if (hasAll)
@@ -572,6 +572,15 @@ WHERE owner_id = {provider.Parameter}", userID);
         public static int GetPendingCollectionRewardCount(long userID, AbstractDataProvider provider)
         {
             return GetPendingCollectionRewards(userID, provider).Count;
+        }
+
+        public static void SetReceivedCollectionReward(long userID, int collection, AbstractDataProvider provider)
+        {
+            provider.Insert("collection_rewards", new CollectionRewardInfo()
+            {
+                UserID = userID,
+                CollectionID = collection
+            });
         }
 
         public static void AddSlots(long userID, string type, int slots, AbstractDataProvider provider)

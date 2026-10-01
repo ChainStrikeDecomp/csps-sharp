@@ -80,5 +80,6 @@ public enum RequestType
     SetChangeCostumeStatType,
     ConnectUnity,
     GetEquipmentMaking,
-    GetItemMaking
+    GetItemMaking,
+    CollectionStoryReward
 }

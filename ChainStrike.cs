@@ -329,6 +329,9 @@ namespace CSPS
                     case RequestType.GetItemMaking:
                         result = HandleRequestInternal(new GetItemMaking(), headersJson, bodyJson, out errorCode);
                         break;
+                    case RequestType.CollectionStoryReward:
+                        result = HandleRequestInternal(new CollectionStoryReward(), headersJson, bodyJson, out errorCode);
+                        break;
                     default:
                         result = JsonConvert.SerializeObject(new AbstractResponse<ErrorResponse>()
                         {
