@@ -16,7 +16,7 @@ namespace CSPS.Data.Response
         public List<EquipmentInfo> TotalEquipmentList { get; set; }
         public List<CharacterEquipmentObj> CharEquipmentList { get; set; }
         public List<TutorialInfo> TutorialList { get; set; }
-        public List<QuestInfo> QuestAchievementList { get; set; }
+        public List<QuestProgressObj> QuestAchievementList { get; set; }
         public List<ChapterStarRewardInfo> DungeonChapterStarRewardList { get; set; }
         public List<BattleSeasonInfo> BattleSeasonList { get; set; }
         public bool NewUser { get; set; } = false;
@@ -34,7 +34,7 @@ namespace CSPS.Data.Response
         public List<FreeSummonLog> CharSummonLogList { get; set; }
         public List<SpecialMissionLogObj> SpecialMissionLogList { get; set; }
         public List<BackgroundObj> BackgroundList { get; set; }
-        public List<DailyQuestObj> DailyQuestList { get; set; }
+        public List<QuestProgressObj> DailyQuestList { get; set; }
         public int StoryRemainReward { get; set; } = 0;
 
         // unknown/unimplemented fields

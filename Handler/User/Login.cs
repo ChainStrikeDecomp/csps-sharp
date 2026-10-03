@@ -50,7 +50,7 @@ namespace CSPS.Handler
 
             var characterEquipment = CharacterManager.GetCharacterEquipmentByUserID(gameUser.UserID, provider);
             var tutorials = QuestManager.GetCompletedTutorialsByUserID(gameUser.UserID, provider);
-            var quests = QuestManager.GetQuestAchievementsByUserID(gameUser.UserID, provider);
+            var quests = QuestManager.GetQuestProgressByUserID(gameUser.UserID, provider);
             var summonPoints = UserManager.GetSummonPointsByUserID(gameUser.UserID, provider);
 
             var chapterRewards = DungeonManager.GetChapterStarRewards(gameUser.UserID, provider);
@@ -86,20 +86,10 @@ namespace CSPS.Handler
 
             var backgrounds = UserManager.GetAllBackgrounds(gameUser.UserID, provider);
 
-            var dailyProgress = MissionManager.GetDailyQuestProgress(gameUser.UserID, provider);
-            var dailyQuests = new List<DailyQuestObj>();
-            foreach(var quest in dailyProgress)
-            {
-                var reward = CSVManager.DailyQuests[quest.QuestID].rewardId;
+            // update LOGIN quest before re-fetching daily quests
+            QuestManager.SetDailyQuestProgressWithType(gameUser.UserID, 1, provider, conditionMode: QuestConstants.QUEST_CONDITION_DAILY_LOGIN);
 
-                dailyQuests.Add(new()
-                {
-                    ID = quest.QuestID,
-                    RewardId = quest.IsCleared ? 0 : reward,
-                    ConditionValue = quest.Progress,
-                    InsertTime = quest.InsertTime
-                });
-            }
+            var dailyQuests = QuestManager.GetAllDailyQuests(gameUser.UserID, provider);
 
             return new()
             {
@@ -117,7 +107,7 @@ namespace CSPS.Handler
                     TotalEquipmentList = equipmentList,
                     CharEquipmentList = characterEquipment,
                     TutorialList = tutorials,
-                    QuestAchievementList = quests,
+                    QuestAchievementList = QuestProgressObj.FromQuestInfo(quests),
                     DungeonChapterStarRewardList = chapterRewards,
                     BattleSeasonList = seasonList,
                     CryptKey = "vmfhwprxmdptmWkd",

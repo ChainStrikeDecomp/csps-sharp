@@ -36,7 +36,6 @@ namespace CSPS.Handler
                 }
             }
 
-            List<RewardItem.Object> rewardList = new();
             RewardItem reward = null;
             if (allRewards.Count > 0)
             {

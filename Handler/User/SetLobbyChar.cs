@@ -41,10 +41,17 @@ namespace CSPS.Handler
                 index++;
             }
 
+            // grant quest progress
+            var questUpdate = QuestManager.SetQuestProgressWithType(
+                request.Token.User_Id, 1, provider,
+                conditionMode: QuestConstants.QUEST_CONDITION_PLACE_GUARDIANS_IN_LOBBY, conditionType: request.Data.Params.CharUidList.Count
+            );
+
             return new()
             {
                 ErrorCode = (int) ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK,
-                Result = result
+                Result = result,
+                QuestAchievementUpdateList = questUpdate
             };
         }
     }

@@ -1,4 +1,5 @@
 ﻿using CSPS.Data.DBO;
+using CSPS.Data.Game;
 using CSPS.Data.Request;
 using CSPS.Data.Response;
 using CSPS.Manager;
@@ -348,10 +349,29 @@ namespace CSPS.Handler
                 EndTime = (int)dungeonDetails.EndTime
             };
 
+            // achievements
+            var questCompletion = new List<QuestProgressObj>();
+            var dailyCompletion = new List<QuestProgressObj>();
+            foreach (var quest in request.Data.Params.QuestAchievementList)
+            {
+                if (quest.WorkType == QuestConstants.QUEST_TYPE_DAILY)
+                {
+                    var completion = QuestManager.AddDailyQuestProgress(request.Token.User_Id, QuestManager.GetDailyQuests(questID: quest.Id), quest.Count, provider);
+                    if (completion != null) dailyCompletion.AddRange(completion);
+                }
+                else
+                {
+                    var completion = QuestManager.AddQuestProgress(request.Token.User_Id, QuestManager.GetQuests(questID: quest.Id, questType: quest.WorkType), quest.Count, provider);
+                    if (completion != null) questCompletion.AddRange(completion);
+                }
+            }
+
             return new()
             {
                 ErrorCode = ResultConstants.RESULT_SUCCESS,
-                Result = result
+                Result = result,
+                QuestAchievementUpdateList = questCompletion,
+                DailyQuestUpdateList = dailyCompletion
             };
         }
     }

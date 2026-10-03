@@ -81,5 +81,6 @@ public enum RequestType
     ConnectUnity,
     GetEquipmentMaking,
     GetItemMaking,
-    CollectionStoryReward
+    CollectionStoryReward,
+    GetQuestAchievementReward
 }

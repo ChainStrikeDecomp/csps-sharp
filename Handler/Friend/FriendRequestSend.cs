@@ -45,10 +45,17 @@ namespace CSPS.Handler
                 UserManager.AddFriendRequest(request.Token.User_Id, targetUser.UserID, provider);
             }
 
+            // grant quest progress
+            var questUpdate = QuestManager.AddQuestProgressWithType(
+                request.Token.User_Id, 1, provider,
+                conditionMode: QuestConstants.QUEST_CONDITION_SEND_FRIEND_REQUEST
+            );
+
             return new()
             {
                 ErrorCode = (int) ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK,
-                Result = result
+                Result = result,
+                QuestAchievementUpdateList = questUpdate
             };
         }
     }

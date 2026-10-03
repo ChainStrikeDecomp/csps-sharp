@@ -1,4 +1,5 @@
 using CSPS.Data.CSV;
+using CSPS.Shared;
 
 namespace CSPS.Manager
 {
@@ -221,8 +222,8 @@ namespace CSPS.Manager
             }
         }
 
-        private static Dictionary<int, DailyQuestData> _dailyQuests = null;
-        public static Dictionary<int, DailyQuestData> DailyQuests
+        private static List<QuestData> _dailyQuests = null;
+        public static List<QuestData> DailyQuests
         {
             get
             {
@@ -232,16 +233,99 @@ namespace CSPS.Manager
                     var content = LoadCSV("Bundles/quest_limited.txt");
                     foreach (var item in content)
                     {
-                        _dailyQuests[int.Parse(item[0])] = new()
+                        _dailyQuests.Add(new()
                         {
                             id = int.Parse(item[0]),
-                            type = int.Parse(item[1]),
+                            type = QuestConstants.QUEST_TYPE_DAILY,
+                            conditionMode = int.Parse(item[8]),
+                            conditionType = int.Parse(item[9]),
                             conditionValue = int.Parse(item[10]),
                             rewardId = int.Parse(item[12])
-                        };
+                        });
                     }
                 }
                 return _dailyQuests;
+            }
+        }
+
+        private static List<QuestData> _mainQuests = null;
+        public static List<QuestData> MainQuests
+        {
+            get
+            {
+                if (_mainQuests == null)
+                {
+                    _mainQuests = new();
+                    var content = LoadCSV("Bundles/quest_main.txt");
+                    foreach (var item in content)
+                    {
+                        _mainQuests.Add(new()
+                        {
+                            id = int.Parse(item[0]),
+                            group = -1,
+                            type = QuestConstants.QUEST_TYPE_MAIN,
+                            conditionMode = int.Parse(item[9]),
+                            conditionType = int.Parse(item[10]),
+                            conditionValue = int.Parse(item[12]),
+                            rewardId = int.Parse(item[13])
+                        });
+                    }
+                }
+                return _mainQuests;
+            }
+        }
+
+        private static List<QuestData> _trainingQuests = null;
+        public static List<QuestData> TrainingQuests
+        {
+            get
+            {
+                if (_trainingQuests == null)
+                {
+                    _trainingQuests = new();
+                    var content = LoadCSV("Bundles/training_mission.txt");
+                    foreach (var item in content)
+                    {
+                        _trainingQuests.Add(new()
+                        {
+                            id = int.Parse(item[0]),
+                            group = int.Parse(item[1]),
+                            type = QuestConstants.QUEST_TYPE_TRAINING_MISSION,
+                            conditionMode = int.Parse(item[7]),
+                            conditionType = int.Parse(item[8]),
+                            conditionValue = int.Parse(item[9]),
+                            rewardId = int.Parse(item[10])
+                        });
+                    }
+                }
+                return _trainingQuests;
+            }
+        }
+
+        private static List<QuestData> _achievements = null;
+        public static List<QuestData> AchievementQuests
+        {
+            get
+            {
+                if (_achievements == null)
+                {
+                    _achievements = new();
+                    var content = LoadCSV("Bundles/quest_achievement.txt");
+                    foreach (var item in content)
+                    {
+                        _achievements.Add(new()
+                        {
+                            id = int.Parse(item[0]),
+                            group = int.Parse(item[3]),
+                            type = QuestConstants.QUEST_TYPE_ACHIEVEMENT,
+                            conditionMode = int.Parse(item[10]),
+                            conditionType = int.Parse(item[11]),
+                            conditionValue = int.Parse(item[12]),
+                            rewardId = int.Parse(item[14])
+                        });
+                    }
+                }
+                return _achievements;
             }
         }
 

@@ -1,4 +1,5 @@
 using CSPS.Data.DBO;
+using CSPS.Data.Game;
 using CSPS.Shared;
 using System;
 using System.Collections.Generic;
@@ -12,8 +13,10 @@ namespace CSPS.Data.Response
         public string ErrorMessage { get; set; } = string.Empty;
         public long ServerTick { get => CSPSUtil.GetTimestamp(); }
 
-        // TODO: goods, quest_achievement_update_list, dungeon_enter_limit_list, shop_list
+        // TODO: dungeon_enter_limit_list, shop_list
         public GoodsInfo Goods { get; set; } = null;
+        public List<QuestProgressObj>? QuestAchievementUpdateList { get; set; } = null;
+        public List<QuestProgressObj>? DailyQuestUpdateList { get; set; } = null;
         public T Result { get; set; }
     }
 

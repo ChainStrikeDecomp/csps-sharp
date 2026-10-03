@@ -6,10 +6,13 @@ using System.Threading.Tasks;
 
 namespace CSPS.Data.CSV;
 
-public class DailyQuestData
+public class QuestData
 {
     public int id;
+    public int group; // for training only.
     public int type;
+    public int conditionMode;
+    public int conditionType;
     public int conditionValue;
     public int rewardId;
 }

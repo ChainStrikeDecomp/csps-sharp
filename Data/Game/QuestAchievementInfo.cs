@@ -6,6 +6,6 @@ namespace CSPS.Data.Game
     {
         public int Id { get; set; }
         public int Count { get; set; }
-        public string WorkType { get; set; }
+        public int WorkType { get; set; }
     }
 }

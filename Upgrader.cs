@@ -394,8 +394,7 @@ VALUES
             {
                 query = $@"
                     CREATE TABLE quests
-                    (user_id INTEGER, id INTEGER, type INTEGER, open_condition INTEGER, open_value INTEGER,
-                    condition_mode INTEGER, condition_type INTEGER, condition_value INTEGER, reward_id INTEGER, insert_time INTEGER,
+                    (user_id INTEGER, id INTEGER, type INTEGER, progress INTEGER, received_reward BOOLEAN, insert_time INTEGER,
                     {_provider.PrimaryKey("quests", "user_id", "id")},
                     {_provider.ForeignKey("quests", "user_id", "game_users", "user_id")});
                 ",
