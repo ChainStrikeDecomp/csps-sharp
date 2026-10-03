@@ -127,6 +127,9 @@ namespace CSPS.Manager
                 var timestamp = CSPSUtil.GetTimestamp(DateTime.UtcNow.AddYears(5));
                 MissionManager.CreateGuardianMission(gameUserID, 1019, 1, 0, timestamp, provider);
 
+                // create stage 1 quest details, subsequent stages unlock naturally
+                QuestManager.AddQuestProgress(gameUserID, new QuestData() { id = 11010, type = 1, conditionValue = 0 }, 0, provider);
+
                 // create magic shop details
                 CreateMagicShopData(gameUserID, provider);
 

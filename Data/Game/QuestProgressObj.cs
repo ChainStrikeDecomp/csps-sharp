@@ -32,7 +32,7 @@ public class QuestProgressObj
 
         return new()
         {
-            ID = quest.ID,
+            ID = quest.QuestID,
             Type = QuestConstants.QUEST_TYPE_DAILY,
             ConditionValue = quest.Progress,
             InsertTime = quest.InsertTime,

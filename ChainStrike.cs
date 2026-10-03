@@ -336,6 +336,9 @@ namespace CSPS
                     case RequestType.GetQuestAchievementReward:
                         result = HandleRequestInternal(new GetQuestAchievementReward(), headersJson, bodyJson, out errorCode);
                         break;
+                    case RequestType.GetDailyQuestReward:
+                        result = HandleRequestInternal(new GetDailyQuestReward(), headersJson, bodyJson, out errorCode);
+                        break;
                     default:
                         result = JsonConvert.SerializeObject(new AbstractResponse<ErrorResponse>()
                         {
@@ -438,10 +441,10 @@ namespace CSPS
                 ItemManager.CheckUpdateGoodsByTimestamp(userID, _provider);
                 response.Goods = ItemManager.GetGoodsByUserID(userID, _provider);
 
-                if (response.QuestAchievementUpdateList != null && response.DailyQuestUpdateList == null)
-                {
+                if (response.QuestAchievementUpdateList == null)
+                    response.QuestAchievementUpdateList = new();
+                if (response.DailyQuestUpdateList == null)
                     response.DailyQuestUpdateList = new();
-                }
             }
 
             return JsonConvert.SerializeObject(response, serializer);
@@ -453,10 +456,10 @@ namespace CSPS
             if (response.UserID != 0)
             {
                 response.Goods = ItemManager.GetGoodsByUserID(response.UserID, _provider);
-                if (response.QuestAchievementUpdateList != null && response.DailyQuestUpdateList == null)
-                {
+                if (response.QuestAchievementUpdateList == null)
+                    response.QuestAchievementUpdateList = new();
+                if (response.DailyQuestUpdateList == null)
                     response.DailyQuestUpdateList = new();
-                }
             }
 
             return JsonConvert.SerializeObject(response, serializer);

@@ -31,10 +31,10 @@ namespace CSPS.Manager
             return results[0];
         }
 
-        public static QuestInfo? GetDailyQuestProgress(long userID, int questID, AbstractDataProvider provider)
+        public static DailyQuestCompletionInfo? GetDailyQuestProgress(long userID, int questID, AbstractDataProvider provider)
         {
             var timestamp = CSPSUtil.GetMidnightTimestamp();
-            var results = provider.ExecuteQuery<QuestInfo>($"SELECT * FROM daily_quest_completion WHERE user_id = {provider.Parameter} AND quest_id = {provider.Parameter} AND insert_time >= {provider.Parameter}", userID, questID, timestamp);
+            var results = provider.ExecuteQuery<DailyQuestCompletionInfo>($"SELECT * FROM daily_quest_completion WHERE user_id = {provider.Parameter} AND quest_id = {provider.Parameter} AND insert_time >= {provider.Parameter}", userID, questID, timestamp);
             if (results.Count == 0) return null;
             return results[0];
         }
@@ -197,14 +197,19 @@ namespace CSPS.Manager
         {
             if (quests.Count == 0) return null;
 
+            var unlockedQuests = new List<int>();
             foreach (var quest in quests)
             {
                 AddQuestProgress(userID, quest, progress, provider);
+                if (quest.type == QuestConstants.QUEST_TYPE_MAIN)
+                {
+                    unlockedQuests.AddRange(CSVManager.MainQuests.Where(x => x.prev == quest.id).Select(x => x.id));
+                }
             }
-            return QuestProgressObj.FromQuestInfo(GetQuestProgressByUserID(userID, provider).Where(x => quests.Any(y => y.id == x.ID)).ToList());
+            return QuestProgressObj.FromQuestInfo(GetQuestProgressByUserID(userID, provider).Where(x => quests.Any(y => y.id == x.ID) || unlockedQuests.Any(y => y == x.ID)).ToList());
         }
 
-        public static void AddQuestProgress(long userID, QuestData quest, int progress, AbstractDataProvider provider)
+        public static void AddQuestProgress(long userID, QuestData quest, int progress, AbstractDataProvider provider, bool unlock = true)
         {
             if (GetQuestProgress(userID, quest.id, provider) == null)
             {
@@ -221,6 +226,15 @@ namespace CSPS.Manager
             else
             {
                 provider.ExecuteQueryNoResult($"UPDATE quests SET progress = progress + {provider.Parameter} WHERE user_id = {provider.Parameter} AND id = {provider.Parameter} AND type = {provider.Parameter}", progress, userID, quest.id, quest.type);
+            }
+
+            // unlock subsequent main quests
+            if (quest.type == QuestConstants.QUEST_TYPE_MAIN && unlock)
+            {
+                foreach(var nextQuest in CSVManager.MainQuests.Where(x => x.prev == quest.id))
+                {
+                    AddQuestProgress(userID, nextQuest, 0, provider, unlock: false);
+                }
             }
         }
 
@@ -254,6 +268,12 @@ namespace CSPS.Manager
                 }
             }
             return dailyQuests;
+        }
+
+        public static void CompleteDailyQuest(long userID, int questID, AbstractDataProvider provider)
+        {
+            var timestamp = CSPSUtil.GetMidnightTimestamp();
+            provider.ExecuteQueryNoResult($"UPDATE daily_quest_completion SET is_cleared = true WHERE user_id = {provider.Parameter} AND quest_id = {provider.Parameter} AND insert_time >= {provider.Parameter}", userID, questID, timestamp);
         }
     }
 }

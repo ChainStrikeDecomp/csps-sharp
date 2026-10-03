@@ -366,6 +366,11 @@ namespace CSPS.Handler
                 }
             }
 
+            var stageClear = QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider, 
+                conditionMode: QuestConstants.QUEST_CONDITION_CLEAR_STAGE, conditionType: request.Data.Params.StageId
+            );
+            if (stageClear != null) questCompletion.AddRange(stageClear);
+
             return new()
             {
                 ErrorCode = ResultConstants.RESULT_SUCCESS,

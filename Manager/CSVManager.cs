@@ -262,7 +262,8 @@ namespace CSPS.Manager
                         _mainQuests.Add(new()
                         {
                             id = int.Parse(item[0]),
-                            group = -1,
+                            group = int.Parse(item[1]),
+                            prev = int.Parse(item[2]),
                             type = QuestConstants.QUEST_TYPE_MAIN,
                             conditionMode = int.Parse(item[9]),
                             conditionType = int.Parse(item[10]),

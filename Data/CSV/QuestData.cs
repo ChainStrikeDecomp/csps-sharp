@@ -10,6 +10,7 @@ public class QuestData
 {
     public int id;
     public int group; // for training only.
+    public int prev; // for unlock
     public int type;
     public int conditionMode;
     public int conditionType;
