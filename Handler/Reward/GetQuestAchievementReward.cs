@@ -54,25 +54,13 @@ namespace CSPS.Handler
 
             // complete quest
             QuestManager.CompleteQuest(request.Token.User_Id, request.Data.Params.QuestAchievementId, provider);
-            var questUpdate = new List<QuestProgressObj>()
-            {
-                new()
-                {
-                    ID = questDetail.id,
-                    RewardId = questDetail.rewardId,
-                    Type = questDetail.type,
-                    ConditionValue = questDetail.conditionValue,
-                    InsertTime = questProgress.InsertTime
-                }
-            };
 
             if (questDetail.type == QuestConstants.QUEST_TYPE_TRAINING_MISSION)
             {
-                var trainingUpdate = QuestManager.AddQuestProgressWithType(
+                QuestManager.AddQuestProgressWithType(
                     request.Token.User_Id, 1, provider,
                     conditionMode: QuestConstants.QUEST_CONDITION_TRAINING_MISSION_COMPLETE, conditionType: questDetail.group
                 );
-                if (trainingUpdate != null) questUpdate.AddRange(trainingUpdate);
             }
 
             var rewardDetail = CSVManager.Rewards.Where(x => x.id == questDetail.rewardId).ToList();
@@ -98,8 +86,7 @@ namespace CSPS.Handler
             return new()
             {
                 ErrorCode = (int) ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK,
-                Result = result,
-                QuestAchievementUpdateList = questUpdate
+                Result = result
             };
         }
     }

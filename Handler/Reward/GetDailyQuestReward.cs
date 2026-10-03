@@ -54,23 +54,10 @@ namespace CSPS.Handler
 
             // complete quest
             QuestManager.CompleteDailyQuest(request.Token.User_Id, request.Data.Params.DailyQuestId, provider);
-            var questUpdate = new List<QuestProgressObj>()
-            {
-                new()
-                {
-                    ID = questDetail.id,
-                    RewardId = questDetail.rewardId,
-                    Type = questDetail.type,
-                    ConditionValue = questDetail.conditionValue,
-                    InsertTime = questProgress.InsertTime
-                }
-            };
-
-            var dailyUpdate = QuestManager.AddDailyQuestProgressWithType(
-                    request.Token.User_Id, 1, provider,
-                    conditionMode: QuestConstants.QUEST_CONDITION_COLLECT_DAILY_CHALLENGE_REWARD
-                );
-            if (dailyUpdate != null) questUpdate.AddRange(dailyUpdate);
+            QuestManager.AddDailyQuestProgressWithType(
+                request.Token.User_Id, 1, provider,
+                conditionMode: QuestConstants.QUEST_CONDITION_COLLECT_DAILY_CHALLENGE_REWARD
+            );
 
             var rewardDetail = CSVManager.Rewards.Where(x => x.id == questDetail.rewardId).ToList();
             var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
@@ -95,8 +82,7 @@ namespace CSPS.Handler
             return new()
             {
                 ErrorCode = (int) ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK,
-                Result = result,
-                DailyQuestUpdateList = questUpdate
+                Result = result
             };
         }
     }

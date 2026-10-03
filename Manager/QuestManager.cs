@@ -51,24 +51,21 @@ namespace CSPS.Manager
             return allQuests.ToList();
         }
 
-        public static List<QuestProgressObj>? SetDailyQuestProgressWithType(long userID, int progress, AbstractDataProvider provider, int questID = 0, int conditionMode = 0, int conditionType = 0)
+        public static void SetDailyQuestProgressWithType(long userID, int progress, AbstractDataProvider provider, int questID = 0, int conditionMode = 0, int conditionType = 0)
         {
             if (questID == 0 && conditionMode == 0 && conditionType == 0)
             {
                 throw new Exception("Requested quest update would target all quests!!");
             }
-            return SetDailyQuestProgress(userID, GetDailyQuests(questID, conditionMode, conditionType), progress, provider);
+            SetDailyQuestProgress(userID, GetDailyQuests(questID, conditionMode, conditionType), progress, provider);
         }
 
-        public static List<QuestProgressObj>? SetDailyQuestProgress(long userID, List<QuestData> quests, int progress, AbstractDataProvider provider)
+        public static void SetDailyQuestProgress(long userID, List<QuestData> quests, int progress, AbstractDataProvider provider)
         {
-            if (quests.Count == 0) return null;
-
             foreach (var quest in quests)
             {
                 SetDailyQuestProgress(userID, quest, progress, provider);
             }
-            return QuestProgressObj.FromQuestInfo(GetQuestProgressByUserID(userID, provider).Where(x => quests.Any(y => y.id == x.ID)).ToList());
         }
 
         public static void SetDailyQuestProgress(long userID, QuestData quest, int progress, AbstractDataProvider provider)
@@ -88,26 +85,25 @@ namespace CSPS.Manager
             {
                 provider.ExecuteQueryNoResult($"UPDATE daily_quest_completion SET progress = {provider.Parameter} WHERE user_id = {provider.Parameter} AND quest_id = {provider.Parameter}", progress, userID, quest.id);
             }
+
+            provider.dailyDataChanges.Add(quest.id);
         }
 
-        public static List<QuestProgressObj>? AddDailyQuestProgressWithType(long userID, int progress, AbstractDataProvider provider, int questID = 0, int conditionMode = 0, int conditionType = 0)
+        public static void AddDailyQuestProgressWithType(long userID, int progress, AbstractDataProvider provider, int questID = 0, int conditionMode = 0, int conditionType = 0)
         {
             if (questID == 0 && conditionMode == 0 && conditionType == 0)
             {
                 throw new Exception("Requested quest update would target all quests!!");
             }
-            return AddDailyQuestProgress(userID, GetDailyQuests(questID, conditionMode, conditionType), progress, provider);
+            AddDailyQuestProgress(userID, GetDailyQuests(questID, conditionMode, conditionType), progress, provider);
         }
 
-        public static List<QuestProgressObj>? AddDailyQuestProgress(long userID, List<QuestData> quests, int progress, AbstractDataProvider provider)
+        public static void AddDailyQuestProgress(long userID, List<QuestData> quests, int progress, AbstractDataProvider provider)
         {
-            if (quests.Count == 0) return null;
-
             foreach (var quest in quests)
             {
                 AddDailyQuestProgress(userID, quest, progress, provider);
             }
-            return QuestProgressObj.FromQuestInfo(GetQuestProgressByUserID(userID, provider).Where(x => quests.Any(y => y.id == x.ID)).ToList());
         }
 
         public static void AddDailyQuestProgress(long userID, QuestData quest, int progress, AbstractDataProvider provider)
@@ -127,6 +123,8 @@ namespace CSPS.Manager
             {
                 provider.ExecuteQueryNoResult($"UPDATE daily_quest_completion SET progress = progress + {provider.Parameter} WHERE user_id = {provider.Parameter} AND quest_id = {provider.Parameter}", progress, userID, quest.id);
             }
+
+            provider.dailyDataChanges.Add(quest.id);
         }
 
         public static List<QuestData> GetQuests(int questID = 0, int conditionMode = 0, int conditionType = 0, int questType = 0)
@@ -144,24 +142,21 @@ namespace CSPS.Manager
             return allQuests.ToList();
         }
 
-        public static List<QuestProgressObj>? SetQuestProgressWithType(long userID, int progress, AbstractDataProvider provider, int questID = 0, int conditionMode = 0, int conditionType = 0)
+        public static void SetQuestProgressWithType(long userID, int progress, AbstractDataProvider provider, int questID = 0, int conditionMode = 0, int conditionType = 0)
         {
             if (questID == 0 && conditionMode == 0 && conditionType == 0)
             {
                 throw new Exception("Requested quest update would target all quests!!");
             }
-            return SetQuestProgress(userID, GetQuests(questID, conditionMode, conditionType), progress, provider);
+            SetQuestProgress(userID, GetQuests(questID, conditionMode, conditionType), progress, provider);
         }
 
-        public static List<QuestProgressObj>? SetQuestProgress(long userID, List<QuestData> quests, int progress, AbstractDataProvider provider)
+        public static void SetQuestProgress(long userID, List<QuestData> quests, int progress, AbstractDataProvider provider)
         {
-            if (quests.Count == 0) return null;
-
             foreach (var quest in quests)
             {
                 SetQuestProgress(userID, quest, progress, provider);
             }
-            return QuestProgressObj.FromQuestInfo(GetQuestProgressByUserID(userID, provider).Where(x => quests.Any(y => y.id == x.ID)).ToList());
         }
 
         public static void SetQuestProgress(long userID, QuestData quest, int progress, AbstractDataProvider provider)
@@ -182,31 +177,34 @@ namespace CSPS.Manager
             {
                 provider.ExecuteQueryNoResult($"UPDATE quests SET progress = {provider.Parameter} WHERE user_id = {provider.Parameter} AND id = {provider.Parameter} AND type = {provider.Parameter}", progress, userID, quest.id, quest.type);
             }
+
+            provider.questDataChanges.Add(quest.id);
+
+            // unlock subsequent main quests
+            if (quest.type == QuestConstants.QUEST_TYPE_MAIN)
+            {
+                foreach (var nextQuest in CSVManager.MainQuests.Where(x => x.prev == quest.id))
+                {
+                    AddQuestProgress(userID, nextQuest, 0, provider, unlock: false);
+                }
+            }
         }
 
-        public static List<QuestProgressObj>? AddQuestProgressWithType(long userID, int progress, AbstractDataProvider provider, int questID = 0, int conditionMode = 0, int conditionType = 0)
+        public static void AddQuestProgressWithType(long userID, int progress, AbstractDataProvider provider, int questID = 0, int conditionMode = 0, int conditionType = 0)
         {
             if (questID == 0 && conditionMode == 0 && conditionType == 0)
             {
                 throw new Exception("Requested quest update would target all quests!!");
             }
-            return AddQuestProgress(userID, GetQuests(questID, conditionMode, conditionType), progress, provider);
+            AddQuestProgress(userID, GetQuests(questID, conditionMode, conditionType), progress, provider);
         }
 
-        public static List<QuestProgressObj>? AddQuestProgress(long userID, List<QuestData> quests, int progress, AbstractDataProvider provider)
+        public static void AddQuestProgress(long userID, List<QuestData> quests, int progress, AbstractDataProvider provider)
         {
-            if (quests.Count == 0) return null;
-
-            var unlockedQuests = new List<int>();
             foreach (var quest in quests)
             {
                 AddQuestProgress(userID, quest, progress, provider);
-                if (quest.type == QuestConstants.QUEST_TYPE_MAIN)
-                {
-                    unlockedQuests.AddRange(CSVManager.MainQuests.Where(x => x.prev == quest.id).Select(x => x.id));
-                }
             }
-            return QuestProgressObj.FromQuestInfo(GetQuestProgressByUserID(userID, provider).Where(x => quests.Any(y => y.id == x.ID) || unlockedQuests.Any(y => y == x.ID)).ToList());
         }
 
         public static void AddQuestProgress(long userID, QuestData quest, int progress, AbstractDataProvider provider, bool unlock = true)
@@ -228,6 +226,8 @@ namespace CSPS.Manager
                 provider.ExecuteQueryNoResult($"UPDATE quests SET progress = progress + {provider.Parameter} WHERE user_id = {provider.Parameter} AND id = {provider.Parameter} AND type = {provider.Parameter}", progress, userID, quest.id, quest.type);
             }
 
+            provider.questDataChanges.Add(quest.id);
+
             // unlock subsequent main quests
             if (quest.type == QuestConstants.QUEST_TYPE_MAIN && unlock)
             {
@@ -241,6 +241,7 @@ namespace CSPS.Manager
         public static void CompleteQuest(long userID, int questID, AbstractDataProvider provider)
         {
             provider.ExecuteQueryNoResult($"UPDATE quests SET received_reward = true WHERE user_id = {provider.Parameter} AND id = {provider.Parameter}", userID, questID);
+            provider.questDataChanges.Add(questID);
         }
 
         public static List<DailyQuestCompletionInfo> GetAllDailyQuestProgress(long userID, AbstractDataProvider provider)
@@ -274,6 +275,7 @@ namespace CSPS.Manager
         {
             var timestamp = CSPSUtil.GetMidnightTimestamp();
             provider.ExecuteQueryNoResult($"UPDATE daily_quest_completion SET is_cleared = true WHERE user_id = {provider.Parameter} AND quest_id = {provider.Parameter} AND insert_time >= {provider.Parameter}", userID, questID, timestamp);
+            provider.dailyDataChanges.Add(questID);
         }
     }
 }

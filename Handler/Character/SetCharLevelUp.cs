@@ -72,7 +72,7 @@ namespace CSPS.Handler
             // grant experience/levels
             result.Char = CSPSUtil.GrantCharacterExperience(request.Data.Params.Uid, totalExp, provider);
 
-            var questUpdate = QuestManager.AddQuestProgressWithType(
+            QuestManager.AddQuestProgressWithType(
                 request.Token.User_Id, itemCounts.Sum(x => x.Value), provider,
                 conditionMode: QuestConstants.QUEST_CONDITION_GUARDIAN_EXP_POTION_LEVEL_UP
             );
@@ -80,8 +80,7 @@ namespace CSPS.Handler
             return new()
             {
                 ErrorCode = (int) ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK,
-                Result = result,
-                QuestAchievementUpdateList = questUpdate
+                Result = result
             };
         }
     }

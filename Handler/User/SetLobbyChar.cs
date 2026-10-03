@@ -42,7 +42,7 @@ namespace CSPS.Handler
             }
 
             // grant quest progress
-            var questUpdate = QuestManager.SetQuestProgressWithType(
+            QuestManager.SetQuestProgressWithType(
                 request.Token.User_Id, 1, provider,
                 conditionMode: QuestConstants.QUEST_CONDITION_PLACE_GUARDIANS_IN_LOBBY, conditionType: request.Data.Params.CharUidList.Count
             );
@@ -50,8 +50,7 @@ namespace CSPS.Handler
             return new()
             {
                 ErrorCode = (int) ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK,
-                Result = result,
-                QuestAchievementUpdateList = questUpdate
+                Result = result
             };
         }
     }

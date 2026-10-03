@@ -350,33 +350,26 @@ namespace CSPS.Handler
             };
 
             // achievements
-            var questCompletion = new List<QuestProgressObj>();
-            var dailyCompletion = new List<QuestProgressObj>();
             foreach (var quest in request.Data.Params.QuestAchievementList)
             {
                 if (quest.WorkType == QuestConstants.QUEST_TYPE_DAILY)
                 {
-                    var completion = QuestManager.AddDailyQuestProgress(request.Token.User_Id, QuestManager.GetDailyQuests(questID: quest.Id), quest.Count, provider);
-                    if (completion != null) dailyCompletion.AddRange(completion);
+                    QuestManager.AddDailyQuestProgress(request.Token.User_Id, QuestManager.GetDailyQuests(questID: quest.Id), quest.Count, provider);
                 }
                 else
                 {
-                    var completion = QuestManager.AddQuestProgress(request.Token.User_Id, QuestManager.GetQuests(questID: quest.Id, questType: quest.WorkType), quest.Count, provider);
-                    if (completion != null) questCompletion.AddRange(completion);
+                    QuestManager.AddQuestProgress(request.Token.User_Id, QuestManager.GetQuests(questID: quest.Id, questType: quest.WorkType), quest.Count, provider);
                 }
             }
 
-            var stageClear = QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider, 
+            QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider, 
                 conditionMode: QuestConstants.QUEST_CONDITION_CLEAR_STAGE, conditionType: request.Data.Params.StageId
             );
-            if (stageClear != null) questCompletion.AddRange(stageClear);
 
             return new()
             {
                 ErrorCode = ResultConstants.RESULT_SUCCESS,
-                Result = result,
-                QuestAchievementUpdateList = questCompletion,
-                DailyQuestUpdateList = dailyCompletion
+                Result = result
             };
         }
     }

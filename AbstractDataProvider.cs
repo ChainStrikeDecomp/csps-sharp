@@ -1,3 +1,5 @@
+using CSPS.Data.CSV;
+using CSPS.Data.Game;
 using System.Collections.Generic;
 
 namespace CSPS
@@ -9,6 +11,9 @@ namespace CSPS
             public string query;
             public object[] args;
         }
+
+        public List<int> questDataChanges = new();
+        public List<int> dailyDataChanges = new();
 
         public abstract string Parameter { get; }
         public abstract string AutoIncrement { get; }

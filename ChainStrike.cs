@@ -409,6 +409,15 @@ namespace CSPS
                 }
                 else
                 {
+                    if (authenticated)
+                    {
+                        response.QuestAchievementUpdateList = QuestProgressObj.FromQuestInfo(
+                            QuestManager.GetQuestProgressByUserID(request.Token.User_Id, provider).Where(x => provider.questDataChanges.Contains(x.ID)).ToList()
+                        );
+                        response.DailyQuestUpdateList = QuestProgressObj.FromQuestInfo(
+                            QuestManager.GetAllDailyQuestProgress(request.Token.User_Id, provider).Where(x => provider.dailyDataChanges.Contains(x.QuestID)).ToList()
+                        );
+                    }
                     provider.Commit();
                 }
             }
@@ -440,11 +449,6 @@ namespace CSPS
                 // try to update any goods which are updated by time (e.g. tickets)
                 ItemManager.CheckUpdateGoodsByTimestamp(userID, _provider);
                 response.Goods = ItemManager.GetGoodsByUserID(userID, _provider);
-
-                if (response.QuestAchievementUpdateList == null)
-                    response.QuestAchievementUpdateList = new();
-                if (response.DailyQuestUpdateList == null)
-                    response.DailyQuestUpdateList = new();
             }
 
             return JsonConvert.SerializeObject(response, serializer);
@@ -456,10 +460,6 @@ namespace CSPS
             if (response.UserID != 0)
             {
                 response.Goods = ItemManager.GetGoodsByUserID(response.UserID, _provider);
-                if (response.QuestAchievementUpdateList == null)
-                    response.QuestAchievementUpdateList = new();
-                if (response.DailyQuestUpdateList == null)
-                    response.DailyQuestUpdateList = new();
             }
 
             return JsonConvert.SerializeObject(response, serializer);
