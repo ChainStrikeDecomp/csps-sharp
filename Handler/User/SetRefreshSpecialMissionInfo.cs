@@ -10,7 +10,7 @@ namespace CSPS.Handler
         public override AbstractResponse<SetRefreshSpecialMissionInfoResponse> HandleRequest(AbstractRequest<SetRefreshSpecialMissionInfoRequest> request, AbstractDataProvider provider)
         {
             // similar to guardian missions this appears to be an in-progress/completion tracker. we don't need to pre-populate.
-            var specialMissionCompletions = MissionManager.GetInProgressSpecialMissions(request.Token.User_Id, provider);
+            var specialMissionCompletions = MissionManager.GetCompletedSpecialMissions(request.Token.User_Id, provider);
 
             var response = new SetRefreshSpecialMissionInfoResponse()
             {
@@ -19,12 +19,22 @@ namespace CSPS.Handler
 
             foreach(var mission in specialMissionCompletions)
             {
-                var missionData = CSVManager.SpecialMissions.FindAll(x => x.id == mission.MissionId);
-                var completedMissionData = CSVManager.SpecialMissions.FindAll(x => x.id == mission.MissionId && x.clearValue <= mission.Progress && x.clearValue >= mission.LastRewardReceived);
+                var completedMissionData = CSVManager.SpecialMissions.FirstOrDefault(x => x.id == mission.MissionId && x.clearValue == mission.ClearValue);
                 response.SpecialMissionLogList.Add(new()
                 {
                     MissionId = mission.MissionId,
-                    RewardId = completedMissionData.Count > 0 ? completedMissionData[0].rewardId : 0,
+                    RewardId = completedMissionData.rewardId,
+                    ClearValue = mission.ClearValue
+                });
+            }
+
+            var specialMissionProgress = MissionManager.GetRewardReadySpecialMissions(request.Token.User_Id, provider);
+            foreach (var mission in specialMissionProgress)
+            {
+                response.SpecialMissionLogList.Add(new()
+                {
+                    MissionId = mission.MissionId,
+                    RewardId = 0,
                     ClearValue = mission.Progress
                 });
             }

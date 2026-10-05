@@ -70,16 +70,26 @@ namespace CSPS.Handler
                 freeSummonLog.Add(new() { Id = summon.SummonId, FreeSummonTime = summon.NextFreeSummonTime });
             }
 
-            var specialMissionCompletions = MissionManager.GetInProgressSpecialMissions(gameUser.UserID, provider);
+            var specialMissionCompletions = MissionManager.GetCompletedSpecialMissions(gameUser.UserID, provider);
             var specialMissionLog = new List<SpecialMissionLogObj>();
             foreach (var mission in specialMissionCompletions)
             {
-                var missionData = CSVManager.SpecialMissions.FindAll(x => x.id == mission.MissionId);
-                var completedMissionData = CSVManager.SpecialMissions.FindAll(x => x.id == mission.MissionId && x.clearValue <= mission.Progress && x.clearValue >= mission.LastRewardReceived);
+                var completedMissionData = CSVManager.SpecialMissions.FirstOrDefault(x => x.id == mission.MissionId && x.clearValue == mission.ClearValue);
                 specialMissionLog.Add(new()
                 {
                     MissionId = mission.MissionId,
-                    RewardId = completedMissionData.Count > 0 ? completedMissionData[0].rewardId : 0,
+                    RewardId = completedMissionData.rewardId,
+                    ClearValue = mission.ClearValue
+                });
+            }
+
+            var specialMissionProgress = MissionManager.GetRewardReadySpecialMissions(gameUser.UserID, provider);
+            foreach (var mission in specialMissionProgress)
+            {
+                specialMissionLog.Add(new()
+                {
+                    MissionId = mission.MissionId,
+                    RewardId = 0,
                     ClearValue = mission.Progress
                 });
             }

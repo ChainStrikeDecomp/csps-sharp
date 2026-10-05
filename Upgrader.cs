@@ -63,6 +63,7 @@ namespace CSPS
             DoSingleUpgrade(_provider, "AddPlayerGuardianMissionTable", AddPlayerGuardianMissionTable(_provider));
             DoSingleUpgrade(_provider, "AddPlayerGuardianMissionCompletionTable", AddPlayerGuardianMissionCompletionTable(_provider));
             DoSingleUpgrade(_provider, "AddPlayerSpecialMissionCompletionTable", AddPlayerSpecialMissionCompletionTable(_provider));
+            DoSingleUpgrade(_provider, "AddPlayerSpecialMissionProgressTable", AddPlayerSpecialMissionProgressTable(_provider));
             DoSingleUpgrade(_provider, "AddPlayerDailyQuestCompletionTable", AddPlayerDailyQuestCompletionTable(_provider));
 
             DoSingleUpgrade(_provider, "AddFriendRequestsTable", AddFriendRequestsTable(_provider));
@@ -627,7 +628,22 @@ VALUES
             {
                 query = $@"
                     CREATE TABLE special_mission_completion
-                    (id {_provider.AutoIncrement}, user_id INTEGER, mission_id INTEGER, progress INTEGER, last_reward_received INTEGER,
+                    (user_id INTEGER, mission_id INTEGER, clear_value INTEGER,
+                    {_provider.PrimaryKey("special_mission_completion", "user_id", "mission_id", "clear_value")},
+                    {_provider.ForeignKey("special_mission_completion", "user_id", "game_users", "user_id")});
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddPlayerSpecialMissionProgressTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE special_mission_progress
+                    (user_id INTEGER, mission_id INTEGER, progress INTEGER,
+                    {_provider.PrimaryKey("special_mission_completion", "user_id", "mission_id")},
                     {_provider.ForeignKey("special_mission_completion", "user_id", "game_users", "user_id")});
                 ",
                 args = new object[] { }

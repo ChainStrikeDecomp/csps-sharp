@@ -67,6 +67,14 @@ SET current_points = current_points + {provider.Parameter}
 WHERE id = {provider.Parameter}", points, id);
         }
 
+        public static void ClaimGuardianMissionTotalReward(int id, int points, AbstractDataProvider provider)
+        {
+            provider.ExecuteQueryNoResult($@"
+UPDATE guardian_missions 
+SET current_points = current_points - {provider.Parameter}
+WHERE id = {provider.Parameter}", points, id);
+        }
+
         public static List<GuardianMissionCompletionInfo> GetInProgressGuardianMissions(int missionID, AbstractDataProvider provider)
         {
             var missions = provider.ExecuteQuery<GuardianMissionCompletionInfo>($"SELECT * FROM guardian_mission_completion WHERE id = {provider.Parameter}", missionID);
@@ -85,10 +93,54 @@ AND open_day = {provider.Parameter}", id, missionID, setID, day);
             return missions.FirstOrDefault();
         }
 
-        public static List<SpecialMissionCompletionInfo> GetInProgressSpecialMissions(long userID, AbstractDataProvider provider)
+        public static List<SpecialMissionCompletionInfo> GetCompletedSpecialMissions(long userID, AbstractDataProvider provider)
         {
             var missions = provider.ExecuteQuery<SpecialMissionCompletionInfo>($"SELECT * FROM special_mission_completion WHERE user_id = {provider.Parameter}", userID);
             return missions;
+        }
+
+        public static List<SpecialMissionProgressInfo> GetInProgressSpecialMissions(long userID, AbstractDataProvider provider)
+        {
+            var missions = provider.ExecuteQuery<SpecialMissionProgressInfo>($"SELECT * FROM special_mission_progress WHERE user_id = {provider.Parameter}", userID);
+            return missions;
+        }
+
+        public static List<SpecialMissionProgressInfo> GetRewardReadySpecialMissions(long userID, AbstractDataProvider provider)
+        {
+            var result = new List<SpecialMissionProgressInfo>();
+
+            var specialMissionCompletions = MissionManager.GetCompletedSpecialMissions(userID, provider);
+            var specialMissionProgress = MissionManager.GetInProgressSpecialMissions(userID, provider);
+
+            foreach (var mission in specialMissionProgress)
+            {
+                var completedMissionData = CSVManager.SpecialMissions.FindAll(x => x.id == mission.MissionId && x.clearValue < mission.Progress);
+                foreach (var completion in completedMissionData)
+                {
+                    if (!specialMissionCompletions.Any(x => x.MissionId == mission.MissionId && x.ClearValue == completion.clearValue))
+                    {
+                        result.Add(new()
+                        {
+                            MissionId = mission.MissionId,
+                            Progress = completion.clearValue
+                        });
+                    }
+                }
+            }
+
+            return result;
+        }
+
+        public static void CompleteSpecialMission(long playerID, int missionID, int clearValue, AbstractDataProvider provider)
+        {
+            var mission = new SpecialMissionCompletionInfo
+            {
+                UserId = playerID,
+                MissionId = missionID,
+                ClearValue = clearValue
+            };
+
+            provider.Insert("special_mission_completion", mission);
         }
 
         public static List<GuardianMissionData> GetMissions(int missionID = 0, int conditionMode = 0, int conditionType = 0, bool includeEmptyType = false)

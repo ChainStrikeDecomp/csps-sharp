@@ -14,67 +14,107 @@ namespace CSPS.Handler
 
             // check if the player has completed the quest.
             var activeMission = MissionManager.GetActiveGuardianMission(request.Token.User_Id, provider);
-            var missionDetail = CSVManager.GuardianMissions.FirstOrDefault(x => x.id == request.Data.Params.MissionId && x.setID == activeMission.SetId);
-            if (missionDetail == null)
+            // the active mission ID can be sent for guardian claim.
+            if (request.Data.Params.MissionId == activeMission.RewardId)
             {
-                return new()
+                var missionDetail = CSVManager.GuardianMissionRewards[activeMission.RewardId];
+                if (activeMission.CurrentPoints < missionDetail.rewardPoint)
                 {
-                    ErrorCode = ResultConstants.RESULT_ERROR,
-                    ErrorMessage = $"Mission with ID {request.Data.Params.MissionId} does not exist."
+                    return new()
+                    {
+                        ErrorCode = ResultConstants.RESULT_ERROR,
+                        ErrorMessage = $"Mission is not completed yet ({activeMission.CurrentPoints} / {missionDetail.rewardPoint})."
+                    };
+                }
+
+                MissionManager.ClaimGuardianMissionTotalReward(activeMission.Id, missionDetail.rewardPoint, provider);
+
+                var rewardDetail = CSVManager.Rewards.Where(x => x.id == missionDetail.rewardID).ToList();
+                var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
+                var rewardData = UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
+                if (rewardData == null)
+                {
+                    return new()
+                    {
+                        ErrorCode = ResultConstants.RESULT_ERROR,
+                        ErrorMessage = "Not enough character or equipment slots to receive mission rewards."
+                    };
+                }
+                result.RewardObj = new()
+                {
+                    RewardId = nextReward.id,
+                    ItemType = nextReward.type,
+                    ItemId = nextReward.output,
+                    ItemIndex = 0,
+                    RewardItemObjList = rewardData
+                };
+
+                activeMission.CurrentPoints -= missionDetail.rewardPoint;
+            }
+            else
+            {
+                var missionDetail = CSVManager.GuardianMissions.FirstOrDefault(x => x.id == request.Data.Params.MissionId && x.setID == activeMission.SetId);
+                if (missionDetail == null)
+                {
+                    return new()
+                    {
+                        ErrorCode = ResultConstants.RESULT_ERROR,
+                        ErrorMessage = $"Mission with ID {request.Data.Params.MissionId} does not exist."
+                    };
+                }
+
+                var missionProgress = MissionManager.GetGuardianMissionProgress(activeMission.Id, request.Data.Params.MissionId, activeMission.SetId, missionDetail.openDay, provider);
+                if (missionProgress == null)
+                {
+                    return new()
+                    {
+                        ErrorCode = ResultConstants.RESULT_ERROR,
+                        ErrorMessage = $"Player has not made any progress for this mission."
+                    };
+                }
+
+                if (missionProgress.RewardReceived)
+                {
+                    return new()
+                    {
+                        ErrorCode = ResultConstants.RESULT_ERROR,
+                        ErrorMessage = $"Player has already claimed mission rewards."
+                    };
+                }
+
+                if (missionProgress.Progress < missionDetail.conditionValue)
+                {
+                    return new()
+                    {
+                        ErrorCode = ResultConstants.RESULT_ERROR,
+                        ErrorMessage = $"Mission is not completed yet ({missionProgress.Progress} / {missionDetail.conditionValue})."
+                    };
+                }
+
+                // complete quest
+                MissionManager.CompleteGuardianMission(activeMission.Id, request.Data.Params.MissionId, activeMission.SetId, missionDetail.openDay, missionDetail.rewardPoint, provider);
+                activeMission.CurrentPoints += missionDetail.rewardPoint;
+
+                var rewardDetail = CSVManager.Rewards.Where(x => x.id == missionDetail.rewardID).ToList();
+                var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
+                var rewardData = UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
+                if (rewardData == null)
+                {
+                    return new()
+                    {
+                        ErrorCode = ResultConstants.RESULT_ERROR,
+                        ErrorMessage = "Not enough character or equipment slots to receive mission rewards."
+                    };
+                }
+                result.RewardObj = new()
+                {
+                    RewardId = nextReward.id,
+                    ItemType = nextReward.type,
+                    ItemId = nextReward.output,
+                    ItemIndex = 0,
+                    RewardItemObjList = rewardData
                 };
             }
-
-            var missionProgress = MissionManager.GetGuardianMissionProgress(activeMission.Id, request.Data.Params.MissionId, activeMission.SetId, missionDetail.openDay, provider);
-            if (missionProgress == null)
-            {
-                return new()
-                {
-                    ErrorCode = ResultConstants.RESULT_ERROR,
-                    ErrorMessage = $"Player has not made any progress for this mission."
-                };
-            }
-
-            if (missionProgress.RewardReceived)
-            {
-                return new()
-                {
-                    ErrorCode = ResultConstants.RESULT_ERROR,
-                    ErrorMessage = $"Player has already claimed mission rewards."
-                };
-            }
-
-            if (missionProgress.Progress < missionDetail.conditionValue)
-            {
-                return new()
-                {
-                    ErrorCode = ResultConstants.RESULT_ERROR,
-                    ErrorMessage = $"Mission is not completed yet ({missionProgress.Progress} / {missionDetail.conditionValue})."
-                };
-            }
-
-            // complete quest
-            MissionManager.CompleteGuardianMission(activeMission.Id, request.Data.Params.MissionId, activeMission.SetId, missionDetail.openDay, missionDetail.rewardPoint, provider);
-            activeMission.CurrentPoints += missionDetail.rewardPoint;
-
-            var rewardDetail = CSVManager.Rewards.Where(x => x.id == missionDetail.rewardID).ToList();
-            var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
-            var rewardData = UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
-            if (rewardData == null)
-            {
-                return new()
-                {
-                    ErrorCode = ResultConstants.RESULT_ERROR,
-                    ErrorMessage = "Not enough character or equipment slots to receive mission rewards."
-                };
-            }
-            result.RewardObj = new()
-            {
-                RewardId = nextReward.id,
-                ItemType = nextReward.type,
-                ItemId = nextReward.output,
-                ItemIndex = 0,
-                RewardItemObjList = rewardData
-            };
 
             var missionRewardDetail = CSVManager.GuardianMissionRewards[activeMission.RewardId];
             var allMissionDetail = CSVManager.GuardianMissions.FindAll(x => x.setID == activeMission.SetId);
