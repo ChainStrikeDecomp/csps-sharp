@@ -10,7 +10,7 @@ public class GuardianMissionData
 {
     public int id;
     public int setID;
-    public int groupID;
+    public int openDay;
     public int openCondition;
     public int openValue;
     public int conditionMode;

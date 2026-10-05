@@ -600,7 +600,7 @@ VALUES
             {
                 query = $@"
                     CREATE TABLE guardian_missions
-                    (id {_provider.AutoIncrement}, user_id INTEGER, reward_id INTEGER, set_id INTEGER, start_time INTEGER, end_time INTEGER, current_points INTEGER, reward_received BOOLEAN,
+                    (id {_provider.AutoIncrement}, user_id INTEGER, reward_id INTEGER, set_id INTEGER, current_day INTEGER, start_time INTEGER, end_time INTEGER, current_points INTEGER, reward_received BOOLEAN,
                     {_provider.ForeignKey("battle_decks", "user_id", "game_users", "user_id")});
                 ",
                 args = new object[] { }
@@ -613,8 +613,8 @@ VALUES
             {
                 query = $@"
                     CREATE TABLE guardian_mission_completion
-                    (id INTEGER, mission_id INTEGER, set_id INTEGER, group_id INTEGER, progress INTEGER, reward_received BOOLEAN, update_time INTEGER,
-                    {_provider.PrimaryKey("guardian_mission_completion", "id", "mission_id", "set_id", "group_id")},
+                    (id INTEGER, mission_id INTEGER, set_id INTEGER, open_day INTEGER, progress INTEGER, reward_received BOOLEAN, update_time INTEGER,
+                    {_provider.PrimaryKey("guardian_mission_completion", "id", "mission_id", "set_id", "open_day")},
                     {_provider.ForeignKey("guardian_mission_completion", "id", "guardian_missions", "id")});
                 ",
                 args = new object[] { }

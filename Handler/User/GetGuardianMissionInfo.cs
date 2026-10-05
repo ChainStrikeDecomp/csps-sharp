@@ -20,6 +20,28 @@ namespace CSPS.Handler
             // 'is_guardian_reward' is 'mCanReward' in the client side. probably just an indicator of whether the reward has been reached and received.
 
             var currentMission = MissionManager.GetActiveGuardianMission(request.Token.User_Id, provider);
+
+            // progress mission day.
+            if (currentMission.UpdateTime < CSPSUtil.GetMidnightTimestamp())
+            {
+                if (currentMission.CurrentDay < 7)
+                {
+                    MissionManager.SetGuardianMissionDay(currentMission.Id, currentMission.CurrentDay + 1, provider);
+                }
+                else
+                {
+                    var missionCount = CSVManager.GuardianMissionRewards.Count;
+                    var nextMissionId = (((currentMission.RewardId - 1001) + 3) % missionCount) + 1001;
+                    var nextSetId = CSPSUtil.GetRandomItem(CSVManager.GuardianMissions, x => 1).setID;
+
+                    var timestamp = CSPSUtil.GetTimestamp(CSPSUtil.GetMidnight().AddDays(7));
+
+                    MissionManager.EndDateGuardianMission(currentMission.Id, provider);
+                    MissionManager.CreateGuardianMission(request.Token.User_Id, nextMissionId, nextSetId, CSPSUtil.GetMidnightTimestamp(), timestamp, provider);
+                    currentMission = MissionManager.GetActiveGuardianMission(request.Token.User_Id, provider);
+                }
+            }
+
             var rewardDetail = CSVManager.GuardianMissionRewards[currentMission.RewardId];
             var missionDetail = CSVManager.GuardianMissions.FindAll(x => x.setID == currentMission.SetId);
 
@@ -32,22 +54,22 @@ namespace CSPS.Handler
                 IsGuardianReward = currentMission.CurrentPoints >= rewardDetail.rewardPoint && !currentMission.RewardReceived,
                 GuardianMissionSetId = currentMission.SetId,
                 GuardianMissionRewardId = currentMission.RewardId,
-                CurrentDay = 1,
+                CurrentDay = currentMission.CurrentDay,
                 MaxPoint = missionDetail.Sum(x => x.rewardPoint),
-                RemainTime = currentMission.EndTime - CSPSUtil.GetTimestamp(),
+                RemainTime = currentMission.EndTime,
                 MissionList = new()
             };
 
             foreach(var mission in activeMissions)
             {
-                var matchMission = missionDetail.Find(x => x.id == mission.MissionId && x.setID == mission.SetId && x.groupID == mission.GroupId) ?? new();
+                var matchMission = missionDetail.Find(x => x.id == mission.MissionId && x.setID == mission.SetId && x.openDay == mission.OpenDay) ?? new();
                 response.MissionList.Add(new()
                 {
                     Id = mission.MissionId,
                     SetId = mission.SetId,
-                    GroupId = mission.GroupId,
+                    GroupId = mission.OpenDay,
                     ConditionValue = mission.Progress,
-                    RewardId = mission.Progress >= matchMission.conditionValue && !mission.RewardReceived ? matchMission.rewardID : 0,
+                    RewardId = mission.Progress >= matchMission.conditionValue && !mission.RewardReceived ? 0 : matchMission.rewardID,
                     Point = matchMission.rewardPoint
                 });
             }

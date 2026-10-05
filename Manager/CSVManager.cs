@@ -207,7 +207,7 @@ namespace CSPS.Manager
                         {
                             id = int.Parse(item[0]),
                             setID = int.Parse(item[1]),
-                            groupID = int.Parse(item[2]),
+                            openDay = int.Parse(item[2]),
                             openCondition = int.Parse(item[5]),
                             openValue = int.Parse(item[6]),
                             conditionMode = int.Parse(item[7]),
@@ -637,8 +637,8 @@ namespace CSPS.Manager
                         {
                             id = int.Parse(item[0]),
                             roundNumber = int.Parse(item[1]),
-                            clearType = int.Parse(item[2]),
-                            defeatType = int.Parse(item[3])
+                            clearType = int.Parse(item[3]),
+                            defeatType = int.Parse(item[2])
                         });
                     }
                 }

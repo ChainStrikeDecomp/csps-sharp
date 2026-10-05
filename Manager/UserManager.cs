@@ -124,8 +124,7 @@ namespace CSPS.Manager
                 ItemManager.CreateGoods(gameUserID, provider);
 
                 // create guardian mission info.
-                // TODO: these should probably come from some server config option instead of having hardcoded reward ID and start/end times.
-                var timestamp = CSPSUtil.GetTimestamp(DateTime.UtcNow.AddYears(5));
+                var timestamp = CSPSUtil.GetTimestamp(CSPSUtil.GetMidnight().AddDays(7));
                 MissionManager.CreateGuardianMission(gameUserID, 1019, 1, 0, timestamp, provider);
 
                 // create stage 1 quest details, subsequent stages unlock naturally

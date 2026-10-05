@@ -155,6 +155,8 @@ namespace CSPS.Manager
             {
                 throw new Exception("Requested quest update would target all quests!!");
             }
+
+            MissionManager.SetGuardianMissionProgressWithType(userID, progress, provider, questID, conditionMode, conditionType, includeEmptyType);
             SetDailyQuestProgressWithType(userID, progress, provider, questID, conditionMode, conditionType, includeEmptyType);
             SetQuestProgress(userID, GetQuests(questID, conditionMode, conditionType, includeEmptyType: includeEmptyType), progress, provider);
         }
@@ -207,6 +209,8 @@ namespace CSPS.Manager
             {
                 throw new Exception("Requested quest update would target all quests!!");
             }
+
+            MissionManager.AddGuardianMissionProgressWithType(userID, progress, provider, questID, conditionMode, conditionType, includeEmptyType);
             AddDailyQuestProgressWithType(userID, progress, provider, questID, conditionMode, conditionType, includeEmptyType);
             AddQuestProgress(userID, GetQuests(questID, conditionMode, conditionType, includeEmptyType: includeEmptyType), progress, provider);
         }

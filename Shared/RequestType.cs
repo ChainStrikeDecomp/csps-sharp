@@ -83,5 +83,6 @@ public enum RequestType
     GetItemMaking,
     CollectionStoryReward,
     GetQuestAchievementReward,
-    GetDailyQuestReward
+    GetDailyQuestReward,
+    GetGuardianMissionReward
 }

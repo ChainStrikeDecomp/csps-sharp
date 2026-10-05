@@ -339,6 +339,9 @@ namespace CSPS
                     case RequestType.GetDailyQuestReward:
                         result = HandleRequestInternal(new GetDailyQuestReward(), headersJson, bodyJson, out errorCode);
                         break;
+                    case RequestType.GetGuardianMissionReward:
+                        result = HandleRequestInternal(new GetGuardianMissionReward(), headersJson, bodyJson, out errorCode);
+                        break;
                     default:
                         result = JsonConvert.SerializeObject(new AbstractResponse<ErrorResponse>()
                         {

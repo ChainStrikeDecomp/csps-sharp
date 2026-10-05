@@ -1,3 +1,4 @@
+using CSPS.Data.CSV;
 using CSPS.Data.DBO;
 using CSPS.Data.Request;
 using CSPS.Data.Response;
@@ -49,21 +50,26 @@ namespace CSPS.Handler
                 };
             }
 
-            var chosenRewardId = CSVManager.DungeonChapters[request.Data.Params.ChapterId].starRewards[request.Data.Params.ClearRankCount];
-            var rewardDetail = CSVManager.Rewards.Where(x => x.id == chosenRewardId).ToList();
-            var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
-            if (nextReward.value != 0)
+            var chosenPackageId = CSVManager.DungeonChapters[request.Data.Params.ChapterId].starRewards[request.Data.Params.ClearRankCount];
+            var packageData = CSVManager.Packages.Where(x => x.id == chosenPackageId);
+            foreach (var reward in packageData)
             {
-                var rewardData = UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
-                if (rewardData != null)
-                    result.RewardItemList.Add(new()
-                    {
-                        RewardId = 0,
-                        ItemType = nextReward.type,
-                        ItemId = 0,
-                        ItemIndex = -1,
-                        RewardItemObjList = rewardData
-                    });
+                var rewardDetail = CSVManager.Rewards.Where(x => x.id == reward.rewardId).ToList();
+                var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
+                var tempReward = nextReward.GetQuantity(reward.quantity);
+                if (tempReward.value != 0)
+                {
+                    var insertedReward = UserManager.GrantReward(request.Token.User_Id, tempReward, provider);
+                    if (insertedReward != null)
+                        result.RewardItemList.Add(new()
+                        {
+                            RewardId = tempReward.id,
+                            ItemType = tempReward.type,
+                            ItemId = tempReward.output,
+                            ItemIndex = -1,
+                            RewardItemObjList = insertedReward
+                        });
+                }
             }
 
             DungeonManager.AddChapterStarReward(request.Token.User_Id, request.Data.Params.ChapterId, request.Data.Params.ClearRankCount, provider);
