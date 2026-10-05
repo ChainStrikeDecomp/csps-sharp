@@ -162,6 +162,13 @@ namespace CSPS.Handler
 
             result.CharObj = CharacterObj.FromCharacterInfo(CharacterManager.GetCharacterByID(request.Data.Params.CharUid, provider));
 
+            QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
+                conditionMode: QuestConstants.QUEST_CONDITION_TRANSCEND_GUARDIAN, conditionType: characterData.attackRange, includeEmptyType: true
+            );
+            QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
+                conditionMode: QuestConstants.QUEST_CONDITION_OPEN_RELIC
+            );
+
             return new()
             {
                 ErrorCode = (int) ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK,

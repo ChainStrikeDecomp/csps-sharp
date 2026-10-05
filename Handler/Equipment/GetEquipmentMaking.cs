@@ -123,6 +123,21 @@ namespace CSPS.Handler
                 });
             }
 
+            if (craftData.craftType == ItemCraftType.EQUIPMENT)
+            {
+                QuestManager.AddQuestProgressWithType(
+                    request.Token.User_Id, 1, provider,
+                    conditionMode: QuestConstants.QUEST_CONDITION_CRAFT_EQUIPMENT, conditionType: request.Data.Params.MakingRelicId, includeEmptyType: true
+                );
+            }
+            else if (craftData.craftType == ItemCraftType.RELIC)
+            {
+                QuestManager.AddQuestProgressWithType(
+                    request.Token.User_Id, 1, provider,
+                    conditionMode: QuestConstants.QUEST_CONDITION_CRAFT_RELIC, conditionType: request.Data.Params.MakingRelicId, includeEmptyType: true
+                );
+            }
+
             return new()
             {
                 ErrorCode = (int) ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK,

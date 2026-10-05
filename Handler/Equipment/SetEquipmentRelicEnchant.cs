@@ -97,6 +97,10 @@ namespace CSPS.Handler
             relicDetail.SetSubProperties(EquipmentManager.GetEquipmentSubPropertiesByEquipmentUID(request.Data.Params.RelicUid, provider));
             result.EquipmentObj = relicDetail;
 
+            QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
+                conditionMode: QuestConstants.QUEST_CONDITION_TRANSCEND_RELIC
+            );
+
             return new()
             {
                 ErrorCode = (int) ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK,

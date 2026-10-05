@@ -204,6 +204,10 @@ namespace CSPS.Handler
                 playerDetails.Exp -= userExperienceDetails.nextLevelExp;
                 playerDetails.Level += 1;
 
+                QuestManager.SetQuestProgressWithType(request.Token.User_Id, 1, provider,
+                    conditionMode: QuestConstants.QUEST_CONDITION_USER_LEVEL, conditionType: playerDetails.Level
+                );
+
                 userExperienceDetails = CSVManager.UserLevels[playerDetails.Level];
                 UserManager.AddTickets(request.Token.User_Id, userExperienceDetails.maxPveTickets, userExperienceDetails.maxPvpTickets, provider);
             }
@@ -302,6 +306,12 @@ namespace CSPS.Handler
             if (clearDetails.BestClearTime == 0) bestClearTime = clearTime;
 
             DungeonManager.CompleteDungeon(request.Data.Params.DungeonUniqueKey, turnCount, Math.Max(result.DungeonClearRank, clearDetails.ClearRank), (int)bestClearTime, provider);
+            if (result.DungeonClearRank == GameConstants.STAGE_RANK_S && result.DungeonClearRank > clearDetails.ClearRank)
+            {
+                QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
+                    conditionMode: QuestConstants.QUEST_CONDITION_RANK_S, conditionType: 1, includeEmptyType: true
+                );
+            }
 
             // refetch clear and progress details
             dungeonDetails = DungeonManager.GetStageProgressInfo(request.Data.Params.DungeonUniqueKey, provider);
@@ -371,13 +381,10 @@ namespace CSPS.Handler
             }
 
             QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
-                conditionMode: QuestConstants.QUEST_CONDITION_CLEAR_STAGE, conditionType: request.Data.Params.StageId
+                conditionMode: QuestConstants.QUEST_CONDITION_CLEAR_STAGE, conditionType: request.Data.Params.StageId, includeEmptyType: true
             );
 
             QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
-                conditionMode: QuestConstants.QUEST_CONDITION_CLEAR_CHAPTER_TYPE, conditionType: chapterDetails.type
-            );
-            QuestManager.AddDailyQuestProgressWithType(request.Token.User_Id, 1, provider,
                 conditionMode: QuestConstants.QUEST_CONDITION_CLEAR_CHAPTER_TYPE, conditionType: chapterDetails.type
             );
 

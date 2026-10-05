@@ -87,7 +87,7 @@ namespace CSPS.Handler
             var backgrounds = UserManager.GetAllBackgrounds(gameUser.UserID, provider);
 
             // update LOGIN quest before re-fetching daily quests
-            QuestManager.SetDailyQuestProgressWithType(gameUser.UserID, 1, provider, conditionMode: QuestConstants.QUEST_CONDITION_DAILY_LOGIN);
+            QuestManager.SetQuestProgressWithType(gameUser.UserID, 1, provider, conditionMode: QuestConstants.QUEST_CONDITION_DAILY_LOGIN);
 
             var dailyQuests = QuestManager.GetAllDailyQuests(gameUser.UserID, provider);
 

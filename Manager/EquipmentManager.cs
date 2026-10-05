@@ -29,6 +29,17 @@ WHERE uid = {provider.Parameter}", equipmentID);
             return result[0];
         }
 
+        public static List<EquipmentInfo> GetEquipmentByCharacterID(int characterID, AbstractDataProvider provider)
+        {
+            var result = provider.ExecuteQuery<EquipmentInfo>($@"
+SELECT equipment.*, COALESCE(character_equipment.character_id, 0) AS use_char_uid 
+FROM equipment 
+LEFT JOIN character_equipment
+ON equipment.uid = character_equipment.equipment_id
+WHERE character_equipment.character_id = {provider.Parameter}", characterID);
+            return result;
+        }
+
         public static List<EquipmentSubPropertyInfo> GetEquipmentSubPropertiesByEquipmentUID(int equipmentUID, AbstractDataProvider provider)
         {
             return provider.ExecuteQuery<EquipmentSubPropertyInfo>($"SELECT * FROM equipment_subs WHERE equipment_uid = {provider.Parameter}", equipmentUID);

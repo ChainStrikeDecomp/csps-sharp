@@ -16,7 +16,7 @@ public class QuestConstants
     public const int QUEST_CONDITION_ENTER_STAGE = 101; // Condition Type = stage ID (3000 only)
     public const int QUEST_CONDITION_CLEAR_STAGE = 102; // Condition Type = stage number (or 0 for ALL)
     public const int QUEST_CONDITION_DEFEAT_MONSTERS = 103;
-    public const int QUEST_CONDITION_SUMMON_GUARDIAN = 104; // Condition Type = 1004 for FP (maybe item ID?)
+    public const int QUEST_CONDITION_SUMMON_GUARDIAN = 104; // Condition Type = summon ID (or 0 for ALL)
     public const int QUEST_CONDITION_ENCHANT_GUARDIAN = 105;
     public const int QUEST_CONDITION_EVOLVE_GUARDIAN = 106;
     public const int QUEST_CONDITION_AWAKEN_GUARDIAN = 107;

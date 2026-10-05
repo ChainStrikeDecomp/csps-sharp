@@ -103,12 +103,23 @@ namespace CSPS.Handler
                     ItemIndex = 0,
                     RewardItemObjList = rewardData
                 });
+                var characterDetail = CSVManager.Characters[selectedReward.output];
+                if (characterDetail.naturalGrade == 5)
+                {
+                    QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
+                        conditionMode: QuestConstants.QUEST_CONDITION_SUMMON_5_STAR_GUARDIAN
+                    );
+                }
             }
 
             var summonPoints = UserManager.GetSummonPointsByUserID(request.Token.User_Id, provider);
             result.SummonPoint = summonPoints.SummonPoint;
 
             result.StoryRemainReward = UserManager.GetPendingCollectionRewardCount(request.Token.User_Id, provider);
+
+            QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
+                conditionMode: QuestConstants.QUEST_CONDITION_SUMMON_GUARDIAN, conditionType: request.Data.Params.SummonId, includeEmptyType: true
+            );
 
             return new()
             {

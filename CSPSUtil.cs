@@ -142,6 +142,9 @@ namespace CSPS
             if (character.Level == characterDetails.maxLevel)
             {
                 character.Experience = 0;
+                QuestManager.AddQuestProgressWithType(character.OwnerID, 1, provider,
+                    conditionMode: QuestConstants.QUEST_CONDITION_GUARDIAN_MAX_LEVEL, conditionType: characterDetails.currentGrade, includeEmptyType: true
+                );
             }
 
             // update

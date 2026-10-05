@@ -70,10 +70,21 @@ namespace CSPS.Handler
                 {
                     EquipmentManager.BoostEquipmentSubProperty(request.Data.Params.EquipmentUid, Random.Shared.Next(0, 4), equipmentDetail.PropertyOptions, provider);
                 }
+
+                QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
+                    conditionMode: QuestConstants.QUEST_CONDITION_ENCHANT_EQUIPMENT
+                );
+
+                QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
+                    conditionMode: QuestConstants.QUEST_CONDITION_ENCHANT_EQUIPMENT_TARGET, conditionType: targetLevel
+                );
             }
             else
             {
                 EquipmentManager.AddUpgradeBoostChance(request.Data.Params.EquipmentUid, equipmentGradeData.upgradeBoost, provider);
+                QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
+                    conditionMode: QuestConstants.QUEST_CONDITION_FAIL_ENCHANT_EQUIPMENT
+                );
             }
 
             equipmentData = EquipmentManager.GetEquipmentByID(request.Data.Params.EquipmentUid, provider);

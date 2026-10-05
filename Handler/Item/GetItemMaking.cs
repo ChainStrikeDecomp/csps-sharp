@@ -127,6 +127,15 @@ namespace CSPS.Handler
                 });
             }
 
+            QuestManager.AddQuestProgressWithType(
+                request.Token.User_Id, request.Data.Params.Count, provider,
+                conditionMode: QuestConstants.QUEST_CONDITION_CRAFT_DIRECTION_STONE, conditionType: request.Data.Params.MakingItemId, includeEmptyType: true
+            );
+            QuestManager.AddQuestProgressWithType(
+                request.Token.User_Id, request.Data.Params.Count, provider,
+                conditionMode: QuestConstants.QUEST_CONDITION_CRAFT_STONE
+            );
+
             return new()
             {
                 ErrorCode = (int) ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK,

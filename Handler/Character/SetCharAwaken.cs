@@ -85,6 +85,10 @@ namespace CSPS.Handler
             var gameUser = UserManager.GetGameUserByUserID(request.Token.User_Id, provider);
             result.UserInfo = new CombinedUserInfo(UserManager.GetHiveUser(gameUser.HiveID, provider), gameUser);
 
+            QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
+                conditionMode: QuestConstants.QUEST_CONDITION_AWAKEN_GUARDIAN
+            );
+
             return new()
             {
                 ErrorCode = (int) ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK,

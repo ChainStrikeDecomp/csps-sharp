@@ -53,10 +53,6 @@ namespace CSPS.Manager
                 provider.ExecuteQueryNoResult($"UPDATE goods SET gold = gold - {provider.Parameter} WHERE user_id = {provider.Parameter}", amount, userID);
             }
 
-            // update both daily AND overall quests.
-            QuestManager.AddDailyQuestProgressWithType(userID, amount, provider,
-                conditionMode: QuestConstants.QUEST_CONDITION_USE_GOLD
-            );
             QuestManager.AddQuestProgressWithType(userID, amount, provider,
                 conditionMode: QuestConstants.QUEST_CONDITION_USE_GOLD
             );
@@ -81,6 +77,10 @@ namespace CSPS.Manager
             {
                 provider.ExecuteQueryNoResult($"UPDATE goods SET elyon = elyon - {provider.Parameter} WHERE user_id = {provider.Parameter}", amount, userID);
             }
+
+            QuestManager.AddQuestProgressWithType(userID, amount, provider,
+                conditionMode: QuestConstants.QUEST_CONDITION_USE_MOONSTONES
+            );
         }
 
         public static void CreateItem(long userID, int itemID, AbstractDataProvider provider)
@@ -124,12 +124,14 @@ namespace CSPS.Manager
 
             if (itemID == ItemConstants.GOODS_PVE_TICKET && count < 0)
             {
-                // update both daily AND overall quests.
-                QuestManager.AddDailyQuestProgressWithType(userID, -1 * count, provider,
-                    conditionMode: QuestConstants.QUEST_CONDITION_USE_SHOES
-                );
                 QuestManager.AddQuestProgressWithType(userID, -1 * count, provider,
                     conditionMode: QuestConstants.QUEST_CONDITION_USE_SHOES
+                );
+            }
+            else if (itemID == ItemConstants.GOODS_FRIENDSHIP_POINT && count < 0)
+            {
+                QuestManager.AddQuestProgressWithType(userID, -1 * count, provider,
+                    conditionMode: QuestConstants.QUEST_CONDITION_USE_FP
                 );
             }
         }

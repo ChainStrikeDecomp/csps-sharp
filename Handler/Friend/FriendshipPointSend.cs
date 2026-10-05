@@ -27,7 +27,6 @@ namespace CSPS.Handler
                 var connection = UserManager.GetFriendConnection(request.Token.User_Id, friendId, provider);
                 var lastSendTime = connection == null ? 0 : connection.LastSendTime;
 
-                // TODO: check this, i think it should be +24hrs instead.
                 if (lastSendTime < CSPSUtil.GetMidnightTimestamp())
                 {
                     UserManager.AddRewardToMailbox(friendId, new()
@@ -38,7 +37,17 @@ namespace CSPS.Handler
                     }, ItemConstants.MAIL_TYPE_NONE, provider, sender: request.Token.User_Id, description: "letter_present_001");
                     UserManager.UpdateFriendLastSend(request.Token.User_Id, friendId, provider);
                 }
+
+                QuestManager.AddQuestProgressWithType(
+                    friendId, 1, provider,
+                    conditionMode: QuestConstants.QUEST_CONDITION_RECEIVE_FP
+                );
             }
+
+            QuestManager.AddQuestProgressWithType(
+                request.Token.User_Id, request.Data.Params.FriendUserIdList.Count, provider,
+                conditionMode: QuestConstants.QUEST_CONDITION_SEND_FP
+            );
 
             return new()
             {

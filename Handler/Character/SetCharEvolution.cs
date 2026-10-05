@@ -116,6 +116,10 @@ namespace CSPS.Handler
                 RewardItemObjList = rewardData
             };
 
+            QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
+                conditionMode: QuestConstants.QUEST_CONDITION_EVOLVE_GUARDIAN
+            );
+
             return new()
             {
                 ErrorCode = (int) ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK,

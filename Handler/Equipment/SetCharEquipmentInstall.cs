@@ -73,6 +73,19 @@ namespace CSPS.Handler
 
             result.CharEquipment = CharacterEquipmentObj.FromEquipmentList(request.Data.Params.CharUid, provider);
 
+            QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
+                conditionMode: QuestConstants.QUEST_CONDITION_EQUIP_EQUIPMENT
+            );
+
+            var equipmentSet = CSVManager.Equipment[equipmentData.ID].set;
+            var equipmentCount = EquipmentManager.GetEquipmentByCharacterID(request.Data.Params.CharUid, provider).Where(x => CSVManager.Equipment[x.ID].set == equipmentSet).Count();
+            if (CSVManager.EquipmentSets.ContainsKey((equipmentSet, equipmentCount)))
+            {
+                QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
+                    conditionMode: QuestConstants.QUEST_CONDITION_EQUIPMENT_SET_EFFECT, conditionType: equipmentSet
+                );
+            }
+
             return new()
             {
                 ErrorCode = (int) ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK,

@@ -42,7 +42,7 @@ namespace CSPS.Handler
                     ErrorMessage = $"No quest data exists with ID {questProgress.QuestID}."
                 };
             }
-
+            
             if (questProgress.Progress < questDetail.conditionValue)
             {
                 return new()
@@ -54,7 +54,7 @@ namespace CSPS.Handler
 
             // complete quest
             QuestManager.CompleteDailyQuest(request.Token.User_Id, request.Data.Params.DailyQuestId, provider);
-            QuestManager.AddDailyQuestProgressWithType(
+            QuestManager.AddQuestProgressWithType(
                 request.Token.User_Id, 1, provider,
                 conditionMode: QuestConstants.QUEST_CONDITION_COLLECT_DAILY_CHALLENGE_REWARD
             );

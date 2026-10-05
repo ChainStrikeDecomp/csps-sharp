@@ -2,6 +2,7 @@ using CSPS.Data.CSV;
 using CSPS.Data.DBO;
 using CSPS.Data.Game;
 using CSPS.Shared;
+using GenHTTP.Api.Protocol;
 using JWT.Algorithms;
 using JWT.Builder;
 using JWT.Serializers;
@@ -245,6 +246,10 @@ namespace CSPS.Manager
                         return null;
                     }
 
+                    QuestManager.AddQuestProgressWithType(userID, count, provider,
+                        conditionMode: QuestConstants.QUEST_CONDITION_OWN_GUARDIANS
+                    );
+
                     while (count-- > 0)
                     {
                         var characterId = CharacterManager.CreateCharacter(userID, itemId, provider);
@@ -258,6 +263,10 @@ namespace CSPS.Manager
                         return null;
                     }
 
+                    QuestManager.AddQuestProgressWithType(userID, count, provider,
+                        conditionMode: QuestConstants.QUEST_CONDITION_ACQUIRE_EQUIPMENT
+                    );
+
                     while (count-- > 0)
                     {
                         var equipmentId = EquipmentManager.CreateEquipment(userID, itemId, provider);
@@ -268,6 +277,13 @@ namespace CSPS.Manager
                     return result;
                 case ItemConstants.GOODS_ITEM:
                     ItemManager.UpdateItem(userID, itemId, count, provider);
+
+                    if (new int[] { 101, 102, 103, 104 }.Contains(itemId))
+                    {
+                        QuestManager.AddQuestProgressWithType(userID, count, provider,
+                            conditionMode: QuestConstants.QUEST_CONDITION_ACQUIRE_EXP_POTIONS
+                        );
+                    }
                     break;
                 default:
                     ItemManager.UpdateGoods(userID, itemType, count, provider);

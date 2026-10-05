@@ -473,6 +473,30 @@ namespace CSPS.Manager
             }
         }
 
+        private static Dictionary<(int, int), EquipmentSetData> _equipmentSets = null;
+        public static Dictionary<(int, int), EquipmentSetData> EquipmentSets
+        {
+            get
+            {
+                if (_equipmentSets == null)
+                {
+                    _equipmentSets = new();
+                    var content = LoadCSV("Bundles/equipment_set.txt");
+                    foreach (var item in content)
+                    {
+                        var nextData = new EquipmentSetData()
+                        {
+                            set = int.Parse(item[0]),
+                            count = int.Parse(item[1])
+                        };
+
+                        _equipmentSets[(nextData.set, nextData.count)] = nextData;
+                    }
+                }
+                return _equipmentSets;
+            }
+        }
+
         private static Dictionary<int, CostumeData> _costumes = null;
         public static Dictionary<int, CostumeData> Costumes
         {

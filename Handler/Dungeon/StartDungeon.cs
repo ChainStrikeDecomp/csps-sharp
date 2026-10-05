@@ -51,6 +51,10 @@ namespace CSPS.Handler
                         ErrorMessage = $"Attempted to use a representative which is not owned by your friend."
                     };
                 }
+
+                QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
+                    conditionMode: QuestConstants.QUEST_CONDITION_USE_FRIEND_GUARDIAN
+                );
             }
 
             // remove tickets to enter the dungeon.

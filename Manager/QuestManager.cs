@@ -2,6 +2,7 @@ using CSPS.Data.CSV;
 using CSPS.Data.DBO;
 using CSPS.Data.Game;
 using CSPS.Shared;
+using GenHTTP.Api.Protocol;
 using System;
 using System.Collections.Generic;
 
@@ -64,7 +65,10 @@ namespace CSPS.Manager
         {
             foreach (var quest in quests)
             {
-                SetDailyQuestProgress(userID, quest, progress, provider);
+                if (quest.IsOpen(userID, provider))
+                    SetDailyQuestProgress(userID, quest, progress, provider);
+                else
+                    Console.WriteLine($"Quests :: Skipping update for quest with ID {quest.id} because unlock condition is not met: {quest.unlockType}, {quest.unlockRequirement}");
             }
         }
 
@@ -102,7 +106,10 @@ namespace CSPS.Manager
         {
             foreach (var quest in quests)
             {
-                AddDailyQuestProgress(userID, quest, progress, provider);
+                if (quest.IsOpen(userID, provider))
+                    AddDailyQuestProgress(userID, quest, progress, provider);
+                else
+                    Console.WriteLine($"Quests :: Skipping update for quest with ID {quest.id} because unlock condition is not met: {quest.unlockType}, {quest.unlockRequirement}");
             }
         }
 
@@ -148,6 +155,7 @@ namespace CSPS.Manager
             {
                 throw new Exception("Requested quest update would target all quests!!");
             }
+            SetDailyQuestProgressWithType(userID, progress, provider, questID, conditionMode, conditionType, includeEmptyType);
             SetQuestProgress(userID, GetQuests(questID, conditionMode, conditionType, includeEmptyType: includeEmptyType), progress, provider);
         }
 
@@ -183,9 +191,9 @@ namespace CSPS.Manager
 
             provider.questDataChanges.Add(quest.id);
 
-            // unlock subsequent main quests
             if (quest.type == QuestConstants.QUEST_TYPE_MAIN)
             {
+                // unlock subsequent main quests
                 foreach (var nextQuest in GetQuests().Where(x => x.unlockType == QuestData.UnlockType.CLEAR_PREV && x.unlockRequirement == quest.id))
                 {
                     AddQuestProgress(userID, nextQuest, 0, provider, unlock: false);
@@ -199,6 +207,7 @@ namespace CSPS.Manager
             {
                 throw new Exception("Requested quest update would target all quests!!");
             }
+            AddDailyQuestProgressWithType(userID, progress, provider, questID, conditionMode, conditionType, includeEmptyType);
             AddQuestProgress(userID, GetQuests(questID, conditionMode, conditionType, includeEmptyType: includeEmptyType), progress, provider);
         }
 
@@ -248,6 +257,15 @@ namespace CSPS.Manager
         {
             provider.ExecuteQueryNoResult($"UPDATE quests SET received_reward = true WHERE user_id = {provider.Parameter} AND id = {provider.Parameter}", userID, questID);
             provider.questDataChanges.Add(questID);
+
+            // clear the chapter main quest if applicable
+            var questDetail = GetQuests(questID: questID).FirstOrDefault();
+            if (questDetail != null && questDetail.type == QuestConstants.QUEST_TYPE_MAIN)
+            {
+                AddQuestProgressWithType(userID, 1, provider,
+                    conditionMode: QuestConstants.QUEST_CONDITION_CLEAR_CHAPTER_QUESTS, conditionType: questDetail.group
+                );
+            }
         }
 
         public static List<DailyQuestCompletionInfo> GetAllDailyQuestProgress(long userID, AbstractDataProvider provider)

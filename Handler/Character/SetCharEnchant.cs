@@ -114,6 +114,10 @@ namespace CSPS.Handler
                     {
                         var selectedSkill = CSPSUtil.GetRandomItem(availableSkills, x => 1);
                         CharacterManager.IncreaseSkillLevel(request.Data.Params.Uid, selectedSkill, provider);
+
+                        QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
+                            conditionMode: QuestConstants.QUEST_CONDITION_LEVEL_UP_GUARDIAN_SKILL
+                        );
                     }
                 }
 
@@ -139,6 +143,16 @@ namespace CSPS.Handler
             if (totalEnchantLevel == 5) totalEnchantExperience = 0;
 
             CharacterManager.SetCharacterPowerUpExperience(request.Data.Params.Uid, totalEnchantLevel, totalEnchantExperience, provider);
+            QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
+                conditionMode: QuestConstants.QUEST_CONDITION_ENCHANT_GUARDIAN
+            );
+
+            if (characterData.currentGrade == 6 && totalEnchantLevel == 5)
+            {
+                QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
+                    conditionMode: QuestConstants.QUEST_CONDITION_OPEN_RELIC
+                );
+            }
 
             result.Char = CharacterObj.FromCharacterInfo(CharacterManager.GetCharacterByID(request.Data.Params.Uid, provider));
 
