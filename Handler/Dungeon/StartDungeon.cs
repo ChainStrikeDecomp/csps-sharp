@@ -87,6 +87,11 @@ namespace CSPS.Handler
                     EndTime = (int)progressDetails.EndTime
                 }
             };
+
+            QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
+                conditionMode: QuestConstants.QUEST_CONDITION_ENTER_STAGE, conditionType: request.Data.Params.StageId
+            );
+
             return new()
             {
                 ErrorCode = ResultConstants.RESULT_SUCCESS,

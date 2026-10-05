@@ -52,6 +52,14 @@ namespace CSPS.Manager
             {
                 provider.ExecuteQueryNoResult($"UPDATE goods SET gold = gold - {provider.Parameter} WHERE user_id = {provider.Parameter}", amount, userID);
             }
+
+            // update both daily AND overall quests.
+            QuestManager.AddDailyQuestProgressWithType(userID, amount, provider,
+                conditionMode: QuestConstants.QUEST_CONDITION_USE_GOLD
+            );
+            QuestManager.AddQuestProgressWithType(userID, amount, provider,
+                conditionMode: QuestConstants.QUEST_CONDITION_USE_GOLD
+            );
         }
 
         public static int GetTotalElyonCount(long userID, AbstractDataProvider provider)
@@ -113,6 +121,17 @@ namespace CSPS.Manager
         {
             var itemName = CSPSUtil.MakeGoodsName(itemID);
             provider.ExecuteQueryNoResult($"UPDATE goods SET {itemName} = {itemName} + {provider.Parameter} WHERE user_id = {provider.Parameter}", count, userID);
+
+            if (itemID == ItemConstants.GOODS_PVE_TICKET && count < 0)
+            {
+                // update both daily AND overall quests.
+                QuestManager.AddDailyQuestProgressWithType(userID, -1 * count, provider,
+                    conditionMode: QuestConstants.QUEST_CONDITION_USE_SHOES
+                );
+                QuestManager.AddQuestProgressWithType(userID, -1 * count, provider,
+                    conditionMode: QuestConstants.QUEST_CONDITION_USE_SHOES
+                );
+            }
         }
 
         public static List<FreeSummonInfo> GetFreeSummonList(long userID, AbstractDataProvider provider)

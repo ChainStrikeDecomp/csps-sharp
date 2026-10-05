@@ -240,7 +240,9 @@ namespace CSPS.Manager
                             conditionMode = int.Parse(item[8]),
                             conditionType = int.Parse(item[9]),
                             conditionValue = int.Parse(item[10]),
-                            rewardId = int.Parse(item[12])
+                            rewardId = int.Parse(item[12]),
+                            unlockType = (QuestData.UnlockType)int.Parse(item[4]),
+                            unlockRequirement = int.Parse(item[5])
                         });
                     }
                 }
@@ -263,7 +265,8 @@ namespace CSPS.Manager
                         {
                             id = int.Parse(item[0]),
                             group = int.Parse(item[1]),
-                            prev = int.Parse(item[2]),
+                            unlockType = QuestData.UnlockType.CLEAR_PREV,
+                            unlockRequirement = int.Parse(item[2]),
                             type = QuestConstants.QUEST_TYPE_MAIN,
                             conditionMode = int.Parse(item[9]),
                             conditionType = int.Parse(item[10]),
@@ -295,7 +298,9 @@ namespace CSPS.Manager
                             conditionMode = int.Parse(item[7]),
                             conditionType = int.Parse(item[8]),
                             conditionValue = int.Parse(item[9]),
-                            rewardId = int.Parse(item[10])
+                            rewardId = int.Parse(item[10]),
+                            unlockType = (QuestData.UnlockType)int.Parse(item[5]),
+                            unlockRequirement = int.Parse(item[6])
                         });
                     }
                 }
@@ -322,7 +327,8 @@ namespace CSPS.Manager
                             conditionMode = int.Parse(item[10]),
                             conditionType = int.Parse(item[11]),
                             conditionValue = int.Parse(item[12]),
-                            rewardId = int.Parse(item[14])
+                            rewardId = int.Parse(item[14]),
+                            unlockType = QuestData.UnlockType.ALWAYS
                         });
                     }
                 }

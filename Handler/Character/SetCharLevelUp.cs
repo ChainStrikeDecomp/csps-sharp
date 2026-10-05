@@ -74,7 +74,7 @@ namespace CSPS.Handler
 
             QuestManager.AddQuestProgressWithType(
                 request.Token.User_Id, itemCounts.Sum(x => x.Value), provider,
-                conditionMode: QuestConstants.QUEST_CONDITION_GUARDIAN_EXP_POTION_LEVEL_UP
+                conditionMode: QuestConstants.QUEST_CONDITION_GUARDIAN_EXP_POTION_LEVEL_UP, includeEmptyType: true
             );
 
             return new()

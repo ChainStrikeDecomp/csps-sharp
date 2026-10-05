@@ -43,7 +43,7 @@ public class QuestConstants
     public const int QUEST_CONDITION_SEND_FP = 135;
     public const int QUEST_CONDITION_USE_FRIEND_GUARDIAN = 136;
     public const int QUEST_CONDITION_CLEAR_CRONOUS = 138; // Condition Type = Floor Number
-    public const int QUEST_CONDITION_CLEAR_SPECIAL_DUNGEON = 139;
+    public const int QUEST_CONDITION_CLEAR_CHAPTER_TYPE = 139; // Condition Type = ChapterType
     public const int QUEST_CONDITION_CRITICAL = 140;
     public const int QUEST_CONDITION_USE_AP = 141;
     public const int QUEST_CONDITION_DESTROY_GIMMICK = 142;

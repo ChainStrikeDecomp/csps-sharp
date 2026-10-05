@@ -352,18 +352,33 @@ namespace CSPS.Handler
             // achievements
             foreach (var quest in request.Data.Params.QuestAchievementList)
             {
-                if (quest.WorkType == QuestConstants.QUEST_TYPE_DAILY)
+                var details = QuestManager.GetQuests(questID: quest.Id, questType: quest.WorkType);
+                if (QuestConstants.BATTLE_CONDITIONS.Contains(details.First().conditionMode))
                 {
-                    QuestManager.AddDailyQuestProgress(request.Token.User_Id, QuestManager.GetDailyQuests(questID: quest.Id), quest.Count, provider);
+                    if (quest.WorkType == QuestConstants.QUEST_TYPE_DAILY)
+                    {
+                        QuestManager.AddDailyQuestProgress(request.Token.User_Id, details, quest.Count, provider);
+                    }
+                    else
+                    {
+                        QuestManager.AddQuestProgress(request.Token.User_Id, details, quest.Count, provider);
+                    }
                 }
                 else
                 {
-                    QuestManager.AddQuestProgress(request.Token.User_Id, QuestManager.GetQuests(questID: quest.Id, questType: quest.WorkType), quest.Count, provider);
+                    Console.WriteLine($"Quests :: Skipped updating quest with ID {quest.Id} as the condition mode is not a BATTLE condition.");
                 }
             }
 
-            QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider, 
+            QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
                 conditionMode: QuestConstants.QUEST_CONDITION_CLEAR_STAGE, conditionType: request.Data.Params.StageId
+            );
+
+            QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
+                conditionMode: QuestConstants.QUEST_CONDITION_CLEAR_CHAPTER_TYPE, conditionType: chapterDetails.type
+            );
+            QuestManager.AddDailyQuestProgressWithType(request.Token.User_Id, 1, provider,
+                conditionMode: QuestConstants.QUEST_CONDITION_CLEAR_CHAPTER_TYPE, conditionType: chapterDetails.type
             );
 
             return new()
