@@ -9,7 +9,7 @@ namespace CSPS.Data.Response
         public CombinedUserInfo UserInfo { get; set; }
         public GuildUserInfo GuildUser { get; set; }
         public List<CharacterObj> CharList { get; set; }
-        public List<DungeonLimitInfo> DungeonEnterLimitList { get; set; }
+        public List<DungeonEnterLimitLogObj> DungeonEnterLimitList { get; set; }
         public CombinedNexusInfo Nexus { get; set; }
         public Dictionary<int, ObjectBuffInfo> ObjectBuffs { get; set; }
         public List<ItemInfo> ItemInventoryList { get; set; }

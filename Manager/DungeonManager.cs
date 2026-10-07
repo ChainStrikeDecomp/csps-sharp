@@ -12,18 +12,46 @@ namespace CSPS.Manager
             TryResetDungeonLimits(userID, provider);
 
             var results = provider.ExecuteQuery<DungeonLimitInfo>($"SELECT * FROM dungeon_limits WHERE user_id = {provider.Parameter}", userID);
-            foreach (var result in results)
-            {
-                result.LimitCount = CSVManager.GetDungeonLimitCount(result.LimitID);
-            }
             return results;
+        }
+
+        public static DungeonLimitInfo? GetDungeonLimit(long userID, int limitID, AbstractDataProvider provider)
+        {
+            // reset dungeon limits if the reset time has passed
+            TryResetDungeonLimits(userID, provider);
+
+            var results = provider.ExecuteQuery<DungeonLimitInfo>($"SELECT * FROM dungeon_limits WHERE user_id = {provider.Parameter} AND limit_id = {provider.Parameter}", userID, limitID);
+            if (results.Count == 0) return null;
+            return results[0];
+        }
+
+        public static void UpdateDungeonLimitEntryCount(long userID, int limitID, AbstractDataProvider provider)
+        {
+            var currentLimit = GetDungeonLimit(userID, limitID, provider);
+            if (currentLimit == null)
+            {
+                provider.Insert("dungeon_limits", new DungeonLimitInfo()
+                {
+                    UserID = userID,
+                    LimitID = limitID,
+                    EntryCount = 1,
+                    PurchaseCount = 0,
+                    ResetTime = CSPSUtil.GetTomorrowTimestamp()
+                });
+            }
+            else
+            {
+                provider.ExecuteQueryNoResult($"UPDATE dungeon_limits SET entry_count = entry_count + 1 WHERE user_id = {provider.Parameter} AND limit_id = {provider.Parameter}", userID, limitID);
+            }
         }
 
         public static void TryResetDungeonLimits(long userID, AbstractDataProvider provider)
         {
-            var timestamp = CSPSUtil.GetTimestamp();
+            var timestamp = CSPSUtil.GetMidnightTimestamp();
+            var tomorrow = CSPSUtil.GetTomorrowTimestamp();
+
             provider.ExecuteQueryNoResult($"UPDATE dungeon_limits SET purchase_count = 0, reset_time = {provider.Parameter} WHERE user_id = {provider.Parameter} AND reset_time < {provider.Parameter}",
-                timestamp, userID, timestamp);
+                tomorrow, userID, timestamp);
         }
 
         public static List<ChapterStarRewardInfo> GetChapterStarRewards(long userID, AbstractDataProvider provider)

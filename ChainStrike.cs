@@ -345,6 +345,12 @@ namespace CSPS
                     case RequestType.GetSpecialMissionReward:
                         result = HandleRequestInternal(new GetSpecialMissionReward(), headersJson, bodyJson, out errorCode);
                         break;
+                    case RequestType.StartEventDungeon:
+                        result = HandleRequestInternal(new StartEventDungeon(), headersJson, bodyJson, out errorCode);
+                        break;
+                    case RequestType.EndEventDungeon:
+                        result = HandleRequestInternal(new EndEventDungeon(), headersJson, bodyJson, out errorCode);
+                        break;
                     default:
                         result = JsonConvert.SerializeObject(new AbstractResponse<ErrorResponse>()
                         {

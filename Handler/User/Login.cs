@@ -110,7 +110,7 @@ namespace CSPS.Handler
                     UserInfo = userInfo,
                     GuildUser = guildInfo,
                     CharList = CharacterObj.FromCharacterInfo(characters),
-                    DungeonEnterLimitList = dungeonLimits,
+                    DungeonEnterLimitList = DungeonEnterLimitLogObj.FromInfo(dungeonLimits),
                     Nexus = nexusInfo,
                     ObjectBuffs = objectBuffs,
                     ItemInventoryList = itemInventory,

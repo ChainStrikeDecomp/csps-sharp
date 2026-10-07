@@ -223,7 +223,7 @@ VALUES
             {
                 query = $@"
                     CREATE TABLE dungeon_limits
-                    (user_id INTEGER, limit_id INTEGER, purchase_count INTEGER, reset_time INTEGER,
+                    (user_id INTEGER, limit_id INTEGER, entry_count INTEGER, purchase_count INTEGER, reset_time INTEGER,
                     {_provider.PrimaryKey("dungeon_limits", "user_id", "limit_id")},
                     {_provider.ForeignKey("dungeon_limits", "user_id", "game_users", "user_id")});
                 ",

@@ -322,13 +322,7 @@ namespace CSPS.Handler
             if (dungeonLimits.Any(x => x.LimitID == chapterDetails.limitId))
             {
                 var limit = dungeonLimits.First(x => x.LimitID == chapterDetails.limitId);
-                result.DungeonEnterLimitLogObj = new()
-                {
-                    LimitId = limit.LimitID,
-                    LimitCount = limit.LimitCount,
-                    PurchaseCount = limit.PurchaseCount,
-                    ResetTime = limit.ResetTime
-                };
+                result.DungeonEnterLimitLogObj = DungeonEnterLimitLogObj.FromInfo(limit);
             }
 
             var serverEventsList = ServiceManager.GetHotTimeEvents(provider);

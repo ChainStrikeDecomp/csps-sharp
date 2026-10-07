@@ -1,4 +1,5 @@
-﻿using CSPS.Data.Request;
+﻿using CSPS.Data.Game;
+using CSPS.Data.Request;
 using CSPS.Data.Response;
 using CSPS.Manager;
 using CSPS.Shared;
@@ -35,13 +36,7 @@ namespace CSPS.Handler
 
             foreach(var dungeon in dungeonLimits)
             {
-                response.DungeonEnterLimitList.Add(new()
-                {
-                    LimitId = dungeon.LimitID,
-                    LimitCount = dungeon.LimitCount,
-                    PurchaseCount = dungeon.PurchaseCount,
-                    ResetTime = dungeon.ResetTime
-                });
+                response.DungeonEnterLimitList.Add(DungeonEnterLimitLogObj.FromInfo(dungeon));
             }
 
             if (response.WorldBossAttackInfo != null)

@@ -589,6 +589,8 @@ namespace CSPS.Manager
                             grade = int.Parse(item[2]),
                             type = int.Parse(item[3]),
                             limitId = int.Parse(item[19]),
+                            regularSchedule = int.Parse(item[23]),
+                            seasonalSchedule = int.Parse(item[24]),
                             starRewards = starRewards
                         };
                     }
@@ -952,6 +954,83 @@ namespace CSPS.Manager
             }
         }
 
+        private static List<SeasonalScheduleData> _seasonalSchedules = null;
+        public static List<SeasonalScheduleData> SeasonalSchedules
+        {
+            get
+            {
+                if (_seasonalSchedules == null)
+                {
+                    _seasonalSchedules = new();
+                    var content = LoadCSV("Bundles/seasonal_schedule.txt");
+                    foreach (var item in content)
+                    {
+                        _seasonalSchedules.Add(new()
+                        {
+                            id = int.Parse(item[0]),
+                            season = int.Parse(item[1]),
+                            type = int.Parse(item[2]),
+                            startDay = (DayOfWeek)int.Parse(item[4]),
+                        });
+                    }
+                }
+                return _seasonalSchedules;
+            }
+        }
+
+        private static List<DungeonLimitData> _dungeonLimits = null;
+        public static List<DungeonLimitData> DungeonLimits
+        {
+            get
+            {
+                if (_dungeonLimits == null)
+                {
+                    _dungeonLimits = new();
+                    var content = LoadCSV("Bundles/dungeon_limit.txt");
+                    foreach (var item in content)
+                    {
+                        _dungeonLimits.Add(new()
+                        {
+                            id = int.Parse(item[0]),
+                            entries = int.Parse(item[1]),
+                            purchaseLimit = int.Parse(item[2]),
+                            purchaseCount = int.Parse(item[3]),
+                            price = new()
+                            {
+                                materialType = int.Parse(item[4]),
+                                materialValue = int.Parse(item[5])
+                            }
+                        });
+                    }
+                }
+                return _dungeonLimits;
+            }
+        }
+
+        private static Dictionary<(int, int), WaveRewardData> _waveRewards = null;
+        public static Dictionary<(int, int), WaveRewardData> WaveRewards
+        {
+            get
+            {
+                if (_waveRewards == null)
+                {
+                    _waveRewards = new();
+                    var content = LoadCSV("Bundles/wave_reward.txt");
+                    foreach (var item in content)
+                    {
+                        _waveRewards[(int.Parse(item[0]), int.Parse(item[1]))] = new()
+                        {
+                            day = int.Parse(item[0]),
+                            waves = int.Parse(item[1]),
+                            firstReward = int.Parse(item[2]),
+                            secondReward = int.Parse(item[3])
+                        };
+                    }
+                }
+                return _waveRewards;
+            }
+        }
+
         private static List<List<string>> LoadCSV(string filename)
         {
             var result = new List<List<string>>();
@@ -963,12 +1042,6 @@ namespace CSPS.Manager
             }
 
             return result;
-        }
-
-        public static int GetDungeonLimitCount(int limitID)
-        {
-            return 0;
-            // TODO: load this from dungeon limit CSV!
         }
     }
 }
