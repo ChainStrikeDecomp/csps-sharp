@@ -29,7 +29,7 @@ namespace CSPS.Data.Game
         public int CronusDie { get; set; } = 0;
         public int CronusHardDie { get; set; } = 0;
         public int GuildBattleDie { get; set; } = 0;
-        public int DaydungeonUsedTime { get; set; } = 0;
+        public long DaydungeonUsedTime { get; set; } = 0;
         public int LobbyCharNum { get; set; } = 0;
         public int StatType { get; set; } = 0;
         public int ExpeditionState { get; set; } = 0;

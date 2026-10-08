@@ -126,5 +126,10 @@ namespace CSPS.Manager
         {
             provider.ExecuteQueryNoResult($"DELETE FROM character_costume WHERE character_id = {provider.Parameter}", characterID);
         }
+
+        public static void UpdateDailyDungeonUse(int characterID, AbstractDataProvider provider)
+        {
+            provider.ExecuteQueryNoResult($"UPDATE characters SET last_dungeon_use = {provider.Parameter} WHERE uid = {provider.Parameter}", CSPSUtil.GetTimestamp(), characterID);
+        }
     }
 }

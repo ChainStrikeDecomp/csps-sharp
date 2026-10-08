@@ -31,7 +31,7 @@ public class CharacterInfo
     public bool DiedInCronus { get; set; } = false;
     public bool DiedInCronusHard { get; set; } = false;
     public bool DiedInGuild { get; set; } = false;
-    public int LastDungeonUse { get; set; } = 0;
+    public long LastDungeonUse { get; set; } = 0;
     public int LobbyAssignment { get; set; } = 0;
     public int StatType { get; set; } = 0;
     public int ExpeditionState { get; set; } = 0;

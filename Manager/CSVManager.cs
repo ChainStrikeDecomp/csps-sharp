@@ -1031,6 +1031,30 @@ namespace CSPS.Manager
             }
         }
 
+        private static Dictionary<(int, int), DailyDungeonRewardData> _dailyDungeonRewards = null;
+        public static Dictionary<(int, int), DailyDungeonRewardData> DailyDungeonRewards
+        {
+            get
+            {
+                if (_dailyDungeonRewards == null)
+                {
+                    _dailyDungeonRewards = new();
+                    var content = LoadCSV("Bundles/daydungeon_daily_reward.txt");
+                    foreach (var item in content)
+                    {
+                        _dailyDungeonRewards[(int.Parse(item[0]), int.Parse(item[1]))] = new()
+                        {
+                            day = int.Parse(item[0]),
+                            wins = int.Parse(item[1]),
+                            firstReward = int.Parse(item[2]),
+                            secondReward = int.Parse(item[3])
+                        };
+                    }
+                }
+                return _dailyDungeonRewards;
+            }
+        }
+
         private static List<List<string>> LoadCSV(string filename)
         {
             var result = new List<List<string>>();

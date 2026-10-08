@@ -50,7 +50,7 @@ namespace CSPS.Manager
             var timestamp = CSPSUtil.GetMidnightTimestamp();
             var tomorrow = CSPSUtil.GetTomorrowTimestamp();
 
-            provider.ExecuteQueryNoResult($"UPDATE dungeon_limits SET purchase_count = 0, reset_time = {provider.Parameter} WHERE user_id = {provider.Parameter} AND reset_time < {provider.Parameter}",
+            provider.ExecuteQueryNoResult($"UPDATE dungeon_limits SET purchase_count = 0, entry_count = 0, reset_time = {provider.Parameter} WHERE user_id = {provider.Parameter} AND reset_time < {provider.Parameter}",
                 tomorrow, userID, timestamp);
         }
 
@@ -159,6 +159,42 @@ namespace CSPS.Manager
         public static List<int> GetAcquiredDifficultyRewards(long userID, AbstractDataProvider provider)
         {
             return provider.ExecuteQuery<DifficultyRewardInfo>($"SELECT * FROM difficulty_rewards WHERE user_id = {provider.Parameter}", userID).Select(x => x.Difficulty).ToList();
+        }
+
+        public static DailyDungeonEntryInfo? GetDailyDungeonDetail(long userID, AbstractDataProvider provider)
+        {
+            TryResetDailyDungeon(userID, provider);
+
+            var results = provider.ExecuteQuery<DailyDungeonEntryInfo>($"SELECT * FROM daily_dungeon WHERE user_id = {provider.Parameter}", userID);
+            if (results.Count == 0) return null;
+            return results[0];
+        }
+
+        public static void TryResetDailyDungeon(long userID, AbstractDataProvider provider)
+        {
+            var timestamp = CSPSUtil.GetMidnightTimestamp();
+
+            provider.ExecuteQueryNoResult($"UPDATE daily_dungeon SET received_reward = false, win_count = 0, update_time = {provider.Parameter} WHERE user_id = {provider.Parameter} AND update_time < {provider.Parameter}",
+                timestamp, userID, timestamp);
+        }
+
+        public static void IncreaseDailyWinCount(long userID, AbstractDataProvider provider)
+        {
+            var currentEntry = GetDailyDungeonDetail(userID, provider);
+            if (currentEntry == null)
+            {
+                provider.Insert("daily_dungeon", new DailyDungeonEntryInfo()
+                {
+                    UserID = userID,
+                    WinCount = 1,
+                    ReceivedReward = false,
+                    UpdateTime = CSPSUtil.GetTimestamp()
+                });
+            }
+            else
+            {
+                provider.ExecuteQueryNoResult($"UPDATE daily_dungeon SET win_count = win_count + 1 WHERE user_id = {provider.Parameter}", userID);
+            }
         }
     }
 }

@@ -351,6 +351,18 @@ namespace CSPS
                     case RequestType.EndEventDungeon:
                         result = HandleRequestInternal(new EndEventDungeon(), headersJson, bodyJson, out errorCode);
                         break;
+                    case RequestType.GetCharList:
+                        result = HandleRequestInternal(new GetCharList(), headersJson, bodyJson, out errorCode);
+                        break;
+                    case RequestType.GetDayDungeonInfo:
+                        result = HandleRequestInternal(new GetDayDungeonInfo(), headersJson, bodyJson, out errorCode);
+                        break;
+                    case RequestType.DayDungeonStart:
+                        result = HandleRequestInternal(new DayDungeonStart(), headersJson, bodyJson, out errorCode);
+                        break;
+                    case RequestType.DayDungeonEnd:
+                        result = HandleRequestInternal(new DayDungeonEnd(), headersJson, bodyJson, out errorCode);
+                        break;
                     default:
                         result = JsonConvert.SerializeObject(new AbstractResponse<ErrorResponse>()
                         {

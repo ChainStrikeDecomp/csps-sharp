@@ -20,6 +20,7 @@ namespace CSPS
             DoSingleUpgrade(_provider, "AddCharacterTable", AddCharacterTable(_provider));
 
             DoSingleUpgrade(_provider, "AddDungeonLimitTable", AddDungeonLimitTable(_provider));
+            DoSingleUpgrade(_provider, "AddDailyDungeonTable", AddDailyDungeonTable(_provider));
 
             DoSingleUpgrade(_provider, "AddNexusTable", AddNexusTable(_provider));
             DoSingleUpgrade(_provider, "AddNexusBuffsTable", AddNexusBuffsTable(_provider));
@@ -226,6 +227,20 @@ VALUES
                     (user_id INTEGER, limit_id INTEGER, entry_count INTEGER, purchase_count INTEGER, reset_time INTEGER,
                     {_provider.PrimaryKey("dungeon_limits", "user_id", "limit_id")},
                     {_provider.ForeignKey("dungeon_limits", "user_id", "game_users", "user_id")});
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddDailyDungeonTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE daily_dungeon
+                    (user_id INTEGER, win_count INTEGER, received_reward BOOLEAN, update_time INTEGER,
+                    {_provider.PrimaryKey("daily_dungeon", "user_id")},
+                    {_provider.ForeignKey("daily_dungeon", "user_id", "game_users", "user_id")});
                 ",
                 args = new object[] { }
             }

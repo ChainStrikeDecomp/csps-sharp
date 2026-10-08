@@ -87,5 +87,9 @@ public enum RequestType
     GetGuardianMissionReward,
     GetSpecialMissionReward,
     StartEventDungeon,
-    EndEventDungeon
+    EndEventDungeon,
+    GetCharList,
+    GetDayDungeonInfo,
+    DayDungeonStart,
+    DayDungeonEnd
 }
