@@ -1055,6 +1055,32 @@ namespace CSPS.Manager
             }
         }
 
+        private static List<CronusStageData> _cronusStages = null;
+        public static List<CronusStageData> CronusStages
+        {
+            get
+            {
+                if (_cronusStages == null)
+                {
+                    _cronusStages = new();
+                    var content = LoadCSV("Bundles/cronustower.txt");
+                    foreach (var item in content)
+                    {
+                        _cronusStages.Add(new()
+                        {
+                            id = int.Parse(item[0]),
+                            season = int.Parse(item[1]),
+                            grade = int.Parse(item[2]),
+                            hidden = int.Parse(item[3]) != 0,
+                            floor = int.Parse(item[4]),
+                            firstClearReward = int.Parse(item[5])
+                        });
+                    }
+                }
+                return _cronusStages;
+            }
+        }
+
         private static List<List<string>> LoadCSV(string filename)
         {
             var result = new List<List<string>>();

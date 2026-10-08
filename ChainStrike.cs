@@ -68,6 +68,8 @@ namespace CSPS
             Upgrader.UpgradeDatabase(_provider);
 
             Instance = this;
+
+            BackgroundTasks();
         }
 
         public void SetLocalKey(string key)
@@ -363,6 +365,9 @@ namespace CSPS
                     case RequestType.DayDungeonEnd:
                         result = HandleRequestInternal(new DayDungeonEnd(), headersJson, bodyJson, out errorCode);
                         break;
+                    case RequestType.CronusInfo:
+                        result = HandleRequestInternal(new CronusInfo(), headersJson, bodyJson, out errorCode);
+                        break;
                     default:
                         result = JsonConvert.SerializeObject(new AbstractResponse<ErrorResponse>()
                         {
@@ -504,6 +509,17 @@ namespace CSPS
                     CustomMessage = $"Requested endpoint {endpoint} is not implemented."
                 }
             }, serializer);
+        }
+
+        private async void BackgroundTasks()
+        {
+            // this runs once per minute. it's responsible for completing weekly and monthly operations,
+            // such as creating new Cronus seasons, or Arena tally.
+            while(true)
+            {
+                CronusManager.CreateNewSeason(this._provider);
+                await Task.Delay(1000 * 60);
+            }
         }
     }
 }

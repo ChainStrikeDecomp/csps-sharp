@@ -81,6 +81,10 @@ namespace CSPS
             DoSingleUpgrade(_provider, "AddWorldBossBansTable", AddWorldBossBansTable(_provider));
 
             DoSingleUpgrade(_provider, "AddPlayerMailTable", AddPlayerMailTable(_provider));
+
+            DoSingleUpgrade(_provider, "AddCronusSeasonTable", AddCronusSeasonTable(_provider));
+            DoSingleUpgrade(_provider, "AddCronusProgressTable", AddCronusProgressTable(_provider));
+            DoSingleUpgrade(_provider, "AddCronusHiddenStageTable", AddCronusHiddenStageTable(_provider));
         }
 
         private static void DoSingleUpgrade(AbstractDataProvider _provider, string upgradeName, List<AbstractDataProvider.DataQuery> queries)
@@ -810,6 +814,54 @@ VALUES
                     (id {_provider.AutoIncrement}, user_id INTEGER, description_id TEXT, message TEXT, item_id INTEGER, goods_type INTEGER,
                      count INTEGER, state INTEGER, sender_id INTEGER, mail_type INTEGER, limit_time INTEGER, shop_id INTEGER,
                     {_provider.ForeignKey("player_mail", "user_id", "game_users", "user_id")});
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddCronusSeasonTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE cronus_seasons
+                    (id {_provider.AutoIncrement}, season INTEGER, start_time INTEGER, end_time INTEGER);
+                ",
+                args = new object[] { }
+            },
+            new()
+            {
+                query = $"INSERT INTO cronus_seasons (season, start_time, end_time) VALUES (1, {_provider.Parameter}, {_provider.Parameter});",
+                args = new object[] { CSPSUtil.GetMonthStartTimestamp(), CSPSUtil.GetMonthEndTimestamp() }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddCronusProgressTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE cronus_progress
+                    (user_id INTEGER, season_id INTEGER, grade INTEGER, best_floor INTEGER, revive_count INTEGER, next_revive_time INTEGER,
+                    {_provider.PrimaryKey("cronus_progress", "user_id", "season_id", "grade")},
+                    {_provider.ForeignKey("cronus_progress", "user_id", "game_users", "user_id")},
+                    {_provider.ForeignKey("cronus_progress", "season_id", "cronus_seasons", "id")});
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddCronusHiddenStageTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE cronus_hidden_stages
+                    (user_id INTEGER, season_id INTEGER, grade INTEGER, stage_id INTEGER, state INTEGER, 
+                    max_wave INTEGER, entries INTEGER, best_time INTEGER, start_time INTEGER, end_time INTEGER,
+                    {_provider.PrimaryKey("cronus_hidden_stages", "user_id", "season_id", "grade", "stage_id")},
+                    {_provider.ForeignKey("cronus_hidden_stages", "user_id", "game_users", "user_id")},
+                    {_provider.ForeignKey("cronus_hidden_stages", "season_id", "cronus_seasons", "id")});
                 ",
                 args = new object[] { }
             }
