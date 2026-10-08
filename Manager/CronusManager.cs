@@ -73,4 +73,32 @@ public class CronusManager
         var result = provider.ExecuteQuery<CronusHiddenStageInfo>($"SELECT * FROM cronus_hidden_stages WHERE user_id = {provider.Parameter} AND season_id = {provider.Parameter} AND grade = {provider.Parameter}", userID, seasonID, grade);
         return result;
     }
+
+    public static List<CronusHiddenStageInfo> GetHiddenStageProgress(long userID, int seasonID, AbstractDataProvider provider)
+    {
+        var result = provider.ExecuteQuery<CronusHiddenStageInfo>($"SELECT * FROM cronus_hidden_stages WHERE user_id = {provider.Parameter} AND season_id = {provider.Parameter}", userID, seasonID);
+        return result;
+    }
+
+    public static List<CronusRankingAggregate> GetStageRank(int stageID, AbstractDataProvider provider)
+    {
+        var result = provider.ExecuteQuery<CronusRankingAggregate>($@"
+SELECT character_id, COUNT(*) AS count 
+FROM cronus_tracking 
+WHERE stage_id = {provider.Parameter}
+GROUP BY character_id", stageID);
+        return result;
+    }
+
+    public static List<CronusCreditInfo> GetStageCredit(int seasonID, int stageID, AbstractDataProvider provider)
+    {
+        var result = provider.ExecuteQuery<CronusCreditInfo>($@"
+SELECT cronus_credit.*, game_users.nickname AS first_user_name
+FROM cronus_credit 
+INNER JOIN game_users
+ON cronus_credit.first_user = game_users.user_id
+WHERE season_id = {provider.Parameter}
+AND stage_id = {provider.Parameter}", seasonID, stageID);
+        return result;
+    }
 }

@@ -92,5 +92,6 @@ public enum RequestType
     GetDayDungeonInfo,
     DayDungeonStart,
     DayDungeonEnd,
-    CronusInfo
+    CronusInfo,
+    CronusClearInfo
 }

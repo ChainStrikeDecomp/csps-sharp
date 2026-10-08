@@ -85,6 +85,8 @@ namespace CSPS
             DoSingleUpgrade(_provider, "AddCronusSeasonTable", AddCronusSeasonTable(_provider));
             DoSingleUpgrade(_provider, "AddCronusProgressTable", AddCronusProgressTable(_provider));
             DoSingleUpgrade(_provider, "AddCronusHiddenStageTable", AddCronusHiddenStageTable(_provider));
+            DoSingleUpgrade(_provider, "AddCronusCreditTable", AddCronusCreditTable(_provider));
+            DoSingleUpgrade(_provider, "AddCronusTrackingTable", AddCronusTrackingTable(_provider));
         }
 
         private static void DoSingleUpgrade(AbstractDataProvider _provider, string upgradeName, List<AbstractDataProvider.DataQuery> queries)
@@ -862,6 +864,35 @@ VALUES
                     {_provider.PrimaryKey("cronus_hidden_stages", "user_id", "season_id", "grade", "stage_id")},
                     {_provider.ForeignKey("cronus_hidden_stages", "user_id", "game_users", "user_id")},
                     {_provider.ForeignKey("cronus_hidden_stages", "season_id", "cronus_seasons", "id")});
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddCronusCreditTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE cronus_credit
+                    (season_id INTEGER, stage_id INTEGER, first_user INTEGER,
+                    {_provider.PrimaryKey("cronus_hidden_stages", "season_id", "stage_id")},
+                    {_provider.ForeignKey("cronus_hidden_stages", "first_user", "game_users", "user_id")},
+                    {_provider.ForeignKey("cronus_hidden_stages", "season_id", "cronus_seasons", "id")});
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddCronusTrackingTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE cronus_tracking
+                    (id {_provider.AutoIncrement}, user_id INTEGER, season_id INTEGER, character_id INTEGER, stage_id INTEGER,
+                    {_provider.ForeignKey("cronus_tracking", "user_id", "game_users", "user_id")},
+                    {_provider.ForeignKey("cronus_tracking", "season_id", "cronus_seasons", "id")});
                 ",
                 args = new object[] { }
             }
