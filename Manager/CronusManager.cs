@@ -166,7 +166,7 @@ AND stage_id = {provider.Parameter}", seasonID, stageID);
                 SeasonID = seasonID,
                 StageID = stageID,
                 FirstUser = userID
-            });
+            }, new[] { "first_user_name" });
         }
     }
 }
