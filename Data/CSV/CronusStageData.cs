@@ -14,4 +14,6 @@ public class CronusStageData
     public bool hidden;
     public int floor;
     public int firstClearReward;
+    public List<int> hiddenStages;
+    public List<int> missions;
 }

@@ -74,9 +74,22 @@ public class CronusManager
         return result;
     }
 
+    public static CronusHiddenStageInfo? GetHiddenStageProgress(long userID, int seasonID, int stageID, int grade, AbstractDataProvider provider)
+    {
+        var result = provider.ExecuteQuery<CronusHiddenStageInfo>($"SELECT * FROM cronus_hidden_stages WHERE user_id = {provider.Parameter} AND season_id = {provider.Parameter} AND grade = {provider.Parameter} AND stage_id = {provider.Parameter}", userID, seasonID, grade, stageID);
+        if (result.Count == 0) return null;
+        return result[0];
+    }
+
     public static List<CronusHiddenStageInfo> GetHiddenStageProgress(long userID, int seasonID, AbstractDataProvider provider)
     {
         var result = provider.ExecuteQuery<CronusHiddenStageInfo>($"SELECT * FROM cronus_hidden_stages WHERE user_id = {provider.Parameter} AND season_id = {provider.Parameter}", userID, seasonID);
+        return result;
+    }
+
+    public static List<CronusHiddenStageUnlockInfo> GetHiddenStageUnlocks(long userID, int seasonID, int grade, AbstractDataProvider provider)
+    {
+        var result = provider.ExecuteQuery<CronusHiddenStageUnlockInfo>($"SELECT * FROM cronus_hidden_tracking WHERE user_id = {provider.Parameter} AND season_id = {provider.Parameter} AND grade = {provider.Parameter}", userID, seasonID, grade);
         return result;
     }
 
@@ -100,5 +113,60 @@ ON cronus_credit.first_user = game_users.user_id
 WHERE season_id = {provider.Parameter}
 AND stage_id = {provider.Parameter}", seasonID, stageID);
         return result;
+    }
+
+    public static void AddCronusCharacterTracking(long userID, int seasonID, int stageID, int characterID, AbstractDataProvider provider)
+    {
+        provider.Insert("cronus_tracking", new CronusRankingInfo()
+        {
+            UserID = userID,
+            SeasonID = seasonID,
+            StageID = stageID,
+            CharacterID = characterID
+        }, new string[] { "id" });
+    }
+
+    public static void UpdateProgress(long userID, int seasonID, int grade, int floor, AbstractDataProvider provider)
+    {
+        provider.ExecuteQueryNoResult($"UPDATE cronus_progress SET best_floor = {provider.Parameter} WHERE user_id = {provider.Parameter} AND season_id = {provider.Parameter} AND grade = {provider.Parameter}", floor, userID, seasonID, grade);
+    }
+
+    public static void SetHiddenStageUnlock(long userID, int seasonID, int grade, int stageID, int unlockID, AbstractDataProvider provider)
+    {
+        provider.Insert("cronus_hidden_tracking", new CronusHiddenStageUnlockInfo()
+        {
+            UserID = userID,
+            SeasonID = seasonID,
+            Grade = grade,
+            StageID = stageID,
+            UnlockID = unlockID
+        });
+    }
+
+    public static void UnlockHiddenStage(long userID, int seasonID, int grade, int stageID, AbstractDataProvider provider)
+    {
+        provider.Insert("cronus_hidden_stages", new CronusHiddenStageInfo()
+        {
+            UserID = userID,
+            SeasonID = seasonID,
+            Grade = grade,
+            StageID = stageID,
+            State = 1,
+            MaxWave = 0,
+            Entries = 3,
+            BestTime = 0,
+            StartTime = CSPSUtil.GetShortTimestamp(),
+            EndTime = (int)CSPSUtil.ToShortTimestamp(CSPSUtil.GetMonthEndTimestamp())
+        });
+
+        if (GetStageCredit(seasonID, stageID, provider).Count == 0)
+        {
+            provider.Insert("cronus_credit", new CronusCreditInfo()
+            {
+                SeasonID = seasonID,
+                StageID = stageID,
+                FirstUser = userID
+            });
+        }
     }
 }

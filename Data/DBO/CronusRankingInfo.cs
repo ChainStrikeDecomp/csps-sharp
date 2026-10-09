@@ -8,6 +8,7 @@ namespace CSPS.Data.DBO;
 
 public class CronusRankingInfo
 {
+    public int ID { get; set; }
     public long UserID { get; set; }
     public int SeasonID { get; set; }
     public int CharacterID { get; set; }

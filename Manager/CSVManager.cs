@@ -1066,15 +1066,29 @@ namespace CSPS.Manager
                     var content = LoadCSV("Bundles/cronustower.txt");
                     foreach (var item in content)
                     {
-                        _cronusStages.Add(new()
+                        var next = new CronusStageData()
                         {
                             id = int.Parse(item[0]),
                             season = int.Parse(item[1]),
                             grade = int.Parse(item[2]),
                             hidden = int.Parse(item[3]) != 0,
                             floor = int.Parse(item[4]),
-                            firstClearReward = int.Parse(item[5])
-                        });
+                            firstClearReward = int.Parse(item[5]),
+                            hiddenStages = new()
+                            {
+                                int.Parse(item[6]),
+                                int.Parse(item[7])
+                            },
+                            missions = new()
+                        };
+
+                        foreach (var hiddenStage in next.hiddenStages)
+                        {
+                            if (hiddenStage != 0)
+                                next.missions.Add(DungeonStages[hiddenStage].rankMissionId);
+                        }
+
+                        _cronusStages.Add(next);
                     }
                 }
                 return _cronusStages;

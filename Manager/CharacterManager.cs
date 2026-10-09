@@ -131,5 +131,17 @@ namespace CSPS.Manager
         {
             provider.ExecuteQueryNoResult($"UPDATE characters SET last_dungeon_use = {provider.Parameter} WHERE uid = {provider.Parameter}", CSPSUtil.GetTimestamp(), characterID);
         }
+
+        public static void SetDiedInCronus(int characterID, int grade, AbstractDataProvider provider)
+        {
+            if (grade == 1)
+            {
+                provider.ExecuteQueryNoResult($"UPDATE characters SET died_in_cronus = true WHERE uid = {provider.Parameter}", characterID);
+            }
+            else if (grade == 2)
+            {
+                provider.ExecuteQueryNoResult($"UPDATE characters SET died_in_cronus_hard = true WHERE uid = {provider.Parameter}", characterID);
+            }
+        }
     }
 }

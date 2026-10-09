@@ -161,9 +161,22 @@ namespace CSPS.Handler
             }
 
             // calculate rank based on missions cleared
-            var clearRank = isWin ? 1 : 0;
-            clearRank += request.Data.Params.RankMissionList.Count;
-            result.DungeonClearRank = Math.Clamp(clearRank, 0, 3);
+            if (isSRank)
+            {
+                result.DungeonClearRank = 3;
+            }
+            else if (isWin)
+            {
+                result.DungeonClearRank = 1;
+                if (request.Data.Params.RankMissionList.Count > 0)
+                {
+                    result.DungeonClearRank = 2;
+                }
+            }
+            else
+            {
+                result.DungeonClearRank = 0;
+            }
 
             // TODO: check if we need to provide first clear reward
             // there's no indication of what this is supposed to be. maybe a dead feature?

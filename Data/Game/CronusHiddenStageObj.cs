@@ -17,8 +17,9 @@ public class CronusHiddenStageObj
     public int StartTime { get; set; }
     public int EndTime { get; set; }
 
-    public static CronusHiddenStageObj FromInfo(CronusHiddenStageInfo info)
+    public static CronusHiddenStageObj FromInfo(CronusHiddenStageInfo? info)
     {
+        if (info == null) return null;
         return new()
         {
             StageId = info.StageID,

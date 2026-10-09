@@ -87,6 +87,7 @@ namespace CSPS
             DoSingleUpgrade(_provider, "AddCronusHiddenStageTable", AddCronusHiddenStageTable(_provider));
             DoSingleUpgrade(_provider, "AddCronusCreditTable", AddCronusCreditTable(_provider));
             DoSingleUpgrade(_provider, "AddCronusTrackingTable", AddCronusTrackingTable(_provider));
+            DoSingleUpgrade(_provider, "AddCronusHiddenTrackingTable", AddCronusHiddenTrackingTable(_provider));
         }
 
         private static void DoSingleUpgrade(AbstractDataProvider _provider, string upgradeName, List<AbstractDataProvider.DataQuery> queries)
@@ -893,6 +894,21 @@ VALUES
                     (id {_provider.AutoIncrement}, user_id INTEGER, season_id INTEGER, character_id INTEGER, stage_id INTEGER,
                     {_provider.ForeignKey("cronus_tracking", "user_id", "game_users", "user_id")},
                     {_provider.ForeignKey("cronus_tracking", "season_id", "cronus_seasons", "id")});
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddCronusHiddenTrackingTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE cronus_hidden_tracking
+                    (user_id INTEGER, season_id INTEGER, grade INTEGER, stage_id INTEGER, unlock_id INTEGER,
+                    {_provider.PrimaryKey("cronus_hidden_tracking", "user_id", "season_id", "grade", "stage_id", "unlock_id")},
+                    {_provider.ForeignKey("cronus_hidden_tracking", "user_id", "game_users", "user_id")},
+                    {_provider.ForeignKey("cronus_hidden_tracking", "season_id", "cronus_seasons", "id")});
                 ",
                 args = new object[] { }
             }
