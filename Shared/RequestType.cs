@@ -95,5 +95,8 @@ public enum RequestType
     CronusInfo,
     CronusClearInfo,
     CronusDungeonStart,
-    CronusDungeonEnd
+    CronusDungeonEnd,
+    CronusRevive,
+    CronusHiddenDungeonStart,
+    CronusHiddenDungeonEnd
 }

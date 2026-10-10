@@ -557,7 +557,9 @@ namespace CSPS.Manager
                             additionalReward3 = int.Parse(item[44]),
                             sRankReward = int.Parse(item[45]),
                             clearMissionId = int.Parse(item[29]),
-                            rankMissionId = int.Parse(item[30])
+                            rankMissionId = int.Parse(item[30]),
+                            waveId = int.Parse(item[28]),
+                            waveReward = int.Parse(item[47])
                         };
                     }
                 }

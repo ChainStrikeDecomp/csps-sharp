@@ -21,6 +21,8 @@ public class CronusManager
                 StartTime = CSPSUtil.ToShortTimestamp(CSPSUtil.GetMonthStartTimestamp()),
                 EndTime = CSPSUtil.ToShortTimestamp(CSPSUtil.GetMonthEndTimestamp())
             }, new string[] { "id" });
+
+            provider.ExecuteQueryNoResult("UPDATE characters SET died_in_cronus = false, died_in_cronus_hard = false");
         }
     }
 
@@ -53,7 +55,6 @@ public class CronusManager
             SeasonID = seasonID,
             Grade = grade,
             BestFloor = 0,
-            ReviveCount = 0,
             NextReviveTime = 0
         });
     }
@@ -168,5 +169,15 @@ AND stage_id = {provider.Parameter}", seasonID, stageID);
                 FirstUser = userID
             }, new[] { "first_user_name" });
         }
+    }
+
+    public static void ClaimHiddenStageEntry(long userID, int seasonID, int grade, int stageID, AbstractDataProvider provider)
+    {
+        provider.ExecuteQueryNoResult($"UPDATE cronus_hidden_stages SET entries = entries - 1 WHERE user_id = {provider.Parameter} AND season_id = {provider.Parameter} AND grade = {provider.Parameter} AND stage_id = {provider.Parameter}", userID, seasonID, grade, stageID);
+    }
+
+    public static void UpdateHiddenStageWaveCount(long userID, int seasonID, int grade, int stageID, int waves, AbstractDataProvider provider)
+    {
+        provider.ExecuteQueryNoResult($"UPDATE cronus_hidden_stages SET max_wave = {provider.Parameter} WHERE user_id = {provider.Parameter} AND season_id = {provider.Parameter} AND grade = {provider.Parameter} AND stage_id = {provider.Parameter}", waves, userID, seasonID, grade, stageID);
     }
 }

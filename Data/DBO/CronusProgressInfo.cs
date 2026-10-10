@@ -12,6 +12,5 @@ public class CronusProgressInfo
     public int SeasonID { get; set; }
     public int Grade { get; set; }
     public int BestFloor { get; set; }
-    public int ReviveCount { get; set; }
     public long NextReviveTime { get; set; }
 }

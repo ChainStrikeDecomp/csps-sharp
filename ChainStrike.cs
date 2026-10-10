@@ -377,6 +377,15 @@ namespace CSPS
                     case RequestType.CronusDungeonEnd:
                         result = HandleRequestInternal(new CronusDungeonEnd(), headersJson, bodyJson, out errorCode);
                         break;
+                    case RequestType.CronusRevive:
+                        result = HandleRequestInternal(new CronusRevive(), headersJson, bodyJson, out errorCode);
+                        break;
+                    case RequestType.CronusHiddenDungeonStart:
+                        result = HandleRequestInternal(new CronusHiddenDungeonStart(), headersJson, bodyJson, out errorCode);
+                        break;
+                    case RequestType.CronusHiddenDungeonEnd:
+                        result = HandleRequestInternal(new CronusHiddenDungeonEnd(), headersJson, bodyJson, out errorCode);
+                        break;
                     default:
                         result = JsonConvert.SerializeObject(new AbstractResponse<ErrorResponse>()
                         {

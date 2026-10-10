@@ -143,5 +143,18 @@ namespace CSPS.Manager
                 provider.ExecuteQueryNoResult($"UPDATE characters SET died_in_cronus_hard = true WHERE uid = {provider.Parameter}", characterID);
             }
         }
+
+        public static void ReviveCronus(long userID, int seasonID, int grade, AbstractDataProvider provider)
+        {
+            if (grade == 1)
+            {
+                provider.ExecuteQueryNoResult($"UPDATE characters SET died_in_cronus = false WHERE owner_id = {provider.Parameter}", userID);
+            }
+            else if (grade == 2)
+            {
+                provider.ExecuteQueryNoResult($"UPDATE characters SET died_in_cronus_hard = false WHERE owner_id = {provider.Parameter}", userID);
+            }
+            provider.ExecuteQueryNoResult($"UPDATE cronus_progress SET next_revive_time = {provider.Parameter} WHERE user_id = {provider.Parameter} AND season_id = {provider.Parameter} AND grade = {provider.Parameter}", CSPSUtil.ToShortTimestamp(CSPSUtil.GetTomorrowTimestamp()), userID, seasonID, grade);
+        }
     }
 }

@@ -24,14 +24,14 @@ public class CronusRecordObj
             Grade = grade,
             PrevSeasonBestFloor = 0,
             TotalBestFloor = best,
-            ReviveCount = 0,
+            ReviveCount = 1,
             NextReviveChargeTime = 0
         };
 
         if (current != null)
         {
             record.SeasonBestFloor = current.BestFloor;
-            record.ReviveCount = current.ReviveCount;
+            record.ReviveCount = current.NextReviveTime < CSPSUtil.GetShortTimestamp() ? 1 : 0;
             record.NextReviveChargeTime = current.NextReviveTime;
         }
 

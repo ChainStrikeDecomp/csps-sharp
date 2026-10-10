@@ -248,8 +248,8 @@ namespace CSPS.Handler
             }
 
             // event dungeon wave rewards.
-            var waveClearCount = Math.Clamp(request.Data.Params.WaveClearCount, 1, 15);
-            var waveRewards = CSVManager.WaveRewards[((int)DateTime.UtcNow.DayOfWeek, waveClearCount)];
+            var waveClearCount = Math.Clamp(request.Data.Params.WaveClearCount, 0, 15);
+            var waveRewards = CSVManager.WaveRewards[(stageDetails.waveId, waveClearCount)];
             if (waveRewards.firstReward != 0)
             {
                 var rewardDetail = CSVManager.Rewards.Where(x => x.id == waveRewards.firstReward).ToList();

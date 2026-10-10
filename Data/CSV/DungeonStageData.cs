@@ -29,4 +29,6 @@ public class DungeonStageData
     public int sRankReward;
     public int rankMissionId;
     public int clearMissionId;
+    public int waveId;
+    public int waveReward;
 }
