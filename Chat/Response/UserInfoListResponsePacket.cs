@@ -12,7 +12,7 @@ namespace CSPS.Chat.Response;
 
 public class UserInfoListResponsePacket : AbstractResponsePacket
 {
-    public override int Length { get; } = 24;
+    public override int Length { get; set; } = 24;
     public override PACKET_ID Type { get; } = PACKET_ID.USER_INFO_LIST_RES;
 
     private List<ChatUserInfo> users;

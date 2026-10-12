@@ -11,7 +11,7 @@ namespace CSPS.Chat.Response;
 
 public class LoginResponseV2Packet : AbstractResponsePacket
 {
-    public override int Length { get; } = 24;
+    public override int Length { get; set; } = 24;
     public override PACKET_ID Type { get; } = PACKET_ID.LOGIN_V2_RES;
 
     public override string ToString(PlayerContext ctx) => $"Login(User: {ctx.nickname})";

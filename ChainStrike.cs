@@ -49,7 +49,7 @@ namespace CSPS
 
         public static ChainStrike Instance;
 
-        private JsonSerializerSettings serializer = new JsonSerializerSettings
+        public static JsonSerializerSettings serializer = new JsonSerializerSettings
         {
             ContractResolver = new DefaultContractResolver
             {

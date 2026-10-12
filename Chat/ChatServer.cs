@@ -2,6 +2,8 @@
 using CSPS.Chat.Request;
 using CSPS.Chat.Response;
 using CSPS.Manager;
+using GenHTTP.Api.Protocol;
+using GenHTTP.Engine.Shared.Types;
 using System;
 using System.Buffers.Binary;
 using System.Collections.Concurrent;
@@ -50,7 +52,7 @@ public class ChatServer
         var messageBuffer = new byte[4096];
 
         // player starts in channel 0 (= no channel)
-        var ctx = new PlayerContext();
+        var ctx = new PlayerContext() { client = client };
 
         lock (channelList[0])
         {
@@ -88,16 +90,22 @@ public class ChatServer
             catch (OperationCanceledException)
             {
                 // pass
-                Console.WriteLine("ChatServer :: Client disconnect.");
             }
-
-            if (ctx.authenticated)
+            catch (Exception ex)
             {
-                lock (channelList[ctx.channel])
+                Console.WriteLine($"ChatServer :: Client Error ({ex})");
+            }
+            finally
+            {
+                Console.WriteLine("ChatServer :: Client disconnect.");
+                if (ctx.authenticated)
                 {
-                    channelList[ctx.channel].Remove(ctx);
+                    lock (channelList[ctx.channel])
+                    {
+                        channelList[ctx.channel].Remove(ctx);
+                    }
+                    userList.Remove(ctx.playerID, out _);
                 }
-                userList.Remove(ctx.playerID, out _);
             }
         }
     }
@@ -162,6 +170,66 @@ public class ChatServer
                 {
                     return new PingPacket();
                 }
+            case PACKET_ID.GROUP_CHANGE_REQ:
+                {
+                    var packet = new ChannelChangeRequestPacket(data);
+
+                    channelList.TryAdd(packet.channel, new());
+
+                    lock (channelList[ctx.channel])
+                    {
+                        channelList[ctx.channel].Remove(ctx);
+                    }
+
+                    ctx.channel = packet.channel;
+
+                    lock (channelList[ctx.channel])
+                    {
+                        channelList[ctx.channel].Add(ctx);
+                    }
+
+                    return new ChannelChangeResponsePacket();
+                }
+            case PACKET_ID.GUILD_NUM_CHANGE_REQ:
+                {
+                    var packet = new GuildChannelChangeRequestPacket(data);
+
+                    // TODO: handle guild channels.
+
+                    return new GuildChannelChangeResponsePacket();
+                }
+            case PACKET_ID.USER_CHAT_REQ:
+                {
+                    var packet = new UserChatRequestPacket(data);
+
+                    if (!string.IsNullOrEmpty(packet.message.Message))
+                    {
+                        var nickname = string.IsNullOrEmpty(ctx.nickname) ? packet.message.Nickname : ctx.nickname;
+
+                        if (packet.message.ChatType == CHAT_TYPE.NORMAL)
+                        {
+                            var notify = new UserChatNotifyPacket(packet.message, ctx.playerID, nickname);
+
+                            List<PlayerContext> notifyPlayers = new();
+                            lock (channelList[ctx.channel])
+                            {
+                                foreach (var player in channelList[ctx.channel])
+                                {
+                                    notifyPlayers.Add(player);
+                                }
+                            }
+
+                            foreach (var player in channelList[ctx.channel])
+                            {
+                                // no 'using' here so the stream does not get disposed.
+                                NetworkStream stream = player.client.GetStream();
+                                await stream.WriteAsync(notify.WriteData(ctx), 0, notify.Length);
+                            }
+                        }
+                    }
+
+                    return new UserChatResponsePacket();
+                }
             default:
                 return CreateErrorPacket(CHAT_ID_ERROR.ERROR_INVALID_SERVER_ID, ctx);
         }
@@ -190,6 +258,7 @@ public class ChatServer
         public long playerID;
         public string nickname;
         public int channel;
+        public TcpClient client;
         public int language = 6;
         public int guildID = 0;
         public bool authenticated = false;

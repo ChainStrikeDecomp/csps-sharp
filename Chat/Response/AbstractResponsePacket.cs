@@ -11,7 +11,7 @@ namespace CSPS.Chat.Response;
 
 public class AbstractResponsePacket
 {
-    public virtual int Length { get; }
+    public virtual int Length { get; set; }
     public virtual PACKET_ID Type { get; }
 
     public virtual string ToString(PlayerContext ctx) => this.GetType().Name;

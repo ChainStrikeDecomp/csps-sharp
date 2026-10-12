@@ -44,7 +44,8 @@ namespace CSPS
             Console.WriteLine($"Initialized ChainStrike service using {providerType} provider.");
 
             // spawn chat server
-            _ = Task.Run(ChatServer.RunChatServer);
+            if (ConfigurationManager.AppSettings.Get("ChatServer") == "enabled")
+                _ = Task.Run(ChatServer.RunChatServer);
 
             var patch = provider.ExecuteQuery<ServerPatch>("SELECT * FROM server_patch WHERE id IN (SELECT MAX(id) FROM server_patch);")[0].PatchVersion;
 
@@ -76,12 +77,12 @@ namespace CSPS
                 case "LOCAL":
                     instance.SetLocalKey(authenticationKey);
                     instance.SetSecretKey(gameKey);
-                    instance.SetChatKey(gameKey);
+                    instance.SetChatKey(chatKey);
                     break;
                 case "PRE_SHARED_KEY":
                     instance.SetAuthServerKey(authenticationKey);
                     instance.SetSecretKey(gameKey);
-                    instance.SetChatKey(gameKey);
+                    instance.SetChatKey(chatKey);
                     break;
                 default:
                     throw new NotImplementedException($"Unsupported value for AuthenticationProvider: {authenticationType}");
@@ -262,16 +263,6 @@ namespace CSPS
 
     public class ChatHandler : IHandler
     {
-        private JsonSerializerSettings serializer = new JsonSerializerSettings
-        {
-            ContractResolver = new DefaultContractResolver
-            {
-                NamingStrategy = new CustomSnakeCaseStrategy()
-            },
-            Formatting = Formatting.None,
-            NullValueHandling = NullValueHandling.Ignore
-        };
-
         public async ValueTask<IResponse?> HandleAsync(IRequest request)
         {
             string response = "{}";
@@ -279,10 +270,10 @@ namespace CSPS
             switch (request.Target.GetRemaining().ToString())
             {
                 case "/show_user_guild_chat.php":
-                    response = JsonConvert.SerializeObject(new ChatHistory() { MessageList = new() }, serializer);
+                    response = JsonConvert.SerializeObject(new ChatHistory() { MessageList = new() }, ChainStrike.serializer);
                     break;
                 case "/show_user_whisper_last_count.php":
-                    response = JsonConvert.SerializeObject(new WhisperHistory() { Info = new() }, serializer);
+                    response = JsonConvert.SerializeObject(new WhisperHistory() { Info = new() }, ChainStrike.serializer);
                     break;
                 default:
                     return request.Respond().Status(404, "No such chat endpoint").Build();
@@ -304,16 +295,6 @@ namespace CSPS
 
     public class AuthHandler : IHandler
     {
-        private JsonSerializerSettings serializer = new JsonSerializerSettings
-        {
-            ContractResolver = new DefaultContractResolver
-            {
-                NamingStrategy = new CustomSnakeCaseStrategy()
-            },
-            Formatting = Formatting.None,
-            NullValueHandling = NullValueHandling.Ignore
-        };
-
         private List<int> providers;
         private AbstractDataProvider database;
         private static readonly HttpClient Http = new HttpClient();
@@ -332,13 +313,13 @@ namespace CSPS
             switch (request.Target.GetRemaining().ToString())
             {
                 case "/checkMaintenance":
-                    response = JsonConvert.SerializeObject(new CheckMaintenanceInfo() { MaintenanceList = new(), IdentityProviderList = providers }, serializer);
+                    response = JsonConvert.SerializeObject(new CheckMaintenanceInfo() { MaintenanceList = new(), IdentityProviderList = providers }, ChainStrike.serializer);
                     break;
                 case "/signIn":
                     {
                         using var reader = new StreamReader(request.Content);
                         var text = await reader.ReadToEndAsync();
-                        var body = JsonConvert.DeserializeObject<SignInRequest>(text, serializer);
+                        var body = JsonConvert.DeserializeObject<SignInRequest>(text, ChainStrike.serializer);
 
                         if (!providers.Contains(body.ProviderType))
                         {
@@ -362,7 +343,7 @@ namespace CSPS
                                 PlayerName = "Internal",
                                 ProviderType = body.ProviderType,
                                 ProviderUser = $"{body.ProviderType}::Internal_Local::{userId}"
-                            }, serializer);
+                            }, ChainStrike.serializer);
                         }
                         else if (body.ProviderType == AuthConstants.PROVIDER_UNITY)
                         {
@@ -415,7 +396,7 @@ namespace CSPS
                                 PlayerName = "Internal",
                                 ProviderType = body.ProviderType,
                                 ProviderUser = $"{body.ProviderType}::Provider::{hiveUser.ProviderID}"
-                            }, serializer);
+                            }, ChainStrike.serializer);
                         }
                         else
                         {
