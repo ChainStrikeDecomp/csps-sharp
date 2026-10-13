@@ -8,7 +8,7 @@ namespace CSPS.Data.DBO;
 
 public class CostumeInfo
 {
-    public int OwnerID { get; set; }
+    public long OwnerID { get; set; }
     public int UID { get; set; }
     public int ID { get; set; }
     public int StatType { get; set; }

@@ -13,6 +13,7 @@ public class MagicShopSlotInfo
     public int RewardType { get; set; }
     public int RewardID { get; set; }
     public int RewardValue { get; set; }
+    public bool Purchased { get; set; }
 }
 
 public class MagicShopEquipmentInfo

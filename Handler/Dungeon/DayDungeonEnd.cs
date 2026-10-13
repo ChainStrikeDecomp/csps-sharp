@@ -73,11 +73,12 @@ namespace CSPS.Handler
             var isSRank = rankMissions.All(x => request.Data.Params.RankMissionList.Contains(x.type));
 
             // grant exp to characters which participated, based on win or lose
+            var boosted = UserManager.GetActiveBoosts(request.Token.User_Id, provider).Any(x => x.BoostType == 1);
             var characterExpGain = isWin ? stageDetails.winCharacterExp : stageDetails.loseCharacterExp;
             characterExpGain = characterExpGain / request.Data.Params.CharUidList.Count;
             foreach (var uid in request.Data.Params.CharUidList)
             {
-                var character = CSPSUtil.GrantCharacterExperience(uid, characterExpGain, provider);
+                var character = CSPSUtil.GrantCharacterExperience(uid, characterExpGain, boosted, provider);
                 CharacterManager.UpdateDailyDungeonUse(uid, provider);
                 result.StageCharList.Add(character);
             }

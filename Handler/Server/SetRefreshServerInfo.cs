@@ -13,10 +13,12 @@ namespace CSPS.Handler
             var dungeonLimits = DungeonManager.GetDungeonLimitsByUserID(request.Token.User_Id, provider);
             var worldBossData = WorldBossManager.GetAttackInfo(provider);
 
+            UserManager.RefreshShopPurchaseLimits(request.Token.User_Id, provider);
+
             var response = new SetRefreshServerInfoResponse()
             {
                 DungeonEnterLimitList = new(),
-                ShopList = new(), // TODO: implementation?
+                ShopList = ShopObj.FromInfo(UserManager.GetShopPurchases(request.Token.User_Id, provider)),
                 WorldBossAttackInfo = worldBossData.EndTime == 0 ? null : new()
                 {
                     Season = worldBossData.Id,

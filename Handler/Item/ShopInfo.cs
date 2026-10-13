@@ -1,4 +1,5 @@
 using CSPS.Data.DBO;
+using CSPS.Data.Game;
 using CSPS.Data.Request;
 using CSPS.Data.Response;
 using CSPS.Manager;
@@ -12,9 +13,11 @@ namespace CSPS.Handler
         {
             var result = new ShopInfoResponse();
 
+            UserManager.RefreshShopPurchaseLimits(request.Token.User_Id, provider);
+
             var magicShopData = UserManager.GetMagicShopData(request.Token.User_Id, provider);
 
-            result.ShopList = new();
+            result.ShopList = ShopObj.FromInfo(UserManager.GetShopPurchases(request.Token.User_Id, provider));
             result.MagicShop = new() { NextUpdateTime = magicShopData.UpdateTime, OpenSlotCount = magicShopData.SlotCount };
 
             return new()

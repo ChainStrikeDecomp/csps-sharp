@@ -81,5 +81,6 @@ public class ItemConstants
     public static List<int> EQUIPMENT_PURCHASE_COST = [2800, 6720, 13720, 34440, 68880, 137840];
     public static List<float> EQUIPMENT_PURCHASE_MULTI = [1.0f, 1.25f, 1.5f, 2.0f, 3.0f, 4.0f];
 
-    public static List<int> CHARACTER_PURCHASE_COST = [2500, 12000];
+    public static List<int> CHARACTER_PURCHASE_TYPE = [GOODS_GOLD, GOODS_GOLD, GOODS_ELYON, GOODS_ELYON, GOODS_ELYON];
+    public static List<int> CHARACTER_PURCHASE_COST = [2500, 12000, 80, 750, 2500];
 }

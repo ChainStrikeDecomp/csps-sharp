@@ -70,7 +70,7 @@ namespace CSPS.Handler
             ItemManager.SubtractTotalGold(request.Token.User_Id, totalGold, provider);
 
             // grant experience/levels
-            result.Char = CSPSUtil.GrantCharacterExperience(request.Data.Params.Uid, totalExp, provider);
+            result.Char = CSPSUtil.GrantCharacterExperience(request.Data.Params.Uid, totalExp, false, provider);
 
             QuestManager.AddQuestProgressWithType(
                 request.Token.User_Id, itemCounts.Sum(x => x.Value), provider,

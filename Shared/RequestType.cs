@@ -100,5 +100,8 @@ public enum RequestType
     CronusHiddenDungeonStart,
     CronusHiddenDungeonEnd,
     ShopInfo,
-    MagicShopInfo
+    MagicShopInfo,
+    MagicShopSlotExpansion,
+    MagicShopBuy,
+    ShopBuy
 }

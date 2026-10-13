@@ -1,3 +1,4 @@
+using CSPS.Data.CSV;
 using CSPS.Data.DBO;
 using CSPS.Data.Game;
 using CSPS.Manager;
@@ -33,6 +34,22 @@ namespace CSPS
 
         public static long GetMonthStartTimestamp() => (new DateTime(DateTime.UtcNow.Year, DateTime.UtcNow.Month, 1) - DateTime.UnixEpoch).Ticks;
         public static long GetMonthEndTimestamp() => (new DateTime(DateTime.UtcNow.AddMonths(1).Year, DateTime.UtcNow.AddMonths(1).Month, 1) - DateTime.UnixEpoch).Ticks - 1;
+
+        public static long GetNextWeekTimestamp()
+        {
+            int daysUntilNextSunday = ((int)DayOfWeek.Sunday - (int)DateTime.UtcNow.DayOfWeek + 7) % 7;
+            if (daysUntilNextSunday == 0) daysUntilNextSunday = 7;
+
+            return (DateTime.UtcNow.AddDays(daysUntilNextSunday) - DateTime.UnixEpoch).Ticks;
+        }
+
+        public static long GetFourthWeekTimestamp()
+        {
+            int daysUntilNextSunday = ((int)DayOfWeek.Sunday - (int)DateTime.UtcNow.DayOfWeek + 7) % 7;
+            if (daysUntilNextSunday == 0) daysUntilNextSunday = 7;
+
+            return (DateTime.UtcNow.AddDays(daysUntilNextSunday).AddDays(21) - DateTime.UnixEpoch).Ticks;
+        }
 
         public static int GetShortTimestamp() => (int)DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
@@ -111,7 +128,7 @@ namespace CSPS
             {
                 result.Add(new()
                 {
-                    BoosterType = booster.BoosterType,
+                    BoosterType = booster.BoostType,
                     StartTime = booster.StartTime,
                     EndTime = booster.EndTime
                 });
@@ -124,11 +141,13 @@ namespace CSPS
             return timestamp / TimeSpan.TicksPerSecond;
         }
 
-        public static CharacterObj GrantCharacterExperience(int characterID, int experience, AbstractDataProvider provider)
+        public static CharacterObj GrantCharacterExperience(int characterID, int experience, bool boosted, AbstractDataProvider provider)
         {
             var character = CharacterManager.GetCharacterByID(characterID, provider);
             var characterDetails = CSVManager.Characters[character.ID];
             var experienceDetails = CSVManager.CharacterLevels.First(x => x.grade == characterDetails.currentGrade && x.level == character.Level);
+
+            if (boosted) experience *= 2;
 
             // increase the character's level each time they reach an exp threshold.
             character.Experience += experience;
@@ -172,6 +191,18 @@ namespace CSPS
                 5 => character.Skill6Level,
                 6 => character.Skill7Level,
                 _ => 0
+            };
+        }
+
+        public static long GetShopRenewalTimestamp(PurchaseLimitType limit)
+        {
+            return limit switch
+            {
+                PurchaseLimitType.DAILY => GetTomorrowTimestamp(),
+                PurchaseLimitType.WEEKLY => GetNextWeekTimestamp(),
+                PurchaseLimitType.MONTHLY => GetMonthEndTimestamp(),
+                PurchaseLimitType.WEEKLY_4 => GetFourthWeekTimestamp(),
+                _ => long.MaxValue
             };
         }
     }

@@ -392,6 +392,15 @@ namespace CSPS
                     case RequestType.MagicShopInfo:
                         result = HandleRequestInternal(new Handler.MagicShopInfo(), headersJson, bodyJson, out errorCode);
                         break;
+                    case RequestType.MagicShopSlotExpansion:
+                        result = HandleRequestInternal(new MagicShopSlotExpansion(), headersJson, bodyJson, out errorCode);
+                        break;
+                    case RequestType.MagicShopBuy:
+                        result = HandleRequestInternal(new MagicShopBuy(), headersJson, bodyJson, out errorCode);
+                        break;
+                    case RequestType.ShopBuy:
+                        result = HandleRequestInternal(new ShopBuy(), headersJson, bodyJson, out errorCode);
+                        break;
                     default:
                         result = JsonConvert.SerializeObject(new AbstractResponse<ErrorResponse>()
                         {

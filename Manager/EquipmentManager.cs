@@ -84,9 +84,46 @@ WHERE character_equipment.character_id = {provider.Parameter}", characterID);
             var insertedEquipment = provider.Insert("equipment", equipment, skipColumns);
 
             var affixCount = CSPSUtil.GetRandomItem(equipmentData.Rates, x => x.weight).count;
-            for (var index = 0; index < affixCount; index++) 
+            for (var index = 0; index < affixCount; index++)
             {
                 CreateEquipmentSubProperty(insertedEquipment.UID, index, equipmentData.PropertyOptions, provider);
+            }
+
+            return insertedEquipment.UID;
+        }
+
+        public static int CreateEquipment(long userID, EquipmentInfo equipmentTemplate, AbstractDataProvider provider)
+        {
+            var equipmentData = CSVManager.Equipment[equipmentTemplate.ID];
+            var timestamp = CSPSUtil.GetTimestamp();
+
+            var skipColumns = new[] { "uid", "use_char_uid", "sub_opt_type_list", "sub_opt_value_list" };
+
+            var equipment = new EquipmentInfo()
+            {
+                OwnerID = userID,
+                ID = equipmentTemplate.ID,
+                Type = equipmentData.slot,
+                Grade = equipmentData.grade,
+                MainOptType = equipmentData.mainStat,
+                MainOptValue = equipmentData.mainValue,
+                PrefixOptType = equipmentTemplate.PrefixOptType,
+                PrefixOptValue = equipmentTemplate.PrefixOptValue,
+                InsertTime = timestamp
+            };
+
+            var insertedEquipment = provider.Insert("equipment", equipment, skipColumns);
+
+            for (var index = 0; index < equipmentTemplate.SubOptTypeList.Count; index++)
+            {
+                var property = new EquipmentSubPropertyInfo()
+                {
+                    EquipmentUID = insertedEquipment.UID,
+                    Slot = index,
+                    OptType = equipmentTemplate.SubOptTypeList[index],
+                    OptValue = equipmentTemplate.SubOptValueList[index]
+                };
+                provider.Insert("equipment_subs", property);
             }
 
             return insertedEquipment.UID;
@@ -206,6 +243,21 @@ WHERE uid = {provider.Parameter}", costumeID);
             var result = provider.ExecuteQuery<CharacterCostumeInfo>($"SELECT * FROM character_costume WHERE costume_id = {provider.Parameter}", costumeId);
             if (result.Count == 0) return null;
             return result[0];
+        }
+
+        public static CostumeInfo CreateCostume(long userID, int costumeID, AbstractDataProvider provider)
+        {
+            return provider.Insert("costumes", new CostumeInfo() 
+            {
+                OwnerID = userID,
+                ID = costumeID,
+                StatType = 1,
+                EquippedCharacterID = 0,
+                ChangeCount = 0,
+                Visible = 0,
+                Locked = false,
+                InsertTime = CSPSUtil.GetTimestamp()
+            }, new string[] { "uid" });
         }
 
         public static void InstallCharacterCostume(int characterId, int costumeId, AbstractDataProvider provider)

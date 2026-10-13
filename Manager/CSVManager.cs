@@ -1098,6 +1098,103 @@ namespace CSPS.Manager
             }
         }
 
+        private static Dictionary<int, MagicShopUnlockData> _magicShopUnlocks = null;
+        public static Dictionary<int, MagicShopUnlockData> MagicShopUnlocks
+        {
+            get
+            {
+                if (_magicShopUnlocks == null)
+                {
+                    _magicShopUnlocks = new();
+                    var content = LoadCSV("Bundles/magic_shop_unlockprice.txt");
+                    foreach (var item in content)
+                    {
+                        _magicShopUnlocks[int.Parse(item[0])] = new()
+                        {
+                            slot = int.Parse(item[0]),
+                            goodsType = int.Parse(item[1]),
+                            cost = int.Parse(item[2])
+                        };
+                    }
+                }
+                return _magicShopUnlocks;
+            }
+        }
+
+        private static Dictionary<int, ShopData> _shopData = null;
+        public static Dictionary<int, ShopData> ShopDetails
+        {
+            get
+            {
+                if (_shopData == null)
+                {
+                    _shopData = new();
+                    var content = LoadCSV("Bundles/shop.txt");
+                    foreach (var item in content)
+                    {
+                        _shopData[int.Parse(item[0])] = new()
+                        {
+                            id = int.Parse(item[0]),
+                            type = int.Parse(item[1]),
+                            package = int.Parse(item[5]),
+                            priceType = int.Parse(item[15]),
+                            priceValue = double.Parse(item[16]),
+                            purchaseLimit = ShopData.LimitFromNumber(int.Parse(item[17])),
+                            purchaseCount = int.Parse(item[18]),
+                            sendMail = int.Parse(item[19]) != 0
+                        };
+                    }
+                }
+                return _shopData;
+            }
+        }
+
+        private static Dictionary<int, BoostItemData> _boostData = null;
+        public static Dictionary<int, BoostItemData> BoostData
+        {
+            get
+            {
+                if (_boostData == null)
+                {
+                    _boostData = new();
+                    var content = LoadCSV("Bundles/item_boost.txt");
+                    foreach (var item in content)
+                    {
+                        _boostData[int.Parse(item[0])] = new()
+                        {
+                            id = int.Parse(item[0]),
+                            type = int.Parse(item[1]),
+                            duration = int.Parse(item[3])
+                        };
+                    }
+                }
+                return _boostData;
+            }
+        }
+
+        private static Dictionary<int, ItemData> _itemData = null;
+        public static Dictionary<int, ItemData> ItemDetails
+        {
+            get
+            {
+                if (_itemData == null)
+                {
+                    _itemData = new();
+                    var content = LoadCSV("Bundles/item.txt");
+                    foreach (var item in content)
+                    {
+                        _itemData[int.Parse(item[0])] = new()
+                        {
+                            id = int.Parse(item[0]),
+                            type = Enum.Parse<ItemType>(item[1]),
+                            package = int.Parse(item[7]),
+                        };
+                    }
+                }
+                return _itemData;
+            }
+        }
+
         private static List<List<string>> LoadCSV(string filename)
         {
             var result = new List<List<string>>();

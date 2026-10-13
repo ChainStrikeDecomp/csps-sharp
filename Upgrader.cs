@@ -78,6 +78,8 @@ namespace CSPS
             DoSingleUpgrade(_provider, "AddPlayerMagicShopEquipmentTable", AddPlayerMagicShopEquipmentTable(_provider));
             DoSingleUpgrade(_provider, "AddPlayerBoostsTable", AddPlayerBoostsTable(_provider));
 
+            DoSingleUpgrade(_provider, "AddPlayerShopPurchaseTable", AddPlayerShopPurchaseTable(_provider));
+
             DoSingleUpgrade(_provider, "AddServerHotTimeEventTable", AddServerHotTimeEventTable(_provider));
             DoSingleUpgrade(_provider, "AddWorldBossSeasonTable", AddWorldBossSeasonTable(_provider));
             DoSingleUpgrade(_provider, "AddWorldBossBansTable", AddWorldBossBansTable(_provider));
@@ -764,7 +766,7 @@ VALUES
             {
                 query = $@"
                     CREATE TABLE magic_shop_slots
-                    (user_id INTEGER, slot_number INTEGER, reward_type INTEGER, reward_id INTEGER, reward_value INTEGER,
+                    (user_id INTEGER, slot_number INTEGER, reward_type INTEGER, reward_id INTEGER, reward_value INTEGER, purchased BOOLEAN,
                     {_provider.PrimaryKey("magic_shop_slots", "user_id", "slot_number")},
                     {_provider.ForeignKey("magic_shop_slots", "user_id", "game_users", "user_id")});
                 ",
@@ -792,8 +794,23 @@ VALUES
             {
                 query = $@"
                     CREATE TABLE player_boosts
-                    (id {_provider.AutoIncrement}, user_id INTEGER, boost_type INTEGER, start_time INTEGER, end_time INTEGER,
+                    (user_id INTEGER, boost_type INTEGER, start_time INTEGER, end_time INTEGER,
+                    {_provider.PrimaryKey("player_boosts", "user_id", "boost_type")},
                     {_provider.ForeignKey("player_boosts", "user_id", "game_users", "user_id")});
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddPlayerShopPurchaseTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE shop_purchases
+                    (user_id INTEGER, shop_id INTEGER, purchase_count INTEGER, purchase_time INTEGER, renewal_time INTEGER,
+                    {_provider.PrimaryKey("shop_purchases", "user_id", "shop_id")},
+                    {_provider.ForeignKey("shop_purchases", "user_id", "game_users", "user_id")});
                 ",
                 args = new object[] { }
             }

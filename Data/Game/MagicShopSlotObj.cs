@@ -42,7 +42,7 @@ public class MagicShopSlotObj
             var result = new MagicShopSlotObj()
             {
                 SlotNumber = info.SlotNumber + 1,
-                Type = info.RewardType,
+                Type = info.Purchased ? 0 : info.RewardType,
                 RewardID = info.RewardID,
                 RewardValue = info.RewardValue,
                 GoodsType = ItemConstants.GOODS_GOLD,
@@ -51,6 +51,7 @@ public class MagicShopSlotObj
                 {
                     OwnerID = info.UserID,
                     UID = 0,
+                    ID = info.RewardID,
                     Type = equipmentData.type,
                     Grade = equipmentData.grade,
                     UseCharUID = 0,
@@ -90,10 +91,10 @@ public class MagicShopSlotObj
             return new()
             {
                 SlotNumber = info.SlotNumber + 1,
-                Type = info.RewardType,
+                Type = info.Purchased ? 0 : info.RewardType,
                 RewardID = info.RewardID,
                 RewardValue = info.RewardValue,
-                GoodsType = ItemConstants.GOODS_GOLD,
+                GoodsType = ItemConstants.CHARACTER_PURCHASE_TYPE[characterData.currentGrade - 1],
                 GoodsPrice = ItemConstants.CHARACTER_PURCHASE_COST[characterData.currentGrade - 1],
                 Equipment = null
             };
@@ -104,7 +105,7 @@ public class MagicShopSlotObj
             return new()
             {
                 SlotNumber = info.SlotNumber + 1,
-                Type = info.RewardType,
+                Type = info.Purchased ? 0 : info.RewardType,
                 RewardID = info.RewardID,
                 RewardValue = info.RewardValue,
                 GoodsType = ItemConstants.GOODS_GOLD,

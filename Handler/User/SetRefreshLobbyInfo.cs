@@ -1,4 +1,5 @@
 ﻿using CSPS.Data.DBO;
+using CSPS.Data.Game;
 using CSPS.Data.Request;
 using CSPS.Data.Response;
 using CSPS.Manager;
@@ -64,6 +65,8 @@ namespace CSPS.Handler
                 UserManager.AddRewardToMailbox(request.Token.User_Id, nextReward, ItemConstants.MAIL_TYPE_ATTENDANCE, provider, description: rewardData.desc, limit: limit);
             }
 
+            UserManager.RefreshShopPurchaseLimits(request.Token.User_Id, provider);
+
             var response = new SetRefreshLobbyInfoResponse()
             {
                 MailCount = UserManager.GetMailCount(request.Token.User_Id, provider),
@@ -81,7 +84,7 @@ namespace CSPS.Handler
                     OpenSlotCount = magicShopData.SlotCount,
                     NextUpdateTime = magicShopData.UpdateTime
                 },
-                ShopList = new(), // TODO: implementation?
+                ShopList = ShopObj.FromInfo(UserManager.GetShopPurchases(request.Token.User_Id, provider)),
                 GmsHotTimeEventList = new(),
                 BoosterList = new(),
                 EventGoodsType = ServiceManager.GetCurrentEventGoodsType(provider),
