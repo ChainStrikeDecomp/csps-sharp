@@ -76,6 +76,22 @@ namespace CSPS
             {
                 goodsName = "friendship_point";
             }
+            else if (itemID == ItemConstants.GOODS_MORIA_PIECE)
+            {
+                goodsName = "moria_piece";
+            }
+            else if (itemID == ItemConstants.GOODS_KIRKE_PIECE)
+            {
+                goodsName = "kirke_piece";
+            }
+            else if (itemID == ItemConstants.GOODS_LEGEND_MORIA_PIECE)
+            {
+                goodsName = "legend_moria_piece";
+            }
+            else if (itemID == ItemConstants.GOODS_EVENT_CASH)
+            {
+                goodsName = "event_goods";
+            }
 
             return goodsName;
         }
@@ -202,7 +218,7 @@ namespace CSPS
                 PurchaseLimitType.WEEKLY => GetNextWeekTimestamp(),
                 PurchaseLimitType.MONTHLY => GetMonthEndTimestamp(),
                 PurchaseLimitType.WEEKLY_4 => GetFourthWeekTimestamp(),
-                _ => long.MaxValue
+                _ => 0
             };
         }
     }

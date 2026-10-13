@@ -37,11 +37,5 @@ namespace CSPS.Manager
             var result = provider.ExecuteQuery<HotTimeEventInfo>($"SELECT * FROM server_hot_time_events WHERE start_time <= {provider.Parameter} AND end_time >= {provider.Parameter}", timestamp, timestamp);
             return result;
         }
-
-        public static int GetCurrentEventGoodsType(AbstractDataProvider provider)
-        {
-            // TODO: come from server configuration options
-            return 0;
-        }
     }
 }

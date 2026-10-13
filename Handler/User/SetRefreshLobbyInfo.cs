@@ -87,7 +87,7 @@ namespace CSPS.Handler
                 ShopList = ShopObj.FromInfo(UserManager.GetShopPurchases(request.Token.User_Id, provider)),
                 GmsHotTimeEventList = new(),
                 BoosterList = new(),
-                EventGoodsType = ServiceManager.GetCurrentEventGoodsType(provider),
+                EventGoodsType = ItemManager.GetGoodsByUserID(request.Token.User_Id, provider).EventGoodsType,
                 WorldBossAttackInfo = worldBossData.EndTime == 0 ? null : new()
                 {
                     Season = worldBossData.Id,

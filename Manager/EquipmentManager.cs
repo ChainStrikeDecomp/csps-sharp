@@ -252,12 +252,11 @@ WHERE uid = {provider.Parameter}", costumeID);
                 OwnerID = userID,
                 ID = costumeID,
                 StatType = 1,
-                EquippedCharacterID = 0,
                 ChangeCount = 0,
                 Visible = 0,
                 Locked = false,
                 InsertTime = CSPSUtil.GetTimestamp()
-            }, new string[] { "uid" });
+            }, new string[] { "uid", "equipped_character_id" });
         }
 
         public static void InstallCharacterCostume(int characterId, int costumeId, AbstractDataProvider provider)

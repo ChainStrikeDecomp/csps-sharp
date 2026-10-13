@@ -843,7 +843,7 @@ WHERE owner_id = {provider.Parameter}", userID);
 
         public static void RefreshShopPurchaseLimits(long userID, AbstractDataProvider provider)
         {
-            provider.ExecuteQueryNoResult($"UPDATE shop_purchases SET purchase_count = 0, renewal_time = 0 WHERE user_id = {provider.Parameter} AND renewal_time < {provider.Parameter}", userID, CSPSUtil.GetTimestamp());
+            provider.ExecuteQueryNoResult($"UPDATE shop_purchases SET purchase_count = 0, renewal_time = 0 WHERE user_id = {provider.Parameter} AND renewal_time < {provider.Parameter} AND renewal_time != 0", userID, CSPSUtil.GetTimestamp());
         }
 
         public static void AddShopPurchaseLimitCount(long userID, ShopData shop, AbstractDataProvider provider)
