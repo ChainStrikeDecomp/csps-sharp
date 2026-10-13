@@ -20,6 +20,15 @@ namespace CSPS.Handler
             // 'is_guardian_reward' is 'mCanReward' in the client side. probably just an indicator of whether the reward has been reached and received.
 
             var currentMission = MissionManager.GetActiveGuardianMission(request.Token.User_Id, provider);
+            if (currentMission == null)
+            {
+                currentMission = new()
+                {
+                    Id = -1,
+                    UpdateTime = 0,
+                    CurrentDay = 7
+                };
+            }
 
             // progress mission day.
             if (currentMission.UpdateTime < CSPSUtil.GetMidnightTimestamp())
@@ -31,7 +40,7 @@ namespace CSPS.Handler
                 else
                 {
                     var missionCount = CSVManager.GuardianMissionRewards.Count;
-                    var nextMissionId = (((currentMission.RewardId - 1001) + 3) % missionCount) + 1001;
+                    var nextMissionId = CSPSUtil.GetRandomItem(CSVManager.GuardianMissionRewards.Values, x => 1).id;
                     var nextSetId = CSPSUtil.GetRandomItem(CSVManager.GuardianMissions, x => 1).setID;
 
                     var timestamp = CSPSUtil.GetTimestamp(CSPSUtil.GetMidnight().AddDays(7));

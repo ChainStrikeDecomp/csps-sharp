@@ -77,4 +77,9 @@ public class ItemConstants
     public const int MATERIAL_TYPE_LEGEND_SKILLBOOK = 7;
 
     public static List<int> FREE_SUMMON_IDS = [SUMMON_NORMAL_BOOK, SUMMON_HIGH_BOOK];
+
+    public static List<int> EQUIPMENT_PURCHASE_COST = [2800, 6720, 13720, 34440, 68880, 137840];
+    public static List<float> EQUIPMENT_PURCHASE_MULTI = [1.0f, 1.25f, 1.5f, 2.0f, 3.0f, 4.0f];
+
+    public static List<int> CHARACTER_PURCHASE_COST = [2500, 12000];
 }

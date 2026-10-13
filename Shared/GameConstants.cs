@@ -21,6 +21,8 @@ public class GameConstants
     public const int GAME_DATA_RELIC_SLOT_COST = 300614;
     public const int GAME_DATA_COSTUME_SLOT_COST = 300617;
 
+    public const int GAME_DATA_MAGIC_SHOP_REFRESH_COST = 200200;
+
     public const int STAGE_RANK_S = 3;
     public const int FLORA_GROUP_ID = 930;
 }

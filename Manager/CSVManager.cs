@@ -19,7 +19,8 @@ namespace CSPS.Manager
                         _goods[int.Parse(item[0])] = new()
                         {
                             id = int.Parse(item[0]),
-                            name = item[1]
+                            name = item[1],
+                            purchasePrice = int.Parse(item[6])
                         };
                     }
                 }

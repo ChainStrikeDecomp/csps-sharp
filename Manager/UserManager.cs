@@ -480,13 +480,101 @@ namespace CSPS.Manager
         public static MagicShopInfo GetMagicShopData(long userID, AbstractDataProvider provider)
         {
             var shop = provider.ExecuteQuery<MagicShopInfo>($"SELECT * FROM magic_shop WHERE user_id = {provider.Parameter}", userID);
+            var shopData = shop[0];
+            if (shopData.UpdateTime < CSPSUtil.GetShortTimestamp())
+            {
+                UpdateMagicShopData(userID, provider);
+                shop = provider.ExecuteQuery<MagicShopInfo>($"SELECT * FROM magic_shop WHERE user_id = {provider.Parameter}", userID);
+            }
             return shop[0];
+        }
+
+        public static List<MagicShopSlotInfo> GetMagicShopSlots(long userID, AbstractDataProvider provider)
+        {
+            var result = provider.ExecuteQuery<MagicShopSlotInfo>($"SELECT * FROM magic_shop_slots WHERE user_id = {provider.Parameter}", userID);
+            return result;
+        }
+
+        public static List<MagicShopEquipmentInfo> GetMagicShopEquipment(long userID, AbstractDataProvider provider)
+        {
+            var result = provider.ExecuteQuery<MagicShopEquipmentInfo>($"SELECT * FROM magic_shop_equipment WHERE user_id = {provider.Parameter}", userID);
+            return result;
         }
 
         public static void CreateMagicShopData(long userID, AbstractDataProvider provider)
         {
-            var timestamp = CSPSUtil.GetShortTimestamp();
-            provider.ExecuteQuery<MagicShopInfo>($"INSERT INTO magic_shop (user_id, slot_count, update_time) VALUES ({provider.Parameter}, {provider.Parameter}, {provider.Parameter})", userID, 4, timestamp);
+            provider.ExecuteQuery<MagicShopInfo>($"INSERT INTO magic_shop (user_id, slot_count, update_time, shop_level) VALUES ({provider.Parameter}, 4, 0, 0)", userID);
+            UpdateMagicShopData(userID, provider);
+        }
+
+        public static void UpdateMagicShopData(long userID, AbstractDataProvider provider)
+        {
+            var timestamp = CSPSUtil.GetNextShopTimestamp();
+            provider.ExecuteQueryNoResult($"UPDATE magic_shop SET update_time = {provider.Parameter} WHERE user_id = {provider.Parameter}", timestamp, userID);
+            provider.ExecuteQueryNoResult($"DELETE FROM magic_shop_equipment WHERE user_id = {provider.Parameter}", userID);
+            provider.ExecuteQueryNoResult($"DELETE FROM magic_shop_slots WHERE user_id = {provider.Parameter}", userID);
+
+            // set slots.
+            var shop = provider.ExecuteQuery<MagicShopInfo>($"SELECT * FROM magic_shop WHERE user_id = {provider.Parameter}", userID)[0];
+            var rewardID = 11000 + (1000 * shop.ShopLevel);
+            for(var index = 0; index < shop.SlotCount; index++)
+            {
+                var rewardDetail = CSVManager.Rewards.Where(x => x.id == rewardID).ToList();
+                var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
+                if (nextReward.value != 0)
+                {
+                    var slotData = provider.Insert("magic_shop_slots", new MagicShopSlotInfo()
+                    {
+                        UserID = userID,
+                        SlotNumber = index,
+                        RewardType = nextReward.type,
+                        RewardID = nextReward.output,
+                        RewardValue = nextReward.value
+                    });
+                    
+                    if (slotData.RewardType == ItemConstants.GOODS_EQUIPMENT)
+                    {
+                        // equipment affixes are pre-rolled.
+                        var existingOptions = new List<int>();
+                        var equipmentDetail = CSVManager.Equipment[slotData.RewardID];
+
+                        var prefixType = 0;
+                        var prefixValue = 0;
+                        if (CSPSUtil.RandomChoice(equipmentDetail.prefixRate))
+                        {
+                            var prefixOption = CSPSUtil.GetRandomItem(equipmentDetail.PropertyOptions, x => 1);
+                            prefixType = prefixOption.target;
+                            prefixValue = Random.Shared.Next(prefixOption.min, prefixOption.max + 1);
+                            var property = new MagicShopEquipmentInfo()
+                            {
+                                UserID = userID,
+                                SlotNumber = index,
+                                PropertySlot = -1,
+                                OptType = prefixType,
+                                OptValue = prefixValue
+                            };
+                            provider.Insert("magic_shop_equipment", property);
+                        }
+
+                        var affixCount = CSPSUtil.GetRandomItem(equipmentDetail.Rates, x => x.weight).count;
+                        for (var affix = 0; affix < affixCount; affix++) 
+                        {
+                            var filteredOptions = equipmentDetail.PropertyOptions.Where(x => !existingOptions.Contains(x.target) && x.target != prefixType);
+                            var propertyOption = CSPSUtil.GetRandomItem(filteredOptions, x => 1);
+                            var property = new MagicShopEquipmentInfo()
+                            {
+                                UserID = userID,
+                                SlotNumber = index,
+                                PropertySlot = affix,
+                                OptType = propertyOption.target,
+                                OptValue = Random.Shared.Next(propertyOption.min, propertyOption.max + 1)
+                            };
+                            provider.Insert("magic_shop_equipment", property);
+                            existingOptions.Add(propertyOption.target);
+                        }
+                    }
+                }
+            }
         }
 
         public static List<UserBoostInfo> GetActiveBoosts(long userID, AbstractDataProvider provider)

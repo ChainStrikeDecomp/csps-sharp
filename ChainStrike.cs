@@ -386,6 +386,12 @@ namespace CSPS
                     case RequestType.CronusHiddenDungeonEnd:
                         result = HandleRequestInternal(new CronusHiddenDungeonEnd(), headersJson, bodyJson, out errorCode);
                         break;
+                    case RequestType.ShopInfo:
+                        result = HandleRequestInternal(new ShopInfo(), headersJson, bodyJson, out errorCode);
+                        break;
+                    case RequestType.MagicShopInfo:
+                        result = HandleRequestInternal(new Handler.MagicShopInfo(), headersJson, bodyJson, out errorCode);
+                        break;
                     default:
                         result = JsonConvert.SerializeObject(new AbstractResponse<ErrorResponse>()
                         {

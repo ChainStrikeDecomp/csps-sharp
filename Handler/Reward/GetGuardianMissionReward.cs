@@ -14,6 +14,15 @@ namespace CSPS.Handler
 
             // check if the player has completed the quest.
             var activeMission = MissionManager.GetActiveGuardianMission(request.Token.User_Id, provider);
+            if (activeMission == null)
+            {
+                return new()
+                {
+                    ErrorCode = ResultConstants.RESULT_ERROR,
+                    ErrorMessage = "No active guardian mission for player."
+                };
+            }
+
             // the active mission ID can be sent for guardian claim.
             if (request.Data.Params.MissionId == activeMission.RewardId)
             {

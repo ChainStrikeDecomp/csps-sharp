@@ -26,13 +26,13 @@ namespace CSPS.Manager
             return result.Id;
         }
 
-        public static GuardianMissionInfo GetActiveGuardianMission(long playerID, AbstractDataProvider provider)
+        public static GuardianMissionInfo? GetActiveGuardianMission(long playerID, AbstractDataProvider provider)
         {
             var timestamp = CSPSUtil.GetTimestamp();
             var missions = provider.ExecuteQuery<GuardianMissionInfo>($"SELECT * FROM guardian_missions WHERE user_id = {provider.Parameter} AND start_time <= {provider.Parameter} AND end_time >= {provider.Parameter}", playerID, timestamp, timestamp);
             if (missions.Count == 0)
             {
-                throw new Exception($"No active guardian mission exists for user {playerID}.");
+                return null;
             }
 
             // note: if there are multiple guardian missions active this will work oddly, this is more of a server ownership/bookkeeping thing though.
@@ -176,22 +176,25 @@ AND open_day = {provider.Parameter}", id, missionID, setID, day);
         public static void SetGuardianMissionProgress(long userID, GuardianMissionData mission, int progress, AbstractDataProvider provider)
         {
             var activeMission = GetActiveGuardianMission(userID, provider);
-            if (GetGuardianMissionProgress(activeMission.Id, mission.id, mission.setID, mission.openDay, provider) == null)
+            if (activeMission != null)
             {
-                provider.Insert("guardian_mission_completion", new GuardianMissionCompletionInfo()
+                if (GetGuardianMissionProgress(activeMission.Id, mission.id, mission.setID, mission.openDay, provider) == null)
                 {
-                    Id = activeMission.Id,
-                    MissionId = mission.id,
-                    SetId = mission.setID,
-                    OpenDay = mission.openDay,
-                    Progress = progress,
-                    RewardReceived = false,
-                    UpdateTime = CSPSUtil.GetTimestamp()
-                });
-            }
-            else
-            {
-                provider.ExecuteQueryNoResult($"UPDATE guardian_mission_completion SET progress = {provider.Parameter} WHERE mission_id = {provider.Parameter} AND set_id = {provider.Parameter} AND open_day = {provider.Parameter} AND id = {provider.Parameter}", progress, mission.id, mission.setID, mission.openDay, activeMission.Id);
+                    provider.Insert("guardian_mission_completion", new GuardianMissionCompletionInfo()
+                    {
+                        Id = activeMission.Id,
+                        MissionId = mission.id,
+                        SetId = mission.setID,
+                        OpenDay = mission.openDay,
+                        Progress = progress,
+                        RewardReceived = false,
+                        UpdateTime = CSPSUtil.GetTimestamp()
+                    });
+                }
+                else
+                {
+                    provider.ExecuteQueryNoResult($"UPDATE guardian_mission_completion SET progress = {provider.Parameter} WHERE mission_id = {provider.Parameter} AND set_id = {provider.Parameter} AND open_day = {provider.Parameter} AND id = {provider.Parameter}", progress, mission.id, mission.setID, mission.openDay, activeMission.Id);
+                }
             }
         }
 
@@ -216,7 +219,7 @@ AND open_day = {provider.Parameter}", id, missionID, setID, day);
         public static void AddGuardianMissionProgress(long userID, GuardianMissionData mission, int progress, AbstractDataProvider provider)
         {
             var activeMission = GetActiveGuardianMission(userID, provider);
-            if (mission.setID != activeMission.SetId || mission.openDay > activeMission.CurrentDay)
+            if (activeMission == null || mission.setID != activeMission.SetId || mission.openDay > activeMission.CurrentDay)
             {
                 return;
             }
