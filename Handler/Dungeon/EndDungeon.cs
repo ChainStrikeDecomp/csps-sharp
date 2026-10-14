@@ -327,6 +327,15 @@ namespace CSPS.Handler
                 );
             }
 
+            if (bestClearTime == clearTime)
+            {
+                DungeonManager.ClearDungeonTracking(request.Token.User_Id, request.Data.Params.StageId, provider);
+                foreach(var character in result.StageCharList)
+                {
+                    DungeonManager.AddDungeonTracking(request.Token.User_Id, request.Data.Params.StageId, character.ID, provider);
+                }
+            }
+
             // refetch clear and progress details
             dungeonDetails = DungeonManager.GetStageProgressInfo(request.Data.Params.DungeonUniqueKey, provider);
             clearDetails = DungeonManager.GetStageClearInfoByUserID(request.Token.User_Id, dungeonDetails.StageID, provider);

@@ -404,6 +404,9 @@ namespace CSPS
                     case RequestType.SetDungeonEnterLimitReset:
                         result = HandleRequestInternal(new SetDungeonEnterLimitReset(), headersJson, bodyJson, out errorCode);
                         break;
+                    case RequestType.DungeonClearInfo:
+                        result = HandleRequestInternal(new DungeonClearInfo(), headersJson, bodyJson, out errorCode);
+                        break;
                     default:
                         result = JsonConvert.SerializeObject(new AbstractResponse<ErrorResponse>()
                         {

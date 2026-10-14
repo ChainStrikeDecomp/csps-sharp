@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace CSPS.Data.DBO;
 
-public class CronusRankingAggregate
+public class DungeonRankingAggregate
 {
     public int CharacterID { get; set; }
     public int Count { get; set; }

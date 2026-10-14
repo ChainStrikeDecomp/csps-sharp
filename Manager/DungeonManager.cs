@@ -201,5 +201,30 @@ namespace CSPS.Manager
                 provider.ExecuteQueryNoResult($"UPDATE daily_dungeon SET win_count = win_count + 1 WHERE user_id = {provider.Parameter}", userID);
             }
         }
+
+        public static List<DungeonRankingAggregate> GetStageRank(int stageID, AbstractDataProvider provider)
+        {
+            var result = provider.ExecuteQuery<DungeonRankingAggregate>($@"
+SELECT character_id, COUNT(*) AS count 
+FROM dungeon_tracking 
+WHERE stage_id = {provider.Parameter}
+GROUP BY character_id", stageID);
+            return result;
+        }
+
+        public static void ClearDungeonTracking(long userID, int stageID, AbstractDataProvider provider)
+        {
+            provider.ExecuteQueryNoResult($"DELETE FROM dungeon_tracking WHERE user_id = {provider.Parameter} AND stage_id = {provider.Parameter}", userID, stageID);
+        }
+
+        public static void AddDungeonTracking(long userID, int stageID, int characterID, AbstractDataProvider provider)
+        {
+            provider.Insert("dungeon_tracking", new DungeonRankingInfo()
+            {
+                UserID = userID,
+                StageID = stageID,
+                CharacterID = characterID
+            }, new string[] { "id", "season_id" });
+        }
     }
 }

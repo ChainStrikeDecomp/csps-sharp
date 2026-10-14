@@ -94,9 +94,9 @@ public class CronusManager
         return result;
     }
 
-    public static List<CronusRankingAggregate> GetStageRank(int stageID, AbstractDataProvider provider)
+    public static List<DungeonRankingAggregate> GetStageRank(int stageID, AbstractDataProvider provider)
     {
-        var result = provider.ExecuteQuery<CronusRankingAggregate>($@"
+        var result = provider.ExecuteQuery<DungeonRankingAggregate>($@"
 SELECT character_id, COUNT(*) AS count 
 FROM cronus_tracking 
 WHERE stage_id = {provider.Parameter}
@@ -118,7 +118,7 @@ AND stage_id = {provider.Parameter}", seasonID, stageID);
 
     public static void AddCronusCharacterTracking(long userID, int seasonID, int stageID, int characterID, AbstractDataProvider provider)
     {
-        provider.Insert("cronus_tracking", new CronusRankingInfo()
+        provider.Insert("cronus_tracking", new DungeonRankingInfo()
         {
             UserID = userID,
             SeasonID = seasonID,

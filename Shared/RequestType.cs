@@ -104,5 +104,6 @@ public enum RequestType
     MagicShopSlotExpansion,
     MagicShopBuy,
     ShopBuy,
-    SetDungeonEnterLimitReset
+    SetDungeonEnterLimitReset,
+    DungeonClearInfo
 }
