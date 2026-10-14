@@ -13,7 +13,7 @@ namespace CSPS.Data.Game
 
         public static DungeonEnterLimitLogObj FromInfo(DungeonLimitInfo info)
         {
-            var limits = CSVManager.DungeonLimits.First(x => x.id == info.LimitID && x.purchaseCount == info.PurchaseCount);
+            var limits = CSVManager.DungeonLimits.First(x => x.id == info.LimitID);
             return new()
             {
                 LimitId = info.LimitID,

@@ -401,6 +401,9 @@ namespace CSPS
                     case RequestType.ShopBuy:
                         result = HandleRequestInternal(new ShopBuy(), headersJson, bodyJson, out errorCode);
                         break;
+                    case RequestType.SetDungeonEnterLimitReset:
+                        result = HandleRequestInternal(new SetDungeonEnterLimitReset(), headersJson, bodyJson, out errorCode);
+                        break;
                     default:
                         result = JsonConvert.SerializeObject(new AbstractResponse<ErrorResponse>()
                         {

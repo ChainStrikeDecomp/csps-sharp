@@ -179,8 +179,7 @@ namespace CSPS.Handler
             }
 
             // calculate rank based on missions cleared
-            // calculate rank based on missions cleared
-            if (isSRank)
+            if (isSRank && isWin)
             {
                 result.DungeonClearRank = 3;
             }
@@ -332,7 +331,6 @@ namespace CSPS.Handler
             dungeonDetails = DungeonManager.GetStageProgressInfo(request.Data.Params.DungeonUniqueKey, provider);
             clearDetails = DungeonManager.GetStageClearInfoByUserID(request.Token.User_Id, dungeonDetails.StageID, provider);
 
-            // TODO: update limits if this dungeon has a limit.
             var dungeonLimits = DungeonManager.GetDungeonLimitsByUserID(request.Token.User_Id, provider);
             if (dungeonLimits.Any(x => x.LimitID == chapterDetails.limitId))
             {

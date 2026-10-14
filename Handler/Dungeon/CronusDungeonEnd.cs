@@ -198,7 +198,7 @@ namespace CSPS.Handler
             }
 
             // calculate rank based on missions cleared
-            if (isSRank)
+            if (isSRank && isWin)
             {
                 result.DungeonClearRank = 3;
             }

@@ -25,6 +25,11 @@ namespace CSPS.Manager
             return results[0];
         }
 
+        public static void AddLimitPurchase(long userID, int limitID, AbstractDataProvider provider)
+        {
+            provider.ExecuteQueryNoResult($"UPDATE dungeon_limits SET purchase_count = purchase_count + 1, entry_count = 0 WHERE user_id = {provider.Parameter} AND limit_id = {provider.Parameter}", userID, limitID);
+        }
+
         public static void UpdateDungeonLimitEntryCount(long userID, int limitID, AbstractDataProvider provider)
         {
             var currentLimit = GetDungeonLimit(userID, limitID, provider);

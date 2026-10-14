@@ -72,6 +72,28 @@ namespace CSPS.Handler
             }
             ItemManager.UpdateGoods(request.Token.User_Id, stageDetails.ticketType, -stageDetails.ticketValue, provider);
 
+            // check entry limits
+            var limitDetail = CSVManager.DungeonLimits.FirstOrDefault(x => x.id == chapterDetails.limitId);
+            if (limitDetail != null)
+            {
+                var dungeonLimit = DungeonManager.GetDungeonLimit(request.Token.User_Id, chapterDetails.limitId, provider);
+                if (dungeonLimit != null)
+                {
+                    if (dungeonLimit.EntryCount >= limitDetail.entries)
+                    {
+                        return new()
+                        {
+                            ErrorCode = ResultConstants.RESULT_RESTART,
+                            ErrorMessage = $"All entries for the requested dungeon have been used up ({dungeonLimit.EntryCount} / {limitDetail.entries})."
+                        };
+                    }
+                }
+                // consume dungeon entry
+                DungeonManager.UpdateDungeonLimitEntryCount(request.Token.User_Id, chapterDetails.limitId, provider);
+            }
+
+                
+
             // get the best clear stats for this dungeon.
             var clearDetails = DungeonManager.CreateNewDungeonAttempt(request.Token.User_Id, request.Data.Params.StageId, request.Data.Params.FriendUserId != 0, provider);
             var progressDetails = DungeonManager.GetStageProgressInfo(clearDetails.DungeonUniqueKey, provider);
