@@ -105,5 +105,6 @@ public enum RequestType
     MagicShopBuy,
     ShopBuy,
     SetDungeonEnterLimitReset,
-    DungeonClearInfo
+    DungeonClearInfo,
+    GetSummonPointReward
 }

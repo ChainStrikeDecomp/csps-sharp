@@ -407,6 +407,9 @@ namespace CSPS
                     case RequestType.DungeonClearInfo:
                         result = HandleRequestInternal(new DungeonClearInfo(), headersJson, bodyJson, out errorCode);
                         break;
+                    case RequestType.GetSummonPointReward:
+                        result = HandleRequestInternal(new GetSummonPointReward(), headersJson, bodyJson, out errorCode);
+                        break;
                     default:
                         result = JsonConvert.SerializeObject(new AbstractResponse<ErrorResponse>()
                         {

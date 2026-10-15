@@ -86,6 +86,12 @@ namespace CSPS.Handler
                 selectedSummonData = CSPSUtil.GetRandomItem(summonData, x => x.weight);
                 var possibleRewards = CSVManager.Rewards.Where(x => x.id == selectedSummonData.rewardList);
                 var selectedReward = CSPSUtil.GetRandomItem(possibleRewards, x => x.weight);
+
+                if (request.Data.Params.RewardId != 0 && ItemConstants.SELECT_SUMMON_IDS.Contains(selectedSummonData.tokenType))
+                {
+                    selectedReward = possibleRewards.First(x => x.output == request.Data.Params.RewardId);
+                }
+
                 var rewardData = UserManager.GrantReward(request.Token.User_Id, selectedReward, provider);
                 if (rewardData == null)
                 {

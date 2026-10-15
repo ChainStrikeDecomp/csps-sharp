@@ -78,6 +78,8 @@ public class ItemConstants
 
     public static List<int> FREE_SUMMON_IDS = [SUMMON_NORMAL_BOOK, SUMMON_HIGH_BOOK];
 
+    public static List<int> SELECT_SUMMON_IDS = [GOODS_FIVESTAR_SELECT_SUMMON_TICKET, GOODS_FOURSTAR_SELECT_SUMMON_TICKET, GOODS_LEGEND_SELECT_SUMMON_TICKET];
+
     public static List<int> EQUIPMENT_PURCHASE_COST = [2800, 6720, 13720, 34440, 68880, 137840];
     public static List<float> EQUIPMENT_PURCHASE_MULTI = [1.0f, 1.25f, 1.5f, 2.0f, 3.0f, 4.0f];
 

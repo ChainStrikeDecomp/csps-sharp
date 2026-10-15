@@ -724,8 +724,14 @@ namespace CSPS.Manager
         public static void AddSummonPoints(long userID, int amount, AbstractDataProvider provider)
         {
             var pts = GetSummonPointsByUserID(userID, provider);
-            var total = Math.Clamp(pts.SummonPoint + amount, 0, 300);
+            var max = CSVManager.GameData[(GameConstants.GAME_DATA_SUMMON_POINT_TOTAL, 0)].value01;
+            var total = Math.Clamp(pts.SummonPoint + amount, 0, max);
             provider.ExecuteQueryNoResult($"UPDATE summon_data SET summon_point = {provider.Parameter} WHERE user_id = {provider.Parameter}", total, userID);
+        }
+
+        public static void SetSummonPoints(long userID, int amount, AbstractDataProvider provider)
+        {
+            provider.ExecuteQueryNoResult($"UPDATE summon_data SET summon_point = {provider.Parameter} WHERE user_id = {provider.Parameter}", amount, userID);
         }
 
         public static List<GameUserInfo> SampleUsers(long userID, AbstractDataProvider provider)
