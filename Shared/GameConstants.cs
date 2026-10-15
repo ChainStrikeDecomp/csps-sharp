@@ -8,6 +8,10 @@ namespace CSPS.Shared;
 
 public class GameConstants
 {
+    public const int LUCK_BONUS_PER_S_RANK = 1;
+    public const int LUCK_BONUS_PER_CRONUS_CLEAR = 30;
+    public const int LUCK_BONUS_PER_DUNGEON_CLEAR = 2;
+
     public const int GAME_DATA_PVE_TICKET_INTERVAL = 200104;
     public const int GAME_DATA_PVP_TICKET_INTERVAL = 200103;
 
@@ -26,6 +30,14 @@ public class GameConstants
 
     public const int GAME_DATA_SUMMON_POINT_TOTAL = 800100;
     public const int GAME_DATA_SUMMON_POINT_REWARD = 800101;
+
+    public const int CHAPTER_TYPE_NORMAL_BATTLE = 1;
+    public const int CHAPTER_TYPE_EQUIPMENT_BATTLE = 2;
+    public const int CHAPTER_TYPE_AWAKEN_MATERIAL = 3;
+    public const int CHAPTER_TYPE_EVOLUTION_MATERIAL = 7;
+    public const int CHAPTER_TYPE_LEGEND_MATERIAL = 15;
+
+    public static List<int> CHAPTER_TYPE_DUNGEON = [CHAPTER_TYPE_EQUIPMENT_BATTLE, CHAPTER_TYPE_AWAKEN_MATERIAL, CHAPTER_TYPE_EVOLUTION_MATERIAL, CHAPTER_TYPE_LEGEND_MATERIAL];
 
     public const int STAGE_RANK_S = 3;
     public const int FLORA_GROUP_ID = 930;

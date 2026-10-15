@@ -55,7 +55,7 @@ namespace CSPS.Manager
             var timestamp = CSPSUtil.GetMidnightTimestamp();
             var tomorrow = CSPSUtil.GetTomorrowTimestamp();
 
-            provider.ExecuteQueryNoResult($"UPDATE dungeon_limits SET purchase_count = 0, entry_count = 0, reset_time = {provider.Parameter} WHERE user_id = {provider.Parameter} AND reset_time < {provider.Parameter}",
+            provider.ExecuteQueryNoResult($"UPDATE dungeon_limits SET purchase_count = 0, entry_count = 0, reset_time = {provider.Parameter} WHERE user_id = {provider.Parameter} AND reset_time <= {provider.Parameter}",
                 tomorrow, userID, timestamp);
         }
 
@@ -112,6 +112,11 @@ namespace CSPS.Manager
             var results = provider.ExecuteQuery<StageProgressInfo>($"SELECT * FROM stage_progress WHERE dungeon_unique_key = {provider.Parameter}", dungeonKey);
             if (results.Count == 0) return new();
             return results[0];
+        }
+
+        public static void IncreaseDungeonContinueCount(string dungeonKey, AbstractDataProvider provider)
+        {
+            provider.ExecuteQueryNoResult($"UPDATE stage_progress SET continue_count = continue_count + 1 WHERE dungeon_unique_key = {provider.Parameter}", dungeonKey);
         }
 
         public static List<CombinedStageClearInfo> GetStageClearListWithProgressByUserID(long userID, AbstractDataProvider provider)

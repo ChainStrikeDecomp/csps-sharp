@@ -594,7 +594,9 @@ namespace CSPS.Manager
                             limitId = int.Parse(item[19]),
                             regularSchedule = int.Parse(item[23]),
                             seasonalSchedule = int.Parse(item[24]),
-                            starRewards = starRewards
+                            starRewards = starRewards,
+                            continuePrice = int.Parse(item[20]),
+                            continueLimit = int.Parse(item[26])
                         };
                     }
                 }

@@ -221,5 +221,31 @@ namespace CSPS
                 _ => 0
             };
         }
+
+        public static float GetLuckBonus(long userID, AbstractDataProvider provider)
+        {
+            if (!ChainStrike.Instance.LuckSystemEnabled) return 1.0f;
+
+            var baseLuck = 1.0f;
+
+            var bonusLuck = 0.0f;
+
+            var clearedStages = DungeonManager.GetStageClearListByUserID(userID, provider)
+                .Where(x => CSVManager.DungeonChapters[CSVManager.DungeonStages[x.StageID].chapterId].type == GameConstants.CHAPTER_TYPE_NORMAL_BATTLE)
+                .Count(x => x.ClearRank == GameConstants.STAGE_RANK_S);
+            bonusLuck += (clearedStages * GameConstants.LUCK_BONUS_PER_S_RANK) / 100.0f;
+
+            var clearedDungeons = DungeonManager.GetStageClearListByUserID(userID, provider)
+                .Where(x => GameConstants.CHAPTER_TYPE_DUNGEON.Contains(CSVManager.DungeonChapters[CSVManager.DungeonStages[x.StageID].chapterId].type))
+                .Count(x => x.ClearRank != 0);
+            bonusLuck += (clearedDungeons * GameConstants.LUCK_BONUS_PER_DUNGEON_CLEAR) / 100.0f;
+
+            var normalCronus = CronusManager.GetBestProgress(userID, 1, provider);
+            var hardCronus = CronusManager.GetBestProgress(userID, 1, provider);
+            if (normalCronus?.BestFloor == 60) bonusLuck += GameConstants.LUCK_BONUS_PER_CRONUS_CLEAR / 100.0f;
+            if (hardCronus?.BestFloor == 60) bonusLuck += GameConstants.LUCK_BONUS_PER_CRONUS_CLEAR / 100.0f;
+
+            return baseLuck + bonusLuck;
+        }
     }
 }

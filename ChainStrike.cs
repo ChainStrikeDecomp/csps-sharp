@@ -49,6 +49,8 @@ namespace CSPS
 
         public static ChainStrike Instance;
 
+        public bool LuckSystemEnabled { get; private set; } = true;
+
         public static JsonSerializerSettings serializer = new JsonSerializerSettings
         {
             ContractResolver = new DefaultContractResolver
@@ -98,6 +100,11 @@ namespace CSPS
         public void SetChatKey(string key)
         {
             _chatKey = key;
+        }
+
+        public void SetLuckSystem(bool enabled)
+        {
+            LuckSystemEnabled = enabled;
         }
 
         public string MakeRequestLocal(RequestType api, string headersJson, string bodyJson, out int errorCode)
@@ -409,6 +416,9 @@ namespace CSPS
                         break;
                     case RequestType.GetSummonPointReward:
                         result = HandleRequestInternal(new GetSummonPointReward(), headersJson, bodyJson, out errorCode);
+                        break;
+                    case RequestType.DungeonContinue:
+                        result = HandleRequestInternal(new DungeonContinue(), headersJson, bodyJson, out errorCode);
                         break;
                     default:
                         result = JsonConvert.SerializeObject(new AbstractResponse<ErrorResponse>()

@@ -122,6 +122,8 @@ namespace CSPS.Handler
                 result.StageCharList.Add(character);
             }
 
+            var totalLuck = CSPSUtil.GetLuckBonus(request.Token.User_Id, provider);
+
             // grant the base gold amount
             var goldReward = stageDetails.winGold;
             result.RewardItemList.Add(new()
@@ -135,7 +137,7 @@ namespace CSPS.Handler
                     new RewardItem.Object()
                     {
                         ItemId = 0,
-                        Count = goldReward
+                        Count = (int)Math.Floor(goldReward * totalLuck)
                     }
                 }
             });
@@ -148,7 +150,8 @@ namespace CSPS.Handler
                 var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
                 if (nextReward.value != 0)
                 {
-                    var rewardData = UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
+                    var tempReward = nextReward.WithLuck(totalLuck);
+                    var rewardData = UserManager.GrantReward(request.Token.User_Id, tempReward, provider);
                     if (rewardData != null)
                         result.RewardItemList.Add(new()
                         {
@@ -167,7 +170,8 @@ namespace CSPS.Handler
                 var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
                 if (nextReward.value != 0)
                 {
-                    var rewardData = UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
+                    var tempReward = nextReward.WithLuck(totalLuck);
+                    var rewardData = UserManager.GrantReward(request.Token.User_Id, tempReward, provider);
                     if (rewardData != null)
                         result.RewardItemList.Add(new()
                         {
@@ -224,7 +228,8 @@ namespace CSPS.Handler
                 var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
                 if (nextReward.value != 0)
                 {
-                    var rewardData = UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
+                    var tempReward = nextReward.WithLuck(totalLuck);
+                    var rewardData = UserManager.GrantReward(request.Token.User_Id, tempReward, provider);
                     if (rewardData == null)
                     {
                         return new()
@@ -249,7 +254,8 @@ namespace CSPS.Handler
                 var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
                 if (nextReward.value != 0)
                 {
-                    var rewardData = UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
+                    var tempReward = nextReward.WithLuck(totalLuck);
+                    var rewardData = UserManager.GrantReward(request.Token.User_Id, tempReward, provider);
                     if (rewardData == null)
                     {
                         return new()
@@ -274,7 +280,8 @@ namespace CSPS.Handler
                 var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
                 if (nextReward.value != 0)
                 {
-                    var rewardData = UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
+                    var tempReward = nextReward.WithLuck(totalLuck);
+                    var rewardData = UserManager.GrantReward(request.Token.User_Id, tempReward, provider);
                     if (rewardData == null)
                     {
                         return new()
@@ -308,7 +315,7 @@ namespace CSPS.Handler
                         id = nextReward.id,
                         output = nextReward.output,
                         type = nextReward.type,
-                        value = nextReward.value * waveClearCount,
+                        value = (int)Math.Floor(nextReward.value * waveClearCount * totalLuck),
                         weight = nextReward.weight
                     };
                     var rewardData = UserManager.GrantReward(request.Token.User_Id, tempReward, provider);
@@ -341,7 +348,7 @@ namespace CSPS.Handler
                         id = nextReward.id,
                         output = nextReward.output,
                         type = nextReward.type,
-                        value = nextReward.value * waveClearCount,
+                        value = (int)Math.Floor(nextReward.value * waveClearCount * totalLuck),
                         weight = nextReward.weight
                     };
                     var rewardData = UserManager.GrantReward(request.Token.User_Id, tempReward, provider);

@@ -90,6 +90,9 @@ namespace CSPS
 
             Console.WriteLine($"Initialized authentication using {authenticationType} provider.");
 
+            var luck = ConfigurationManager.AppSettings.Get("LuckSystem");
+            instance.SetLuckSystem(luck != null && luck == "enabled");
+
             var address = ConfigurationManager.AppSettings.Get("ListenAddress") ?? "127.0.0.1";
             var port = ConfigurationManager.AppSettings.Get("ListenPort") ?? "8080";
 

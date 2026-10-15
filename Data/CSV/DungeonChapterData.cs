@@ -15,4 +15,6 @@ public class DungeonChapterData
     public int regularSchedule;
     public int seasonalSchedule;
     public Dictionary<int, int> starRewards;
+    public int continuePrice;
+    public int continueLimit;
 }
