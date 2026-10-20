@@ -1197,6 +1197,31 @@ namespace CSPS.Manager
             }
         }
 
+        private static List<PvPGradeData> _pvpGrades = null;
+        public static List<PvPGradeData> PvPGrades
+        {
+            get
+            {
+                if (_pvpGrades == null)
+                {
+                    _pvpGrades = new();
+                    var content = LoadCSV("Bundles/pvp_grade.txt");
+                    foreach (var item in content)
+                    {
+                        _pvpGrades.Add(new()
+                        {
+                            id = int.Parse(item[0]),
+                            grade = int.Parse(item[1]),
+                            minScore = int.Parse(item[3]),
+                            maxScore = int.Parse(item[4]),
+                            honorPoint = int.Parse(item[5])
+                        });
+                    }
+                }
+                return _pvpGrades;
+            }
+        }
+
         private static List<List<string>> LoadCSV(string filename)
         {
             var result = new List<List<string>>();

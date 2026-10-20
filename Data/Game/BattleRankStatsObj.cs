@@ -16,15 +16,15 @@ public class BattleRankStatsObj
     public int TopRank { get; set; }
     public long UpdateTime { get; set; }
 
-    public static BattleRankStatsObj FromInfo(PvPBattleRankInfo? previous, PvPBattleRankInfo? best, long timestamp)
+    public static BattleRankStatsObj FromInfo(PvPBattleRankUserInfo? previous, PvPBattleRankUserInfo? best, long timestamp)
     {
         return new()
         {
             Type = 2,
             PrevScore = previous?.Score ?? 0,
-            PrevRank = previous?.Rank ?? 10,
+            PrevRank = previous?.Rank ?? 1,
             TopScore = best?.Score ?? 0,
-            TopRank = best?.Rank ?? 0,
+            TopRank = best?.Rank ?? 1,
             UpdateTime = timestamp
         };
     }

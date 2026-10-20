@@ -111,8 +111,9 @@ namespace CSPS.Handler
             result.BattleListCompleteReward = null; // TODO!!
             result.BattleDailyMission = null; // TODO!!
 
-            var previousRank = BattleManager.GetBattleRankInfo(request.Token.User_Id, season.Idx - 1, provider);
-            var bestRank = BattleManager.GetBestRankInfo(request.Token.User_Id, provider);
+            var previousRank = BattleManager.GetBattleRankUser(request.Token.User_Id, season.Idx - 1, provider);
+            var bestSeason = BattleManager.GetBestRankInfo(request.Token.User_Id, provider);
+            var bestRank = BattleManager.GetBattleRankUser(request.Token.User_Id, bestSeason?.SeasonID ?? 0, provider);
             result.BattleRankStats = BattleRankStatsObj.FromInfo(previousRank, bestRank, CSPSUtil.GetTimestamp());
 
             return new()

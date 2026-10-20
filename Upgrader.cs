@@ -1003,7 +1003,7 @@ VALUES
             {
                 query = $@"
                     CREATE TABLE pvp_battle_rank
-                    (user_id INTEGER, season_id INTEGER, rank INTEGER, score INTEGER,
+                    (user_id INTEGER, season_id INTEGER, score INTEGER,
                     {_provider.PrimaryKey("pvp_battle_rank", "user_id", "season_id")},
                     {_provider.ForeignKey("pvp_battle_rank", "user_id", "game_users", "user_id")},
                     {_provider.ForeignKey("pvp_battle_rank", "season_id", "battle_seasons", "idx")});

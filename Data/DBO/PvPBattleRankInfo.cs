@@ -10,7 +10,6 @@ public class PvPBattleRankInfo
 {
     public long UserID { get; set; }
     public int SeasonID { get; set; }
-    public int Rank { get; set; }
     public int Score { get; set; }
 }
 

@@ -20,8 +20,18 @@ namespace CSPS.Handler
             
             result.MyRank = UserBattleRankObj.FromInfo(BattleManager.GetBattleRankProgress(request.Token.User_Id, season.Idx, provider));
 
+            var grade = CSVManager.PvPGrades.FirstOrDefault(x => x.id == 2 && x.minScore <= result.MyRank.Score && x.maxScore >= result.MyRank.Score);
+            if (grade == null)
+            {
+                return new()
+                {
+                    ErrorCode = ResultConstants.RESULT_ERROR,
+                    ErrorMessage = $"No PvP grade exists for score of {result.MyRank.Score}."
+                };
+            }
+
             result.BattleTopRankList = BattleRankObj.FromInfo(BattleManager.GetBattleRankList(season.Idx, provider));
-            result.BattleGradeRankList = BattleRankObj.FromInfo(BattleManager.GetGradeBattleRankList(season.Idx, provider, result.MyRank.Rank));
+            result.BattleGradeRankList = BattleRankObj.FromInfo(BattleManager.GetGradeBattleRankList(season.Idx, provider, grade.minScore, grade.maxScore));
             result.BattleFriendRankList = BattleRankObj.FromInfo(BattleManager.GetFriendBattleRankList(season.Idx, provider, request.Token.User_Id));
             result.BattleGuildRankList = BattleRankObj.FromInfo(BattleManager.GetGuildBattleRankList(season.Idx, provider, guildData?.GuildUID ?? 0));
 
@@ -116,8 +126,9 @@ namespace CSPS.Handler
             result.BattleListCompleteReward = null; // TODO!!
             result.BattleDailyMission = null; // TODO!!
 
-            var previousRank = BattleManager.GetBattleRankInfo(request.Token.User_Id, season.Idx - 1, provider);
-            var bestRank = BattleManager.GetBestRankInfo(request.Token.User_Id, provider);
+            var previousRank = BattleManager.GetBattleRankUser(request.Token.User_Id, season.Idx - 1, provider);
+            var bestSeason = BattleManager.GetBestRankInfo(request.Token.User_Id, provider);
+            var bestRank = BattleManager.GetBattleRankUser(request.Token.User_Id, bestSeason?.SeasonID ?? 0, provider);
             result.BattleRankStats = BattleRankStatsObj.FromInfo(previousRank, bestRank, CSPSUtil.GetTimestamp());
 
             return new()

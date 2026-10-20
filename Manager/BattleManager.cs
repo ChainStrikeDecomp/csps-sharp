@@ -85,28 +85,40 @@ namespace CSPS.Manager
             return provider.ExecuteQuery<BattleDeckPlacementInfo>($"SELECT * FROM battle_deck_placements INNER JOIN battle_decks ON battle_decks.deck_id = battle_deck_placements.deck_id WHERE battle_decks.user_id = {provider.Parameter} AND battle_decks.deck_id = {provider.Parameter}", userID, deckID);
         }
 
-        public static PvPBattleRankUserInfo GetBattleRankUser(long userID, int seasonID, AbstractDataProvider provider)
+        public static PvPBattleRankUserInfo? GetBattleRankUser(long userID, int seasonID, AbstractDataProvider provider)
         {
-            return provider.ExecuteQuery<PvPBattleRankUserInfo>(@$"
-SELECT pvp_battle_rank.*, game_users.nickname, game_users.level, guilds.guild_name
+            var result = provider.ExecuteQuery<PvPBattleRankUserInfo>(@$"
+SELECT * FROM (
+SELECT ROW_NUMBER() OVER(ORDER BY pvp_battle_rank.score DESC) AS rank, pvp_battle_rank.*, game_users.nickname, game_users.level, guilds.guild_name
 FROM pvp_battle_rank
 INNER JOIN game_users ON pvp_battle_rank.user_id = game_users.user_id
 LEFT JOIN guild_users ON game_users.user_id = guild_users.user_id
 LEFT JOIN guilds ON guild_users.guild_uid = guilds.guild_uid
 WHERE pvp_battle_rank.season_id = {provider.Parameter}
-AND pvp_battle_rank.user_id = {provider.Parameter}", seasonID, userID)[0];
+)
+WHERE user_id = {provider.Parameter}", seasonID, userID);
+            if (result.Count == 0) return null;
+            return result[0];
+        }
+
+        public static PvPBattleRankInfo? GetBestRankInfo(long userID, AbstractDataProvider provider)
+        {
+            var info = provider.ExecuteQuery<PvPBattleRankInfo>($"SELECT * FROM pvp_battle_rank WHERE user_id = {provider.Parameter} ORDER BY score DESC", userID);
+            if (info.Count == 0) return null;
+            return info[0];
         }
 
         public static List<PvPBattleRankUserInfo> GetBattleRankList(int seasonID, AbstractDataProvider provider)
         {
             return provider.ExecuteQuery<PvPBattleRankUserInfo>(@$"
-SELECT pvp_battle_rank.*, game_users.nickname, game_users.level, guilds.guild_name
+SELECT * FROM
+(SELECT ROW_NUMBER() OVER(ORDER BY pvp_battle_rank.score DESC) AS rank, pvp_battle_rank.*, game_users.nickname, game_users.level, guilds.guild_name
 FROM pvp_battle_rank
 INNER JOIN game_users ON pvp_battle_rank.user_id = game_users.user_id
 LEFT JOIN guild_users ON game_users.user_id = guild_users.user_id
 LEFT JOIN guilds ON guild_users.guild_uid = guilds.guild_uid
 WHERE pvp_battle_rank.season_id = {provider.Parameter}
-ORDER BY pvp_battle_rank.score DESC
+ORDER BY pvp_battle_rank.score DESC)
 LIMIT 100", seasonID);
         }
 
@@ -123,7 +135,7 @@ LIMIT 10", seasonID, score);
         public static List<PvPBattleRankUserInfo> GetGuildBattleRankList(int seasonID, AbstractDataProvider provider, int guildID)
         {
             return provider.ExecuteQuery<PvPBattleRankUserInfo>(@$"
-SELECT pvp_battle_rank.*, game_users.nickname, game_users.level, guilds.guild_name
+SELECT ROW_NUMBER() OVER(ORDER BY pvp_battle_rank.score DESC) AS rank, pvp_battle_rank.*, game_users.nickname, game_users.level, guilds.guild_name
 FROM pvp_battle_rank
 INNER JOIN game_users ON pvp_battle_rank.user_id = game_users.user_id
 LEFT JOIN guild_users ON game_users.user_id = guild_users.user_id
@@ -134,23 +146,25 @@ ORDER BY pvp_battle_rank.score DESC
 LIMIT 100", guildID, seasonID);
         }
 
-        public static List<PvPBattleRankUserInfo> GetGradeBattleRankList(int seasonID, AbstractDataProvider provider, int rank)
+        public static List<PvPBattleRankUserInfo> GetGradeBattleRankList(int seasonID, AbstractDataProvider provider, int minScore, int maxScore)
         {
             return provider.ExecuteQuery<PvPBattleRankUserInfo>(@$"
-SELECT pvp_battle_rank.*, game_users.nickname, game_users.level, guilds.guild_name
+SELECT ROW_NUMBER() OVER(ORDER BY pvp_battle_rank.score DESC) AS rank, pvp_battle_rank.*, game_users.nickname, game_users.level, guilds.guild_name
 FROM pvp_battle_rank
 INNER JOIN game_users ON pvp_battle_rank.user_id = game_users.user_id
 LEFT JOIN guild_users ON game_users.user_id = guild_users.user_id
 LEFT JOIN guilds ON guild_users.guild_uid = guilds.guild_uid
-WHERE pvp_battle_rank.rank = {provider.Parameter}
+WHERE pvp_battle_rank.score >= {provider.Parameter}
+AND pvp_battle_rank.score <= {provider.Parameter}
 AND pvp_battle_rank.season_id = {provider.Parameter}
 ORDER BY pvp_battle_rank.score DESC
-LIMIT 100", seasonID, rank);
+LIMIT 100", minScore, maxScore, seasonID);
         }
 
         public static List<PvPBattleRankUserInfo> GetFriendBattleRankList(int seasonID, AbstractDataProvider provider, long userID)
         {
             return provider.ExecuteQuery<PvPBattleRankUserInfo>(@$"
+SELECT ROW_NUMBER() OVER(ORDER BY score DESC) AS rank, * FROM (
 SELECT pvp_battle_rank.*, game_users.nickname, game_users.level, guilds.guild_name
 FROM pvp_battle_rank
 INNER JOIN game_users ON pvp_battle_rank.user_id = game_users.user_id
@@ -172,19 +186,22 @@ LEFT JOIN guilds ON guild_users.guild_uid = guilds.guild_uid
 WHERE friend_requests.sender_id = {provider.Parameter}
 AND friend_requests.is_accepted = true
 AND pvp_battle_rank.season_id = {provider.Parameter}
-
-ORDER BY pvp_battle_rank.score DESC
+)
+ORDER BY score DESC
 LIMIT 100", userID, seasonID, userID, seasonID);
         }
 
         public static PvPBattleRankUserProgressInfo GetBattleRankProgress(long userID, int seasonID, AbstractDataProvider provider)
         {
             return provider.ExecuteQuery<PvPBattleRankUserProgressInfo>(@$"
-SELECT pvp_battle_rank.rank, pvp_battle_rank.score, pvp_battle_progress.*
+SELECT * FROM (
+SELECT ROW_NUMBER() OVER(ORDER BY pvp_battle_rank.score DESC) AS rank, pvp_battle_rank.score, pvp_battle_progress.*
 FROM pvp_battle_rank
 INNER JOIN pvp_battle_progress ON pvp_battle_rank.user_id = pvp_battle_progress.user_id
-WHERE pvp_battle_rank.user_id = {provider.Parameter}
-AND pvp_battle_rank.season_id = {provider.Parameter}", userID, seasonID)[0];
+WHERE pvp_battle_rank.season_id = {provider.Parameter}
+)
+WHERE user_id = {provider.Parameter}
+ORDER BY score DESC", seasonID, userID)[0];
         }
 
         public static List<PvPBattleUserLog> GetUserDefenseLog(long userID, AbstractDataProvider provider)
@@ -225,20 +242,6 @@ WHERE pvp_battle_log.log_id IN (
             return provider.ExecuteQuery<PvPBattleStatsInfo>($"SELECT * FROM pvp_battle_stats WHERE user_id = {provider.Parameter}", userID);
         }
 
-        public static PvPBattleRankInfo? GetBattleRankInfo(long userID, int seasonID, AbstractDataProvider provider)
-        {
-            var info = provider.ExecuteQuery<PvPBattleRankInfo>($"SELECT * FROM pvp_battle_rank WHERE user_id = {provider.Parameter} AND season_id = {provider.Parameter}", userID, seasonID);
-            if (info.Count == 0) return null;
-            return info[0];
-        }
-
-        public static PvPBattleRankInfo? GetBestRankInfo(long userID, AbstractDataProvider provider)
-        {
-            var info = provider.ExecuteQuery<PvPBattleRankInfo>($"SELECT * FROM pvp_battle_rank WHERE user_id = {provider.Parameter} ORDER BY score DESC", userID);
-            if (info.Count == 0) return null;
-            return info[0];
-        }
-
         public static PvPBattleRankProgressInfo? GetBattleRankProgressInfo(long userID, int seasonID, AbstractDataProvider provider)
         {
             var info = provider.ExecuteQuery<PvPBattleRankProgressInfo>($"SELECT * FROM pvp_battle_progress WHERE user_id = {provider.Parameter} AND season_id = {provider.Parameter}", userID, seasonID);
@@ -248,14 +251,13 @@ WHERE pvp_battle_log.log_id IN (
 
         public static void EnsurePlayerBattleData(long userID, int seasonID, AbstractDataProvider provider)
         {
-            if (GetBattleRankInfo(userID, seasonID, provider) == null)
+            if (GetBattleRankUser(userID, seasonID, provider) == null)
             {
                 provider.Insert("pvp_battle_rank", new PvPBattleRankInfo()
                 {
                     UserID = userID,
                     SeasonID = seasonID,
-                    Score = 1000,
-                    Rank = 10
+                    Score = 900
                 });
             }
 
