@@ -109,5 +109,6 @@ public enum RequestType
     GetSummonPointReward,
     DungeonContinue,
     GetBattleRankInfo,
-    GetBattleInfo
+    GetBattleInfo,
+    SetBattleDeck
 }

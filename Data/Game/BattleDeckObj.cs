@@ -1,4 +1,5 @@
 ﻿using CSPS.Data.DBO;
+using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -10,7 +11,9 @@ namespace CSPS.Data.Game;
 public class BattleDeckObj
 {
     public int UID { get; set; }
+    [JsonProperty("x_location")]
     public int XLocation { get; set; }
+    [JsonProperty("y_location")]
     public int YLocation { get; set; }
     public int IsLeader { get; set; }
     public int Type { get; set; }
@@ -20,8 +23,8 @@ public class BattleDeckObj
         return new BattleDeckObj()
         {
             UID = placement.CharacterID,
-            XLocation = placement.XLocation,
-            YLocation = placement.YLocation,
+            XLocation = placement.xLocation,
+            YLocation = placement.yLocation,
             IsLeader = placement.IsLeader ? 1 : 0,
             Type = (int)placement.CharacterType
         };

@@ -12,17 +12,22 @@ namespace CSPS.Handler
     {
         public override AbstractResponse<GetBattleDeckResponse> HandleRequest(AbstractRequest<GetBattleDeckRequest> request, AbstractDataProvider provider)
         {
+            var result = new GetBattleDeckResponse();
+
             var targetUser = request.Data.Params.UserID == 0 ? request.Token.User_Id : request.Data.Params.UserID;
-            var decks = BattleManager.GetBattleDecks(targetUser, provider);
-            var placements = BattleManager.GetBattlePlacements(targetUser, provider);
+            var decks = BattleManager.GetDefenseBattleDeck(targetUser, provider);
+            result.DeckList = new();
+
+            if (decks != null)
+            {
+                var placements = BattleManager.GetBattlePlacements(targetUser, decks.DeckID, provider);
+                result.DeckList = BattleDeckObj.FromInfo(placements);
+            }
 
             return new()
             {
                 ErrorCode = (int)ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK,
-                Result = new()
-                {
-                    DeckList = BattleDeckObj.FromInfo(decks, placements)
-                }
+                Result = result
             };
         }
     }

@@ -6,6 +6,6 @@ namespace CSPS.Data.Response
 {
     public class GetBattleDeckResponse : GenericResponseParams
     {
-        public List<List<BattleDeckObj>> DeckList { get; set; }
+        public List<BattleDeckObj> DeckList { get; set; }
     }
 }

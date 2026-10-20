@@ -48,6 +48,33 @@ namespace CSPS.Manager
             return provider.ExecuteQuery<BattleDeckInfo>($"SELECT * FROM battle_decks WHERE user_id = {provider.Parameter} AND deck_type = {(int)BattleDeckType.PVP_DEFENSE}", userID).FirstOrDefault();
         }
 
+        public static void ResetDefenseBattleDeck(long userID, AbstractDataProvider provider)
+        {
+            var currentDeck = GetDefenseBattleDeck(userID, provider);
+            if (currentDeck != null)
+            {
+                provider.ExecuteQueryNoResult($"DELETE FROM battle_deck_placements WHERE deck_id = {provider.Parameter}", currentDeck.DeckID);
+            }
+            else
+            {
+                provider.Insert("battle_decks", new BattleDeckInfo()
+                {
+                    UserID = userID,
+                    DeckType = BattleDeckType.PVP_DEFENSE
+                }, new[] { "deck_id" });
+            }
+        }
+
+        public static void AddDefensePlacement(long userID, BattleDeckPlacementInfo placement, AbstractDataProvider provider)
+        {
+            var currentDeck = GetDefenseBattleDeck(userID, provider);
+            if (currentDeck != null)
+            {
+                placement.DeckID = currentDeck.DeckID;
+                provider.Insert("battle_deck_placements", placement);
+            }
+        }
+
         public static List<BattleDeckPlacementInfo> GetBattlePlacements(long userID, AbstractDataProvider provider)
         {
             return provider.ExecuteQuery<BattleDeckPlacementInfo>($"SELECT * FROM battle_deck_placements INNER JOIN battle_decks ON battle_decks.deck_id = battle_deck_placements.deck_id WHERE battle_decks.user_id = {provider.Parameter}", userID);

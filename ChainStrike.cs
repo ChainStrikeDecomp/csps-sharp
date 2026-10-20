@@ -426,6 +426,9 @@ namespace CSPS
                     case RequestType.GetBattleInfo:
                         result = HandleRequestInternal(new GetBattleInfo(), headersJson, bodyJson, out errorCode);
                         break;
+                    case RequestType.SetBattleDeck:
+                        result = HandleRequestInternal(new SetBattleDeck(), headersJson, bodyJson, out errorCode);
+                        break;
                     default:
                         result = JsonConvert.SerializeObject(new AbstractResponse<ErrorResponse>()
                         {

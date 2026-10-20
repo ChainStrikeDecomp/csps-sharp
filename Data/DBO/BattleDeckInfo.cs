@@ -1,3 +1,5 @@
+using Newtonsoft.Json;
+
 namespace CSPS.Data.DBO
 {
     public class BattleDeckInfo
@@ -12,8 +14,8 @@ namespace CSPS.Data.DBO
         public int DeckID { get; set; }
         public int CharacterID { get; set; }
         public EPvPCharacterType CharacterType { get; set; }
-        public int XLocation { get; set; }
-        public int YLocation { get; set; }
+        public int xLocation { get; set; }
+        public int yLocation { get; set; }
         public bool IsLeader { get; set; }
     }
 

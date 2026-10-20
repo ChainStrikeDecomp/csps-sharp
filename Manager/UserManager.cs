@@ -102,7 +102,7 @@ namespace CSPS.Manager
                 // create the 25 base Nexus buffs for the player
                 for (var index = 0; index < 25; index++)
                 {
-                    NexusManager.CreateNexusBuff(nexusUID, 20511 + index, provider);
+                    NexusManager.CreateNexusBuff(nexusUID, 20510 + index, provider);
                 }
 
                 // create the 23 base Object buffs for the player
