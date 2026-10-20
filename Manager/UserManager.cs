@@ -599,7 +599,7 @@ namespace CSPS.Manager
 
         public static void UpdateMagicShopData(long userID, AbstractDataProvider provider)
         {
-            var timestamp = CSPSUtil.GetNextShopTimestamp();
+            var timestamp = CSPSUtil.ToShortTimestamp(CSPSUtil.GetNextShopTimestamp());
             provider.ExecuteQueryNoResult($"UPDATE magic_shop SET update_time = {provider.Parameter} WHERE user_id = {provider.Parameter}", timestamp, userID);
             provider.ExecuteQueryNoResult($"DELETE FROM magic_shop_equipment WHERE user_id = {provider.Parameter}", userID);
             provider.ExecuteQueryNoResult($"DELETE FROM magic_shop_slots WHERE user_id = {provider.Parameter}", userID);

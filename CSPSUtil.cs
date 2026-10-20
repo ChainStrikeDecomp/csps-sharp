@@ -53,9 +53,7 @@ namespace CSPS
 
         public static int GetShortTimestamp() => (int)DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
-        public static int GetNextShopTimestamp() => (int)ToShortTimestamp(
-            (new DateTime(DateTime.UtcNow.Year, DateTime.UtcNow.Month, DateTime.UtcNow.Day, DateTime.UtcNow.Hour, 0, 0, DateTime.UtcNow.Kind).AddHours(1) - DateTime.UnixEpoch).Ticks
-        );
+        public static long GetNextShopTimestamp() => (new DateTime(DateTime.UtcNow.Year, DateTime.UtcNow.Month, DateTime.UtcNow.Day, DateTime.UtcNow.Hour, 0, 0, DateTime.UtcNow.Kind).AddHours(1) - DateTime.UnixEpoch).Ticks;
 
         public static string MakeGoodsName(int itemID)
         {

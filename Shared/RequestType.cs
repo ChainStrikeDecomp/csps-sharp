@@ -107,5 +107,7 @@ public enum RequestType
     SetDungeonEnterLimitReset,
     DungeonClearInfo,
     GetSummonPointReward,
-    DungeonContinue
+    DungeonContinue,
+    GetBattleRankInfo,
+    GetBattleInfo
 }

@@ -2,11 +2,31 @@ namespace CSPS.Data.DBO
 {
     public class BattleDeckInfo
     {
+        public int DeckID { get; set; }
+        public BattleDeckType DeckType { get; set; }
         public long UserID { get; set; }
-        public int UID { get; set; }
-        public int Type { get; set; }
+    }
+
+    public class BattleDeckPlacementInfo
+    {
+        public int DeckID { get; set; }
+        public int CharacterID { get; set; }
+        public EPvPCharacterType CharacterType { get; set; }
         public int XLocation { get; set; }
         public int YLocation { get; set; }
-        public int IsLeader { get; set; }
+        public bool IsLeader { get; set; }
+    }
+
+    public enum EPvPCharacterType
+    {
+        NONE = -1,
+        CHARACTER = 0,
+        NEXUS = 1
+    }
+
+    public enum BattleDeckType 
+    { 
+        PVP_DEFENSE = 0,
+        PVP_OFFENSE = 1
     }
 }

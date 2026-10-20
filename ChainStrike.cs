@@ -420,6 +420,12 @@ namespace CSPS
                     case RequestType.DungeonContinue:
                         result = HandleRequestInternal(new DungeonContinue(), headersJson, bodyJson, out errorCode);
                         break;
+                    case RequestType.GetBattleRankInfo:
+                        result = HandleRequestInternal(new GetBattleRankInfo(), headersJson, bodyJson, out errorCode);
+                        break;
+                    case RequestType.GetBattleInfo:
+                        result = HandleRequestInternal(new GetBattleInfo(), headersJson, bodyJson, out errorCode);
+                        break;
                     default:
                         result = JsonConvert.SerializeObject(new AbstractResponse<ErrorResponse>()
                         {
@@ -570,6 +576,7 @@ namespace CSPS
             while(true)
             {
                 CronusManager.CreateNewSeason(this._provider);
+                BattleManager.CreateNewSeason(this._provider);
                 await Task.Delay(1000 * 60);
             }
         }

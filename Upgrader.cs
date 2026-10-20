@@ -60,6 +60,7 @@ namespace CSPS
             DoSingleUpgrade(_provider, "AddCollectionRewardTable", AddCollectionRewardTable(_provider));
 
             DoSingleUpgrade(_provider, "AddBattleDeckTable", AddBattleDeckTable(_provider));
+            DoSingleUpgrade(_provider, "AddBattleDeckLocationsTable", AddBattleDeckPlacementsTable(_provider));
 
             DoSingleUpgrade(_provider, "AddPlayerGuardianMissionTable", AddPlayerGuardianMissionTable(_provider));
             DoSingleUpgrade(_provider, "AddPlayerGuardianMissionCompletionTable", AddPlayerGuardianMissionCompletionTable(_provider));
@@ -94,6 +95,13 @@ namespace CSPS
             DoSingleUpgrade(_provider, "AddCronusHiddenTrackingTable", AddCronusHiddenTrackingTable(_provider));
 
             DoSingleUpgrade(_provider, "AddDungeonTrackingTable", AddDungeonTrackingTable(_provider));
+
+            DoSingleUpgrade(_provider, "AddPvPBattleRankTable", AddPvPBattleRankTable(_provider));
+            DoSingleUpgrade(_provider, "AddPvPBattleProgressTable", AddPvPBattleProgressTable(_provider));
+            DoSingleUpgrade(_provider, "AddPvPBattleLogTable", AddPvPBattleLogTable(_provider));
+            DoSingleUpgrade(_provider, "AddPvPBattleCharacterLogTable", AddPvPBattleCharacterLogTable(_provider));
+            DoSingleUpgrade(_provider, "AddPvPBattleStatsTable", AddPvPBattleStatsTable(_provider));
+            DoSingleUpgrade(_provider, "AddPvPBattleOpponentsTable", AddPvPBattleOpponentsTable(_provider));
         }
 
         private static void DoSingleUpgrade(AbstractDataProvider _provider, string upgradeName, List<AbstractDataProvider.DataQuery> queries)
@@ -503,7 +511,10 @@ VALUES
                     INSERT INTO battle_seasons(id, season, start_time, end_time, is_reward, next_step)
                     VALUES(2, 1, {_provider.Parameter}, {_provider.Parameter}, 0, -1);
                 ",
-                args = new object[] { CSPSUtil.GetTimestamp(), CSPSUtil.GetTimestamp() + 2592000 }
+                args = new object[] { 
+                    CSPSUtil.ToShortTimestamp(CSPSUtil.GetMonthStartTimestamp()),
+                    CSPSUtil.ToShortTimestamp(CSPSUtil.GetMonthEndTimestamp())
+                }
             }
         };
 
@@ -615,9 +626,19 @@ VALUES
             {
                 query = $@"
                     CREATE TABLE battle_decks
-                    (user_id INTEGER, uid INTEGER, type INTEGER, x_location INTEGER, y_location INTEGER, is_leader INTEGER,
-                    {_provider.PrimaryKey("battle_decks", "user_id", "uid", "type")},
-                    {_provider.ForeignKey("battle_decks", "user_id", "game_users", "user_id")});
+                    (deck_id {_provider.AutoIncrement}, deck_type INTEGER, user_id INTEGER);
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddBattleDeckPlacementsTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE battle_deck_placements
+                    (deck_id INTEGER, character_id INTEGER, character_type INTEGER, x_location INTEGER, y_location INTEGER, is_leader BOOLEAN);
                 ",
                 args = new object[] { }
             }
@@ -971,6 +992,95 @@ VALUES
                     CREATE TABLE dungeon_tracking
                     (id {_provider.AutoIncrement}, user_id INTEGER, character_id INTEGER, stage_id INTEGER,
                     {_provider.ForeignKey("cronus_tracking", "user_id", "game_users", "user_id")});
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddPvPBattleRankTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE pvp_battle_rank
+                    (user_id INTEGER, season_id INTEGER, rank INTEGER, score INTEGER,
+                    {_provider.PrimaryKey("pvp_battle_rank", "user_id", "season_id")},
+                    {_provider.ForeignKey("pvp_battle_rank", "user_id", "game_users", "user_id")},
+                    {_provider.ForeignKey("pvp_battle_rank", "season_id", "battle_seasons", "idx")});
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddPvPBattleProgressTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE pvp_battle_progress
+                    (user_id INTEGER, season_id INTEGER, consecutive_wins INTEGER, win_reset_time INTEGER, list_reset_time INTEGER,
+                    {_provider.PrimaryKey("pvp_battle_progress", "user_id", "season_id")},
+                    {_provider.ForeignKey("pvp_battle_progress", "user_id", "game_users", "user_id")},
+                    {_provider.ForeignKey("pvp_battle_rank", "season_id", "battle_seasons", "idx")});
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddPvPBattleLogTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE pvp_battle_log
+                    (log_id {_provider.AutoIncrement}, offense_id INTEGER, defense_id INTEGER, offense_score INTEGER, defense_score INTEGER, winner_id INTEGER, revenge_points INTEGER,
+                    {_provider.ForeignKey("pvp_battle_log", "offense_id", "game_users", "user_id")},
+                    {_provider.ForeignKey("pvp_battle_log", "defense_id", "game_users", "user_id")});
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddPvPBattleCharacterLogTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE pvp_battle_character_log
+                    (log_id INTEGER, user_id INTEGER, character_slot INTEGER, character_id INTEGER, level INTEGER, costume INTEGER,
+                    {_provider.PrimaryKey("pvp_battle_character_log", "log_id", "user_id", "character_slot")},
+                    {_provider.ForeignKey("pvp_battle_character_log", "log_id", "pvp_battle_log", "log_id")},
+                    {_provider.ForeignKey("pvp_battle_character_log", "user_id", "game_users", "user_id")});
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddPvPBattleStatsTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE pvp_battle_stats
+                    (user_id INTEGER, type INTEGER, starting_score INTEGER, win_count INTEGER, lose_count INTEGER,
+                    nexus_wins INTEGER, nexus_losses INTEGER, enemies_killed INTEGER, armies_killed INTEGER, honor_gained INTEGER, score_gained INTEGER,
+                    {_provider.PrimaryKey("pvp_battle_stats", "user_id", "type")},
+                    {_provider.ForeignKey("pvp_battle_stats", "user_id", "game_users", "user_id")});
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddPvPBattleOpponentsTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE pvp_battle_opponents
+                    (user_id INTEGER, slot_number INTEGER, state INTEGER, opponent_id INTEGER,
+                    {_provider.PrimaryKey("pvp_battle_opponents", "user_id", "slot_number")},
+                    {_provider.ForeignKey("pvp_battle_opponents", "user_id", "game_users", "user_id")},
+                    {_provider.ForeignKey("pvp_battle_opponents", "opponent_id", "game_users", "user_id")});
                 ",
                 args = new object[] { }
             }

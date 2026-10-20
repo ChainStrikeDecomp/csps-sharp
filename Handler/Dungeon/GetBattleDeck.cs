@@ -1,4 +1,5 @@
 using CSPS.Data.DBO;
+using CSPS.Data.Game;
 using CSPS.Data.Request;
 using CSPS.Data.Response;
 using CSPS.Manager;
@@ -12,14 +13,15 @@ namespace CSPS.Handler
         public override AbstractResponse<GetBattleDeckResponse> HandleRequest(AbstractRequest<GetBattleDeckRequest> request, AbstractDataProvider provider)
         {
             var targetUser = request.Data.Params.UserID == 0 ? request.Token.User_Id : request.Data.Params.UserID;
-            var decks = BattleManager.GetBattleDecksByUserID(targetUser, provider);
+            var decks = BattleManager.GetBattleDecks(targetUser, provider);
+            var placements = BattleManager.GetBattlePlacements(targetUser, provider);
 
             return new()
             {
                 ErrorCode = (int)ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK,
                 Result = new()
                 {
-                    DeckList = decks
+                    DeckList = BattleDeckObj.FromInfo(decks, placements)
                 }
             };
         }
