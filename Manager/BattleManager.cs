@@ -122,14 +122,15 @@ ORDER BY pvp_battle_progress.score DESC
 LIMIT 100", seasonID);
         }
 
-        public static List<PvPBattleRankUserInfo> GetNearbyBattleList(int seasonID, int score, AbstractDataProvider provider)
+        public static List<PvPBattleRankUserInfo> GetNearbyBattleList(long userID, int seasonID, int score, AbstractDataProvider provider)
         {
             return provider.ExecuteQuery<PvPBattleRankUserInfo>(@$"
 SELECT *
 FROM pvp_battle_progress
 WHERE pvp_battle_progress.season_id = {provider.Parameter}
+AND pvp_battle_progress.user_id != {provider.Parameter}
 ORDER BY ABS(pvp_battle_progress.score - {provider.Parameter}) ASC
-LIMIT 100", seasonID, score);
+LIMIT 100", seasonID, userID, score);
         }
 
         public static List<PvPBattleRankUserInfo> GetGuildBattleRankList(int seasonID, AbstractDataProvider provider, int guildID)
@@ -298,7 +299,7 @@ WHERE pvp_battle_log.log_id IN (
         public static long GetNextOpponent(long userID, int seasonID, AbstractDataProvider provider)
         {
             var progress = GetBattleRankProgress(userID, seasonID, provider);
-            var targetOpponents = GetNearbyBattleList(seasonID, progress.Score, provider);
+            var targetOpponents = GetNearbyBattleList(userID, seasonID, progress.Score, provider);
             var selection = CSPSUtil.GetRandomItem(targetOpponents, x => 1);
             return selection.UserID;
         }

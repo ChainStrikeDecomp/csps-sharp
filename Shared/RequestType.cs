@@ -110,5 +110,6 @@ public enum RequestType
     DungeonContinue,
     GetBattleRankInfo,
     GetBattleInfo,
-    SetBattleDeck
+    SetBattleDeck,
+    StartRankBattleMatching
 }
