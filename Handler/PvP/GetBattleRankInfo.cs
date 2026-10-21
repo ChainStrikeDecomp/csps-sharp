@@ -47,7 +47,7 @@ namespace CSPS.Handler
                 provider
             );
 
-            result.BattleStats = TotalBattleStatsObj.FromInfo(BattleManager.GetBattleStats(request.Token.User_Id, provider));
+            result.BattleStats = TotalBattleStatsObj.FromInfo(BattleManager.GetBattleStats(request.Token.User_Id, season.Idx, provider));
             result.BattleListCompleteReward = null; // TODO!!
             result.BattleDailyMission = null; // TODO!!
 

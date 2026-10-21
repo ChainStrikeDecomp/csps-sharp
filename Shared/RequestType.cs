@@ -111,5 +111,7 @@ public enum RequestType
     GetBattleRankInfo,
     GetBattleInfo,
     SetBattleDeck,
-    StartRankBattleMatching
+    StartRankBattleMatching,
+    StartBattleRank,
+    EndBattleRank
 }

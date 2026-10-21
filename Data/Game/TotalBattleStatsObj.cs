@@ -29,7 +29,7 @@ public class TotalBattleStatsObj
     {
         return new()
         {
-            Type = info.Type,
+            Type = (int)info.Type,
             StartScore = info.StartingScore,
             WinCount = info.WinCount,
             GainScore = info.ScoreGained,

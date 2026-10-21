@@ -9,6 +9,7 @@ namespace CSPS.Data.DBO;
 public class PvPBattleLog
 {
     public int LogID { get; set; }
+    public int SeasonID { get; set; }
     public long OffenseID { get; set; }
     public long DefenseID { get; set; }
     public int OffenseScore { get; set; }

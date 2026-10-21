@@ -9,7 +9,8 @@ namespace CSPS.Data.DBO;
 public class PvPBattleStatsInfo
 {
     public long UserID { get; set; }
-    public int Type { get; set; }
+    public int SeasonID { get; set; }
+    public BattleStatsType Type { get; set; }
     public int StartingScore { get; set; }
     public int WinCount { get; set; }
     public int LoseCount { get; set; }
@@ -20,3 +21,9 @@ public class PvPBattleStatsInfo
     public int HonorGained { get; set; }
     public int ScoreGained { get; set; }
 }
+
+public enum BattleStatsType
+{
+    DEFENSE = 1,
+    ATTACK = 2
+};

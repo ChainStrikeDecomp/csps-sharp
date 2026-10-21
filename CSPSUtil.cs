@@ -245,5 +245,17 @@ namespace CSPS
 
             return baseLuck + bonusLuck;
         }
+
+        public static (int winner, int loser) CalculateRatingChange(double winner, double loser)
+        {
+            // some sort of very rough ELO implementation, but with inflationary rating gains (more pts gained than lost overall)
+            double expectedWinner = 1.0 / (1.0 + Math.Pow(10, (loser - winner) / 400.0));
+            double expectedLoser = 1.0 / (1.0 + Math.Pow(10, (winner - loser) / 400.0));
+
+            double ratingGain = GameConstants.PVP_WINNER_K_VALUE * (1.0 - expectedWinner);
+            double ratingLoss = GameConstants.PVP_LOSER_K_VALUE * (0.0 - expectedLoser);
+
+            return ((int)ratingGain, (int)ratingLoss);
+        }
     }
 }

@@ -89,7 +89,7 @@ namespace CSPS.Handler
                 });
             }
 
-            result.BattleListData = new() { { 1, opponentDetail }  };
+            result.BattleListData = new() { { nextOpponentID, opponentDetail }  };
 
             return new()
             {

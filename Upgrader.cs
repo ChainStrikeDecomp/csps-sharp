@@ -1020,7 +1020,8 @@ VALUES
                     CREATE TABLE pvp_battle_log
                     (log_id {_provider.AutoIncrement}, season_id INTEGER, offense_id INTEGER, defense_id INTEGER, offense_score INTEGER, defense_score INTEGER, winner_id INTEGER, revenge_points INTEGER,
                     {_provider.ForeignKey("pvp_battle_log", "offense_id", "game_users", "user_id")},
-                    {_provider.ForeignKey("pvp_battle_log", "defense_id", "game_users", "user_id")});
+                    {_provider.ForeignKey("pvp_battle_log", "defense_id", "game_users", "user_id")},
+                    {_provider.ForeignKey("pvp_battle_log", "season_id", "battle_seasons", "idx")});
                 ",
                 args = new object[] { }
             }
@@ -1047,10 +1048,11 @@ VALUES
             {
                 query = $@"
                     CREATE TABLE pvp_battle_stats
-                    (user_id INTEGER, type INTEGER, starting_score INTEGER, win_count INTEGER, lose_count INTEGER,
+                    (user_id INTEGER, season_id INTEGER, type INTEGER, starting_score INTEGER, win_count INTEGER, lose_count INTEGER,
                     nexus_wins INTEGER, nexus_losses INTEGER, enemies_killed INTEGER, armies_killed INTEGER, honor_gained INTEGER, score_gained INTEGER,
-                    {_provider.PrimaryKey("pvp_battle_stats", "user_id", "type")},
-                    {_provider.ForeignKey("pvp_battle_stats", "user_id", "game_users", "user_id")});
+                    {_provider.PrimaryKey("pvp_battle_stats", "user_id", "season_id", "type")},
+                    {_provider.ForeignKey("pvp_battle_stats", "user_id", "game_users", "user_id")},
+                    {_provider.ForeignKey("pvp_battle_stats", "season_id", "battle_seasons", "idx")});
                 ",
                 args = new object[] { }
             }

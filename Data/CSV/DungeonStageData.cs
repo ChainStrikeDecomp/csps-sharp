@@ -11,6 +11,7 @@ public class DungeonStageData
     public int id;
     public int chapterId;
     public int season;
+    public int stageType;
     public int prevStage;
     public int nextStage;
     public int ticketType;

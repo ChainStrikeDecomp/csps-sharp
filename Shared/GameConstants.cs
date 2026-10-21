@@ -41,4 +41,7 @@ public class GameConstants
 
     public const int STAGE_RANK_S = 3;
     public const int FLORA_GROUP_ID = 930;
+
+    public const int PVP_WINNER_K_VALUE = 16;
+    public const int PVP_LOSER_K_VALUE = 12;
 }

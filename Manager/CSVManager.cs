@@ -541,6 +541,7 @@ namespace CSPS.Manager
                             id = int.Parse(item[0]),
                             chapterId = int.Parse(item[1]),
                             season = int.Parse(item[2]),
+                            stageType = int.Parse(item[6]),
                             prevStage = int.Parse(item[9]),
                             nextStage = int.Parse(item[10]),
                             ticketType = int.Parse(item[19]),

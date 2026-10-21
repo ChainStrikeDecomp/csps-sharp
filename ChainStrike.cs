@@ -432,6 +432,12 @@ namespace CSPS
                     case RequestType.StartRankBattleMatching:
                         result = HandleRequestInternal(new StartRankBattleMatching(), headersJson, bodyJson, out errorCode);
                         break;
+                    case RequestType.StartBattleRank:
+                        result = HandleRequestInternal(new StartBattleRank(), headersJson, bodyJson, out errorCode);
+                        break;
+                    case RequestType.EndBattleRank:
+                        result = HandleRequestInternal(new EndBattleRank(), headersJson, bodyJson, out errorCode);
+                        break;
                     default:
                         result = JsonConvert.SerializeObject(new AbstractResponse<ErrorResponse>()
                         {

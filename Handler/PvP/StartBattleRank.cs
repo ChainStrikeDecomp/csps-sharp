@@ -1,0 +1,107 @@
+using CSPS.Data.DBO;
+using CSPS.Data.Request;
+using CSPS.Data.Response;
+using CSPS.Manager;
+using CSPS.Shared;
+
+namespace CSPS.Handler
+{
+    public class StartBattleRank : GenericHandler<StartBattleRankRequest, StartBattleRankResponse>
+    {
+        public override AbstractResponse<StartBattleRankResponse> HandleRequest(AbstractRequest<StartBattleRankRequest> request, AbstractDataProvider provider)
+        {
+            var result = new StartBattleRankResponse();
+
+            var season = BattleManager.GetActiveBattleSeasons(provider).First(x => x.ID == 2);
+            BattleManager.EnsurePlayerBattleData(request.Token.User_Id, season.Idx, provider);
+            BattleManager.EnsurePlayerBattleData(request.Data.Params.DefenseID, season.Idx, provider);
+
+            // check character ownership
+            var playerCharacters = CharacterManager.GetCharacters(request.Token.User_Id, provider);
+            if (request.Data.Params.CharUidList.Any(x => !playerCharacters.Exists(y => y.UID == x)))
+            {
+                return new()
+                {
+                    ErrorCode = ResultConstants.RESULT_RESTART,
+                    ErrorMessage = $"Current player does not own characters selected for dungeon."
+                };
+            }
+
+            // get starting stats
+            var offenseStats = BattleManager.GetBattleRankProgressInfo(request.Token.User_Id, season.Idx, provider);
+            if (offenseStats == null)
+            {
+                return new()
+                {
+                    ErrorCode = ResultConstants.RESULT_RESTART,
+                    ErrorMessage = "Player PVP stats do not exist."
+                };
+            }
+
+            var defenseStats = BattleManager.GetBattleRankProgressInfo(request.Data.Params.DefenseID, season.Idx, provider);
+            if (defenseStats == null)
+            {
+                return new()
+                {
+                    ErrorCode = ResultConstants.RESULT_RESTART,
+                    ErrorMessage = "Opponent PVP stats do not exist."
+                };
+            }
+
+            // get defense character equipments
+            result.DefenseCharEquipmentList = new();
+            foreach(var character in request.Data.Params.DefenseCharUidList)
+            {
+                result.DefenseCharEquipmentList[character] = EquipmentManager.GetEquipmentByCharacterID(character, provider);
+                foreach(var equip in result.DefenseCharEquipmentList[character])
+                {
+                    equip.SetSubProperties(EquipmentManager.GetEquipmentSubPropertiesByEquipmentUID(equip.UID, provider));
+                }
+            }
+
+            // claim tickets
+            var pvpChapter = CSVManager.DungeonChapters.Values.FirstOrDefault(x => x.type == 4);
+            if (pvpChapter == null)
+            {
+                return new()
+                {
+                    ErrorCode = ResultConstants.RESULT_RESTART,
+                    ErrorMessage = "No valid PVP stage could be found."
+                };
+            }
+
+            var pvpStage = CSVManager.DungeonStages.Values.FirstOrDefault(x => x.chapterId == pvpChapter.id && x.stageType == 3);
+            if (pvpStage == null)
+            {
+                return new()
+                {
+                    ErrorCode = ResultConstants.RESULT_RESTART,
+                    ErrorMessage = "No valid PVP stage could be found."
+                };
+            }
+
+            var ticketCount = ItemManager.GetGoodsCountByType(request.Token.User_Id, pvpStage.ticketType, provider);
+            if (ticketCount < pvpStage.ticketValue)
+            {
+                return new()
+                {
+                    ErrorCode = ResultConstants.RESULT_ERROR,
+                    ErrorMessage = $"You do not have enough tickets to fight in the Promotional Battle ({ticketCount} / {pvpStage.ticketValue})."
+                };
+            }
+            ItemManager.UpdateGoods(request.Token.User_Id, pvpStage.ticketType, -pvpStage.ticketValue, provider);
+
+            // create defense log for revenge. this is done here because the EndBattleRank call doesn't pass any character lists.
+            BattleManager.CreateDefenseLog(
+                season.Idx, request.Token.User_Id, request.Data.Params.DefenseID, offenseStats.Score, defenseStats.Score, 
+                request.Data.Params.CharUidList, request.Data.Params.DefenseCharUidList, provider
+            );
+
+            return new()
+            {
+                ErrorCode = (int) ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK,
+                Result = result
+            };
+        }
+    }
+}

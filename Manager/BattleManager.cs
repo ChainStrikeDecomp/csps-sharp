@@ -214,6 +214,7 @@ INNER JOIN game_users offense_user ON pvp_battle_log.offense_id = offense_user.u
 INNER JOIN game_users defense_user ON pvp_battle_log.defense_id = defense_user.user_id
 WHERE pvp_battle_log.defense_id = {provider.Parameter}
 AND pvp_battle_log.season_id = {provider.Parameter}
+AND pvp_battle_log.winner_id != 0
 ORDER BY pvp_battle_log.log_id DESC
 LIMIT 25", userID, seasonID);
         }
@@ -227,6 +228,7 @@ INNER JOIN game_users offense_user ON pvp_battle_log.offense_id = offense_user.u
 INNER JOIN game_users defense_user ON pvp_battle_log.defense_id = defense_user.user_id
 WHERE pvp_battle_log.offense_id = {provider.Parameter}
 AND pvp_battle_log.season_id = {provider.Parameter}
+AND pvp_battle_log.winner_id != 0
 ORDER BY pvp_battle_log.log_id DESC
 LIMIT 25", userID, seasonID);
         }
@@ -247,6 +249,7 @@ WHERE pvp_battle_log.log_id IN (
     SELECT pvp_battle_log.log_id
     FROM pvp_battle_log
     WHERE pvp_battle_log.defense_id = {provider.Parameter}
+    AND pvp_battle_log.winner_id != 0
     ORDER BY pvp_battle_log.log_id DESC
     LIMIT 100
 )", userID, userID);
@@ -263,14 +266,22 @@ WHERE pvp_battle_log.log_id IN (
     SELECT pvp_battle_log.log_id
     FROM pvp_battle_log
     WHERE pvp_battle_log.offense_id = {provider.Parameter}
+    AND pvp_battle_log.winner_id != 0
     ORDER BY pvp_battle_log.log_id DESC
     LIMIT 100
 )", userID, userID);
         }
 
-        public static List<PvPBattleStatsInfo> GetBattleStats(long userID, AbstractDataProvider provider)
+        public static List<PvPBattleStatsInfo> GetBattleStats(long userID, int seasonID, AbstractDataProvider provider)
         {
-            return provider.ExecuteQuery<PvPBattleStatsInfo>($"SELECT * FROM pvp_battle_stats WHERE user_id = {provider.Parameter}", userID);
+            return provider.ExecuteQuery<PvPBattleStatsInfo>($"SELECT * FROM pvp_battle_stats WHERE user_id = {provider.Parameter} AND season_id = {provider.Parameter}", userID, seasonID);
+        }
+
+        public static PvPBattleStatsInfo? GetBattleStats(long userID, int seasonID, BattleStatsType type, AbstractDataProvider provider)
+        {
+            var results = provider.ExecuteQuery<PvPBattleStatsInfo>($"SELECT * FROM pvp_battle_stats WHERE user_id = {provider.Parameter} AND season_id = {provider.Parameter} AND type = {provider.Parameter}", userID, seasonID, (int)type);
+            if (results.Count == 0) return null;
+            return results[0];
         }
 
         public static PvPBattleRankProgressInfo? GetBattleRankProgressInfo(long userID, int seasonID, AbstractDataProvider provider)
@@ -294,6 +305,45 @@ WHERE pvp_battle_log.log_id IN (
                     ListResetTime = 0
                 });
             }
+
+            var progress = GetBattleRankProgressInfo(userID, seasonID, provider);
+            if (GetBattleStats(userID, seasonID, BattleStatsType.ATTACK, provider) == null)
+            {
+                provider.Insert("pvp_battle_stats", new PvPBattleStatsInfo()
+                {
+                    UserID = userID,
+                    SeasonID = seasonID,
+                    Type = BattleStatsType.ATTACK,
+                    StartingScore = progress?.Score ?? 900,
+                    WinCount = 0,
+                    LoseCount = 0,
+                    NexusWins = 0,
+                    NexusLosses = 0,
+                    EnemiesKilled = 0,
+                    ArmiesKilled = 0,
+                    HonorGained = 0,
+                    ScoreGained = 0
+                });
+            }
+
+            if (GetBattleStats(userID, seasonID, BattleStatsType.DEFENSE, provider) == null)
+            {
+                provider.Insert("pvp_battle_stats", new PvPBattleStatsInfo()
+                {
+                    UserID = userID,
+                    SeasonID = seasonID,
+                    Type = BattleStatsType.DEFENSE,
+                    StartingScore = progress?.Score ?? 900,
+                    WinCount = 0,
+                    LoseCount = 0,
+                    NexusWins = 0,
+                    NexusLosses = 0,
+                    EnemiesKilled = 0,
+                    ArmiesKilled = 0,
+                    HonorGained = 0,
+                    ScoreGained = 0
+                });
+            }
         }
 
         public static long GetNextOpponent(long userID, int seasonID, AbstractDataProvider provider)
@@ -302,6 +352,94 @@ WHERE pvp_battle_log.log_id IN (
             var targetOpponents = GetNearbyBattleList(userID, seasonID, progress.Score, provider);
             var selection = CSPSUtil.GetRandomItem(targetOpponents, x => 1);
             return selection.UserID;
+        }
+
+        public static void UpdatePlayerScore(long userID, int seasonID, int scoreChange, AbstractDataProvider provider)
+        {
+            provider.ExecuteQueryNoResult($"UPDATE pvp_battle_progress SET score = score + {provider.Parameter} WHERE user_id = {provider.Parameter} AND season_id = {provider.Parameter}", scoreChange, userID, seasonID);
+        }
+
+        public static void PutUpdatedStats(long userID, int seasonID, PvPBattleStatsInfo stats, AbstractDataProvider provider)
+        {
+            provider.ExecuteQueryNoResult($@"
+UPDATE pvp_battle_stats
+SET win_count = win_count + {provider.Parameter},
+lose_count = lose_count + {provider.Parameter},
+nexus_wins = nexus_wins + {provider.Parameter},
+nexus_losses = nexus_losses + {provider.Parameter},
+enemies_killed = enemies_killed + {provider.Parameter},
+armies_killed = armies_killed + {provider.Parameter},
+honor_gained = honor_gained + {provider.Parameter},
+score_gained = score_gained + {provider.Parameter}
+WHERE user_id = {provider.Parameter} 
+AND type = {provider.Parameter}
+AND season_id = {provider.Parameter}", 
+                stats.WinCount, stats.LoseCount, stats.NexusWins, stats.NexusLosses, stats.EnemiesKilled, stats.ArmiesKilled, stats.HonorGained, stats.ScoreGained,
+                userID, (int)stats.Type, seasonID
+            );
+        }
+
+        public static void UpdateWinStreak(long userID, int seasonID, int wins, AbstractDataProvider provider)
+        {
+            var reset = CSPSUtil.GetShortTimestamp() + TimeSpan.SecondsPerHour;
+            provider.ExecuteQueryNoResult($"UPDATE pvp_battle_progress SET consecutive_wins = {provider.Parameter}, win_reset_time = {provider.Parameter} WHERE user_id = {provider.Parameter} AND season_id = {provider.Parameter}", wins, reset, userID, seasonID);
+        }
+
+        public static void CreateDefenseLog(int seasonID, long offenseID, long defenseID, int offenseScore, int defenseScore, List<int> offenseCharacters, List<int> defenseCharacters, AbstractDataProvider provider)
+        {
+            var log = provider.Insert("pvp_battle_log", new PvPBattleLog()
+            {
+                SeasonID = seasonID,
+                OffenseID = offenseID,
+                DefenseID = defenseID,
+                OffenseScore = offenseScore,
+                DefenseScore = defenseScore,
+                WinnerID = 0,
+                RevengePoints = 0
+            }, new[] { "log_id" });
+
+            var index = 0;
+            foreach (var character in offenseCharacters)
+            {
+                var characterDetail = CharacterManager.GetCharacterByID(character, provider);
+                var costume = EquipmentManager.GetCharacterCostume(character, provider);
+                var costumeID = costume != null ? EquipmentManager.GetCostumeByID(costume.CostumeId, provider).ID : 0;
+                provider.Insert("pvp_battle_character_log", new PvPBattleLogCharacter()
+                {
+                    LogID = log.LogID,
+                    UserID = offenseID,
+                    CharacterSlot = index++,
+                    CharacterID = characterDetail.ID,
+                    Level = characterDetail.Level,
+                    Costume = costumeID
+                });
+            }
+
+            index = 0;
+            foreach (var character in defenseCharacters)
+            {
+                var characterDetail = CharacterManager.GetCharacterByID(character, provider);
+                var costume = EquipmentManager.GetCharacterCostume(character, provider);
+                var costumeID = costume != null ? EquipmentManager.GetCostumeByID(costume.CostumeId, provider).ID : 0;
+                provider.Insert("pvp_battle_character_log", new PvPBattleLogCharacter()
+                {
+                    LogID = log.LogID,
+                    UserID = defenseID,
+                    CharacterSlot = index++,
+                    CharacterID = characterDetail.ID,
+                    Level = characterDetail.Level,
+                    Costume = costumeID
+                });
+            }
+        }
+
+        public static void UpdateBattleLogWinner(long offenseID, long defenseID, long winnerID, int seasonID, int honorPoint, AbstractDataProvider provider)
+        {
+            var latestBattleLog = provider.ExecuteQuery<PvPBattleLog>($"SELECT * FROM pvp_battle_log WHERE season_id = {provider.Parameter} AND offense_id = {provider.Parameter} AND defense_id = {provider.Parameter} ORDER BY log_id DESC", seasonID, offenseID, defenseID);
+            if (latestBattleLog.Count == 0) return;
+
+            var logID = latestBattleLog[0].LogID;
+            provider.ExecuteQueryNoResult($"UPDATE pvp_battle_log SET winner_id = {provider.Parameter}, revenge_points = {provider.Parameter} WHERE log_id = {provider.Parameter}", winnerID, honorPoint, logID);
         }
     }
 }

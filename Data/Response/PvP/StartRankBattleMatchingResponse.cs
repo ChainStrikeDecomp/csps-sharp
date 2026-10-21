@@ -6,6 +6,6 @@ namespace CSPS.Data.Response
 {
     public class StartRankBattleMatchingResponse : GenericResponseParams
     {
-        public Dictionary<int, BattleData> BattleListData { get; set; }
+        public Dictionary<long, BattleData> BattleListData { get; set; }
     }
 }
