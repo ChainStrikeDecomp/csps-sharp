@@ -1,3 +1,4 @@
+using CSPS.Data.CSV;
 using CSPS.Data.DBO;
 using CSPS.Data.Request;
 using CSPS.Data.Response;
@@ -56,19 +57,27 @@ namespace CSPS.Handler
             var offenseWinner = request.Data.Params.WinnerID == request.Token.User_Id;
 
             // determine honor gain
-            var pvpGrade = CSVManager.PvPGrades.FirstOrDefault(x => x.id == 1 && x.minScore <= defenseStats.Score && x.maxScore >= defenseStats.Score);
-            if (pvpGrade == null)
+            var offenseGrade = CSVManager.PvPGrades.FirstOrDefault(x => x.id == PVP_GRADE_TYPE.PVP && x.minScore <= offenseStats.Score && x.maxScore >= offenseStats.Score);
+            var defenseGrade = CSVManager.PvPGrades.FirstOrDefault(x => x.id == PVP_GRADE_TYPE.PVP && x.minScore <= defenseStats.Score && x.maxScore >= defenseStats.Score);
+            if (offenseGrade == null || defenseGrade == null)
             {
                 return new()
                 {
                     ErrorCode = ResultConstants.RESULT_RESTART,
-                    ErrorMessage = "PvP grade does not exist for defense score."
+                    ErrorMessage = "PvP grade does not exist for battle members."
                 };
             }
+
             if (offenseWinner)
             {
-                ItemManager.UpdateGoods(request.Token.User_Id, ItemConstants.GOODS_HONOR_POINT, pvpGrade.honorPoint, provider);
-            }            
+                ItemManager.UpdateGoods(request.Token.User_Id, ItemConstants.GOODS_HONOR_POINT, defenseGrade.honorPoint, provider);
+                ItemManager.UpdateGoods(request.Data.Params.DefenseID, ItemConstants.GOODS_HONOR_POINT, offenseGrade.losePoint, provider);
+            }
+            else
+            {
+                ItemManager.UpdateGoods(request.Token.User_Id, ItemConstants.GOODS_HONOR_POINT, defenseGrade.losePoint, provider);
+                ItemManager.UpdateGoods(request.Data.Params.DefenseID, ItemConstants.GOODS_HONOR_POINT, offenseGrade.honorPoint, provider);
+            }
 
             // determine stats updates
             var offenseStatsChange = new PvPBattleStatsInfo()
@@ -83,7 +92,7 @@ namespace CSPS.Handler
                 NexusLosses = (!offenseWinner && request.Data.Params.OffenseSurviveChar > 0) ? 1 : 0,
                 EnemiesKilled = request.Data.Params.DefenseCharCnt - request.Data.Params.DefenseSurviveChar,
                 ArmiesKilled = request.Data.Params.DefenseSurviveChar == 0 ? 1 : 0,
-                HonorGained = offenseWinner ? pvpGrade.honorPoint : 0,
+                HonorGained = offenseWinner ? defenseGrade.honorPoint : defenseGrade.losePoint,
                 ScoreGained = offenseScoreChange
             };
             BattleManager.PutUpdatedStats(request.Token.User_Id, season.Idx, offenseStatsChange, provider);
@@ -100,7 +109,7 @@ namespace CSPS.Handler
                 NexusLosses = (offenseWinner && request.Data.Params.IsDefenseNexus != 0) ? 1 : 0,
                 EnemiesKilled = request.Data.Params.OffenseCharCnt - request.Data.Params.OffenseSurviveChar,
                 ArmiesKilled = request.Data.Params.OffenseSurviveChar == 0 ? 1 : 0,
-                HonorGained = 0,
+                HonorGained = !offenseWinner ? offenseGrade.losePoint : offenseGrade.honorPoint,
                 ScoreGained = defenseScoreChange
             };
             BattleManager.PutUpdatedStats(request.Data.Params.DefenseID, season.Idx, defenseStatsChange, provider);
@@ -108,19 +117,40 @@ namespace CSPS.Handler
             // update winstreak
             if (offenseWinner)
                 BattleManager.UpdateWinStreak(request.Token.User_Id, season.Idx, offenseStats.ConsecutiveWins + 1, provider);
+            else
+                BattleManager.UpdateWinStreak(request.Token.User_Id, season.Idx, 0, provider);
+
+            // update daily wins
+            if (offenseWinner)
+                BattleManager.AddDailyWin(request.Token.User_Id, season.Idx, provider);
 
             // finalize revenge log
-            BattleManager.UpdateBattleLogWinner(request.Token.User_Id, request.Data.Params.DefenseID, request.Data.Params.WinnerID, season.Idx, pvpGrade.honorPoint, provider);
+            BattleManager.UpdateBattleLogWinner(request.Token.User_Id, request.Data.Params.DefenseID, request.Data.Params.WinnerID, season.Idx, defenseStatsChange.HonorGained, provider);
 
             // re-fetch
             var offenseProgress = BattleManager.GetBattleRankProgress(request.Token.User_Id, season.Idx, provider);
+            var defenseProgress = BattleManager.GetBattleRankProgress(request.Data.Params.DefenseID, season.Idx, provider);
             result.MyScore = offenseProgress.Score;
+            result.BattleUserScore = defenseProgress.Score;
             result.MyRank = offenseProgress.Rank;
             if (offenseWinner)
+            {
                 result.WinScore = offenseScoreChange;
+                result.LoseScore = defenseScoreChange;
+            }
             else
-                result.LoseScore = -1 * offenseScoreChange;
+            {
+                result.WinScore = defenseScoreChange;
+                result.LoseScore = offenseScoreChange;
+            }
             result.Successive = offenseProgress.ConsecutiveWins;
+
+            result.BattleDailyMissionObj = new()
+            {
+                BattleWinCount = offenseProgress.DailyWins,
+                ResetTime = offenseProgress.WinResetTime,
+                RewardID = 0
+            };
 
             return new()
             {

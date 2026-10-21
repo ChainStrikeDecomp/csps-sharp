@@ -8,9 +8,17 @@ namespace CSPS.Data.CSV;
 
 public class PvPGradeData
 {
-    public int id;
+    public PVP_GRADE_TYPE id;
     public int grade;
     public int minScore;
     public int maxScore;
     public int honorPoint;
+    public int losePoint;
+}
+
+public enum PVP_GRADE_TYPE
+{
+    PVP = 1,
+    ARENA = 2,
+    GUILD_WAR = 5
 }

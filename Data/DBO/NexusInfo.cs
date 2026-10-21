@@ -20,6 +20,20 @@ namespace CSPS.Data.DBO
         public int Skill5Level { get; set; } = 1;
         public int Skill6Level { get; set; } = 1;
         public int Skill7Level { get; set; } = 1;
+
+        public int GetStatLevel(int statType)
+        {
+            switch (statType)
+            {
+                case 1: return AttackLevel;
+                case 2: return DefenseLevel;
+                case 4: return HpLevel;
+                case 5: return CriticalRateLevel;
+                case 6: return CriticalDamageRateLevel;
+                case 8: return SpellResistanceRateLevel;
+                default: throw new Exception($"Unknown stat type {statType}");
+            }
+        }
     }
 
     public class NexusBuffInfo

@@ -1003,7 +1003,7 @@ VALUES
             {
                 query = $@"
                     CREATE TABLE pvp_battle_progress
-                    (user_id INTEGER, season_id INTEGER, score INTEGER, consecutive_wins INTEGER, win_reset_time INTEGER, list_reset_time INTEGER,
+                    (user_id INTEGER, season_id INTEGER, score INTEGER, consecutive_wins INTEGER, daily_wins INTEGER, win_reset_time INTEGER, list_reset_time INTEGER, daily_reset_time INTEGER,
                     {_provider.PrimaryKey("pvp_battle_rank", "user_id", "season_id")},
                     {_provider.ForeignKey("pvp_battle_rank", "user_id", "game_users", "user_id")},
                     {_provider.ForeignKey("pvp_battle_rank", "season_id", "battle_seasons", "idx")});

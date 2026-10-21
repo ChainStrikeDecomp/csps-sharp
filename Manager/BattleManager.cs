@@ -197,7 +197,7 @@ LIMIT 100", userID, seasonID, userID, seasonID);
         public static PvPBattleRankUserProgressInfo GetBattleRankProgress(long userID, int seasonID, AbstractDataProvider provider)
         {
             return provider.ExecuteQuery<PvPBattleRankUserProgressInfo>(@$"
-SELECT pvp_battle_rank.rank, pvp_battle_progress.score, pvp_battle_progress.*
+SELECT pvp_battle_rank.rank, pvp_battle_progress.*
 FROM pvp_battle_progress
 LEFT JOIN pvp_battle_rank ON pvp_battle_rank.user_id = pvp_battle_progress.user_id
 WHERE pvp_battle_rank.season_id = {provider.Parameter}
@@ -208,7 +208,7 @@ ORDER BY score DESC", seasonID, userID)[0];
         public static List<PvPBattleUserLog> GetUserDefenseLog(long userID, int seasonID, AbstractDataProvider provider)
         {
             return provider.ExecuteQuery<PvPBattleUserLog>(@$"
-SELECT pvp_battle_log.*, offense_user.nickname, defense_user.nickname
+SELECT pvp_battle_log.*, offense_user.nickname AS offense_nickname, defense_user.nickname AS defense_nickname
 FROM pvp_battle_log
 INNER JOIN game_users offense_user ON pvp_battle_log.offense_id = offense_user.user_id
 INNER JOIN game_users defense_user ON pvp_battle_log.defense_id = defense_user.user_id
@@ -222,7 +222,7 @@ LIMIT 25", userID, seasonID);
         public static List<PvPBattleUserLog> GetUserOffenseLog(long userID, int seasonID, AbstractDataProvider provider)
         {
             return provider.ExecuteQuery<PvPBattleUserLog>(@$"
-SELECT pvp_battle_log.*, offense_user.nickname, defense_user.nickname
+SELECT pvp_battle_log.*, offense_user.nickname AS offense_nickname, defense_user.nickname AS defense_nickname
 FROM pvp_battle_log
 INNER JOIN game_users offense_user ON pvp_battle_log.offense_id = offense_user.user_id
 INNER JOIN game_users defense_user ON pvp_battle_log.defense_id = defense_user.user_id
@@ -300,9 +300,11 @@ WHERE pvp_battle_log.log_id IN (
                     UserID = userID,
                     SeasonID = seasonID,
                     Score = 900,
+                    DailyWins = 0,
                     ConsecutiveWins = 0,
                     WinResetTime = 0,
-                    ListResetTime = 0
+                    ListResetTime = 0,
+                    DailyResetTime = 0
                 });
             }
 
@@ -344,6 +346,16 @@ WHERE pvp_battle_log.log_id IN (
                     ScoreGained = 0
                 });
             }
+
+            if (progress != null && progress.DailyResetTime <= CSPSUtil.GetShortTimestamp())
+            {
+                provider.ExecuteQueryNoResult($"UPDATE pvp_battle_progress SET daily_wins = 0, daily_reset_time = {provider.Parameter} WHERE user_id = {provider.Parameter} AND season_id = {provider.Parameter}", CSPSUtil.ToShortTimestamp(CSPSUtil.GetTomorrowTimestamp()), userID, seasonID);
+            }
+
+            if (progress != null && progress.WinResetTime != 0 && progress.WinResetTime <= CSPSUtil.GetShortTimestamp())
+            {
+                provider.ExecuteQueryNoResult($"UPDATE pvp_battle_progress SET consecutive_wins = 0, win_reset_time = 0 WHERE user_id = {provider.Parameter} AND season_id = {provider.Parameter}", userID, seasonID);
+            }
         }
 
         public static long GetNextOpponent(long userID, int seasonID, AbstractDataProvider provider)
@@ -383,6 +395,11 @@ AND season_id = {provider.Parameter}",
         {
             var reset = CSPSUtil.GetShortTimestamp() + TimeSpan.SecondsPerHour;
             provider.ExecuteQueryNoResult($"UPDATE pvp_battle_progress SET consecutive_wins = {provider.Parameter}, win_reset_time = {provider.Parameter} WHERE user_id = {provider.Parameter} AND season_id = {provider.Parameter}", wins, reset, userID, seasonID);
+        }
+
+        public static void AddDailyWin(long userID, int seasonID, AbstractDataProvider provider)
+        {
+            provider.ExecuteQueryNoResult($"UPDATE pvp_battle_progress SET daily_wins = daily_wins + 1 WHERE user_id = {provider.Parameter} AND season_id = {provider.Parameter}", userID, seasonID);
         }
 
         public static void CreateDefenseLog(int seasonID, long offenseID, long defenseID, int offenseScore, int defenseScore, List<int> offenseCharacters, List<int> defenseCharacters, AbstractDataProvider provider)

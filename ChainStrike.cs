@@ -438,6 +438,15 @@ namespace CSPS
                     case RequestType.EndBattleRank:
                         result = HandleRequestInternal(new EndBattleRank(), headersJson, bodyJson, out errorCode);
                         break;
+                    case RequestType.NexusBuffLevelUp:
+                        result = HandleRequestInternal(new NexusBuffLevelUp(), headersJson, bodyJson, out errorCode);
+                        break;
+                    case RequestType.NexusStatLevelUp:
+                        result = HandleRequestInternal(new NexusStatLevelUp(), headersJson, bodyJson, out errorCode);
+                        break;
+                    case RequestType.NexusEvolution:
+                        result = HandleRequestInternal(new NexusEvolution(), headersJson, bodyJson, out errorCode);
+                        break;
                     default:
                         result = JsonConvert.SerializeObject(new AbstractResponse<ErrorResponse>()
                         {

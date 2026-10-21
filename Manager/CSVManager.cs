@@ -1211,15 +1211,67 @@ namespace CSPS.Manager
                     {
                         _pvpGrades.Add(new()
                         {
-                            id = int.Parse(item[0]),
+                            id = (PVP_GRADE_TYPE)int.Parse(item[0]),
                             grade = int.Parse(item[1]),
                             minScore = int.Parse(item[3]),
                             maxScore = int.Parse(item[4]),
-                            honorPoint = int.Parse(item[5])
+                            honorPoint = int.Parse(item[5]),
+                            losePoint = int.Parse(item[9])
                         });
                     }
                 }
                 return _pvpGrades;
+            }
+        }
+
+        private static List<ObjectBuffData> _objectBuffs = null;
+        public static List<ObjectBuffData> ObjectBuffs
+        {
+            get
+            {
+                if (_objectBuffs == null)
+                {
+                    _objectBuffs = new();
+                    var content = LoadCSV("Bundles/object_buff.txt");
+                    foreach (var item in content)
+                    {
+                        _objectBuffs.Add(new()
+                        {
+                            id = int.Parse(item[0]),
+                            level = int.Parse(item[2]),
+                            maxLevel = int.Parse(item[3]),
+                            price = int.Parse(item[4])
+                        });
+                    }
+                }
+                return _objectBuffs;
+            }
+        }
+
+        private static List<NexusLevelData> _nexusLevels = null;
+        public static List<NexusLevelData> NexusLevels
+        {
+            get
+            {
+                if (_nexusLevels == null)
+                {
+                    _nexusLevels = new();
+                    var content = LoadCSV("Bundles/nexus_level.txt");
+                    foreach (var item in content)
+                    {
+                        _nexusLevels.Add(new()
+                        {
+                            nexusID = int.Parse(item[0]),
+                            minLevel = int.Parse(item[1]),
+                            maxLevel = int.Parse(item[2]),
+                            evolvePrice = int.Parse(item[3]),
+                            currentLevel = int.Parse(item[4]),
+                            statType = int.Parse(item[5]),
+                            levelPrice = int.Parse(item[6])
+                        });
+                    }
+                }
+                return _nexusLevels;
             }
         }
 

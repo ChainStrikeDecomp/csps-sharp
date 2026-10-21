@@ -113,5 +113,8 @@ public enum RequestType
     SetBattleDeck,
     StartRankBattleMatching,
     StartBattleRank,
-    EndBattleRank
+    EndBattleRank,
+    NexusBuffLevelUp,
+    NexusStatLevelUp,
+    NexusEvolution
 }

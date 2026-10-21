@@ -1,3 +1,4 @@
+using CSPS.Data.CSV;
 using CSPS.Data.DBO;
 using CSPS.Data.Game;
 using CSPS.Data.Request;
@@ -17,10 +18,11 @@ namespace CSPS.Handler
             BattleManager.EnsurePlayerBattleData(request.Token.User_Id, season.Idx, provider);
 
             var guildData = GuildManager.GetGuildInfoByUserID(request.Token.User_Id, provider);
-            
-            result.MyRank = UserBattleRankObj.FromInfo(BattleManager.GetBattleRankProgress(request.Token.User_Id, season.Idx, provider));
 
-            var grade = CSVManager.PvPGrades.FirstOrDefault(x => x.id == 2 && x.minScore <= result.MyRank.Score && x.maxScore >= result.MyRank.Score);
+            var progress = BattleManager.GetBattleRankProgress(request.Token.User_Id, season.Idx, provider);
+            result.MyRank = UserBattleRankObj.FromInfo(progress);
+
+            var grade = CSVManager.PvPGrades.FirstOrDefault(x => x.id == PVP_GRADE_TYPE.PVP && x.minScore <= result.MyRank.Score && x.maxScore >= result.MyRank.Score);
             if (grade == null)
             {
                 return new()
@@ -49,12 +51,18 @@ namespace CSPS.Handler
 
             result.BattleStats = TotalBattleStatsObj.FromInfo(BattleManager.GetBattleStats(request.Token.User_Id, season.Idx, provider));
             result.BattleListCompleteReward = null; // TODO!!
-            result.BattleDailyMission = null; // TODO!!
 
             var previousRank = BattleManager.GetBattleRankUser(request.Token.User_Id, season.Idx - 1, provider);
             var bestSeason = BattleManager.GetBestRankInfo(request.Token.User_Id, provider);
             var bestRank = BattleManager.GetBattleRankUser(request.Token.User_Id, bestSeason?.SeasonID ?? 0, provider);
             result.BattleRankStats = BattleRankStatsObj.FromInfo(previousRank, bestRank, CSPSUtil.GetTimestamp());
+
+            result.BattleDailyMission = new()
+            {
+                BattleWinCount = progress.DailyWins,
+                ResetTime = progress.WinResetTime,
+                RewardID = 0
+            };
 
             return new()
             {

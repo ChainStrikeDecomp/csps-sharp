@@ -44,4 +44,6 @@ public class GameConstants
 
     public const int PVP_WINNER_K_VALUE = 16;
     public const int PVP_LOSER_K_VALUE = 12;
+
+    public static List<int> NEXUS_STAT_TYPES = [1, 2, 4, 5, 6, 8];
 }

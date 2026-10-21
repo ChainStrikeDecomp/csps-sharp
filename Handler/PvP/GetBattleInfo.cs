@@ -16,9 +16,8 @@ namespace CSPS.Handler
             var season = BattleManager.GetActiveBattleSeasons(provider).First(x => x.ID == 2);
             BattleManager.EnsurePlayerBattleData(request.Token.User_Id, season.Idx, provider);
 
-            var guildData = GuildManager.GetGuildInfoByUserID(request.Token.User_Id, provider);
-
-            result.MyRank = UserBattleRankObj.FromInfo(BattleManager.GetBattleRankProgress(request.Token.User_Id, season.Idx, provider));
+            var progress = BattleManager.GetBattleRankProgress(request.Token.User_Id, season.Idx, provider);
+            result.MyRank = UserBattleRankObj.FromInfo(progress);
 
             var allBattleCharacters = BattleManager.GetRecentBattleDefenseCharacterList(request.Token.User_Id, provider);
             result.BattleDefenseLogList = BattleDefenseLogObj.FromInfo(
@@ -34,12 +33,18 @@ namespace CSPS.Handler
 
             result.BattleStats = TotalBattleStatsObj.FromInfo(BattleManager.GetBattleStats(request.Token.User_Id, season.Idx, provider));
             result.BattleListCompleteReward = null; // TODO!!
-            result.BattleDailyMission = null; // TODO!!
 
             var previousRank = BattleManager.GetBattleRankUser(request.Token.User_Id, season.Idx - 1, provider);
             var bestSeason = BattleManager.GetBestRankInfo(request.Token.User_Id, provider);
             var bestRank = BattleManager.GetBattleRankUser(request.Token.User_Id, bestSeason?.SeasonID ?? 0, provider);
             result.BattleRankStats = BattleRankStatsObj.FromInfo(previousRank, bestRank, CSPSUtil.GetTimestamp());
+
+            result.BattleDailyMission = new()
+            {
+                BattleWinCount = progress.DailyWins,
+                ResetTime = progress.WinResetTime,
+                RewardID = 0
+            };
 
             return new()
             {

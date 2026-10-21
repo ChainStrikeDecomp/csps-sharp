@@ -35,5 +35,42 @@ namespace CSPS.Manager
         {
             provider.Insert("nexus_buffs", new NexusBuffInfo() { ID = buffID, Level = 1, NexusUID = nexusUID });
         }
+
+        public static NexusBuffInfo? GetBuffInfo(int nexusUID, int buffID, AbstractDataProvider provider)
+        {
+            var result = provider.ExecuteQuery<NexusBuffInfo>($"SELECT * FROM nexus_buffs WHERE nexus_uid = {provider.Parameter} AND id = {provider.Parameter}", nexusUID, buffID);
+            if (result.Count == 0) return null;
+            return result[0];
+        }
+
+        public static void UpdateNexusBuff(int nexusUID, int buffID, AbstractDataProvider provider)
+        {
+            provider.ExecuteQueryNoResult($"UPDATE nexus_buffs SET level = level + 1 WHERE nexus_uid = {provider.Parameter} AND id = {provider.Parameter}", nexusUID, buffID);
+        }
+
+        public static void UpdateStatLevel(int nexusUID, int statType, AbstractDataProvider provider)
+        {
+            var targetStat = GetStatColumn(statType);
+            provider.ExecuteQueryNoResult($"UPDATE nexus SET {targetStat} = {targetStat} + 1 WHERE uid = {provider.Parameter}", nexusUID);
+        }
+
+        public static void EvolveNexus(int nexusUID, int targetID, AbstractDataProvider provider)
+        {
+            provider.ExecuteQueryNoResult($"UPDATE nexus SET id = {provider.Parameter} WHERE uid = {provider.Parameter}", targetID, nexusUID);
+        }
+
+        public static string GetStatColumn(int statType)
+        {
+            switch (statType)
+            {
+                case 1: return "attack_level";
+                case 2: return "defense_level";
+                case 4: return "hp_level";
+                case 5: return "critical_rate_level";
+                case 6: return "critical_damage_rate_level";
+                case 8: return "spell_resistance_rate_level";
+                default: throw new Exception($"Unknown stat type {statType}");
+            }
+        }
     }
 }
