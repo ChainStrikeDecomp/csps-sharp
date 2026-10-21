@@ -626,7 +626,7 @@ VALUES
             {
                 query = $@"
                     CREATE TABLE battle_decks
-                    (deck_id {_provider.AutoIncrement}, deck_type INTEGER, user_id INTEGER);
+                    (deck_id {_provider.AutoIncrement}, deck_type INTEGER, user_id INTEGER, chapter_id INTEGER);
                 ",
                 args = new object[] { }
             }

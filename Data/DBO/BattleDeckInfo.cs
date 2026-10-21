@@ -6,6 +6,7 @@ namespace CSPS.Data.DBO
     {
         public int DeckID { get; set; }
         public BattleDeckType DeckType { get; set; }
+        public int ChapterID { get; set; }
         public long UserID { get; set; }
     }
 
@@ -29,6 +30,7 @@ namespace CSPS.Data.DBO
     public enum BattleDeckType 
     { 
         PVP_DEFENSE = 0,
-        PVP_OFFENSE = 1
+        PVP_OFFENSE = 1,
+        GAME_CHAPTER = 2
     }
 }

@@ -49,6 +49,11 @@ namespace CSPS.Manager
             return provider.ExecuteQuery<BattleDeckInfo>($"SELECT * FROM battle_decks WHERE user_id = {provider.Parameter} AND deck_type = {(int)BattleDeckType.PVP_DEFENSE}", userID).FirstOrDefault();
         }
 
+        public static List<BattleDeckInfo> GetChapterBattleDeck(long userID, int chapterID, AbstractDataProvider provider)
+        {
+            return provider.ExecuteQuery<BattleDeckInfo>($"SELECT * FROM battle_decks WHERE user_id = {provider.Parameter} AND deck_type = {(int)BattleDeckType.GAME_CHAPTER} AND chapter_id = {provider.Parameter}", userID, chapterID);
+        }
+
         public static void ResetDefenseBattleDeck(long userID, AbstractDataProvider provider)
         {
             var currentDeck = GetDefenseBattleDeck(userID, provider);
@@ -66,6 +71,33 @@ namespace CSPS.Manager
             }
         }
 
+        public static void ResetChapterBattleDeck(long userID, int chapterID, AbstractDataProvider provider)
+        {
+            provider.ExecuteQueryNoResult($@"
+DELETE FROM battle_deck_placements 
+WHERE deck_id IN (
+    SELECT deck_id 
+    FROM battle_decks 
+    WHERE user_id = {provider.Parameter}
+    AND deck_type = {(int)BattleDeckType.GAME_CHAPTER}
+    AND chapter_id = {provider.Parameter}
+)", userID, chapterID);
+
+            provider.ExecuteQueryNoResult($"DELETE FROM battle_decks WHERE user_id = {provider.Parameter} AND deck_type = {(int)BattleDeckType.GAME_CHAPTER} AND chapter_id = {provider.Parameter}", userID, chapterID);
+        }
+
+        public static int AddChapterBattleDeck(long userID, int chapterID, AbstractDataProvider provider)
+        {
+            var deck = provider.Insert("battle_decks", new BattleDeckInfo()
+            {
+                UserID = userID,
+                DeckType = BattleDeckType.GAME_CHAPTER,
+                ChapterID = chapterID
+            }, new[] { "deck_id" });
+
+            return deck.DeckID;
+        }
+
         public static void AddDefensePlacement(long userID, BattleDeckPlacementInfo placement, AbstractDataProvider provider)
         {
             var currentDeck = GetDefenseBattleDeck(userID, provider);
@@ -74,6 +106,11 @@ namespace CSPS.Manager
                 placement.DeckID = currentDeck.DeckID;
                 provider.Insert("battle_deck_placements", placement);
             }
+        }
+
+        public static void AddDeckPlacement(long userID, BattleDeckPlacementInfo placement, AbstractDataProvider provider)
+        {
+            provider.Insert("battle_deck_placements", placement);
         }
 
         public static List<BattleDeckPlacementInfo> GetBattlePlacements(long userID, AbstractDataProvider provider)

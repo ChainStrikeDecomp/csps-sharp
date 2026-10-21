@@ -116,5 +116,8 @@ public enum RequestType
     EndBattleRank,
     NexusBuffLevelUp,
     NexusStatLevelUp,
-    NexusEvolution
+    NexusEvolution,
+    GetBattleUserInfo,
+    GetManagedDeck,
+    SetManagedDeck
 }

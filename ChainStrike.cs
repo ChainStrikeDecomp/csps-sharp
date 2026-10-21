@@ -447,6 +447,15 @@ namespace CSPS
                     case RequestType.NexusEvolution:
                         result = HandleRequestInternal(new NexusEvolution(), headersJson, bodyJson, out errorCode);
                         break;
+                    case RequestType.GetBattleUserInfo:
+                        result = HandleRequestInternal(new GetBattleUserInfo(), headersJson, bodyJson, out errorCode);
+                        break;
+                    case RequestType.GetManagedDeck:
+                        result = HandleRequestInternal(new GetManagedDeck(), headersJson, bodyJson, out errorCode);
+                        break;
+                    case RequestType.SetManagedDeck:
+                        result = HandleRequestInternal(new SetManagedDeck(), headersJson, bodyJson, out errorCode);
+                        break;
                     default:
                         result = JsonConvert.SerializeObject(new AbstractResponse<ErrorResponse>()
                         {
