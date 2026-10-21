@@ -96,12 +96,12 @@ namespace CSPS
 
             DoSingleUpgrade(_provider, "AddDungeonTrackingTable", AddDungeonTrackingTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddPvPBattleRankTable", AddPvPBattleRankTable(_provider));
             DoSingleUpgrade(_provider, "AddPvPBattleProgressTable", AddPvPBattleProgressTable(_provider));
             DoSingleUpgrade(_provider, "AddPvPBattleLogTable", AddPvPBattleLogTable(_provider));
             DoSingleUpgrade(_provider, "AddPvPBattleCharacterLogTable", AddPvPBattleCharacterLogTable(_provider));
             DoSingleUpgrade(_provider, "AddPvPBattleStatsTable", AddPvPBattleStatsTable(_provider));
-            DoSingleUpgrade(_provider, "AddPvPBattleOpponentsTable", AddPvPBattleOpponentsTable(_provider));
+
+            DoSingleUpgrade(_provider, "AddPvPBattleRankView", AddPvPBattleRankView(_provider));
         }
 
         private static void DoSingleUpgrade(AbstractDataProvider _provider, string upgradeName, List<AbstractDataProvider.DataQuery> queries)
@@ -997,30 +997,15 @@ VALUES
             }
         };
 
-        public static List<AbstractDataProvider.DataQuery> AddPvPBattleRankTable(AbstractDataProvider _provider) => new()
-        {
-            new()
-            {
-                query = $@"
-                    CREATE TABLE pvp_battle_rank
-                    (user_id INTEGER, season_id INTEGER, score INTEGER,
-                    {_provider.PrimaryKey("pvp_battle_rank", "user_id", "season_id")},
-                    {_provider.ForeignKey("pvp_battle_rank", "user_id", "game_users", "user_id")},
-                    {_provider.ForeignKey("pvp_battle_rank", "season_id", "battle_seasons", "idx")});
-                ",
-                args = new object[] { }
-            }
-        };
-
         public static List<AbstractDataProvider.DataQuery> AddPvPBattleProgressTable(AbstractDataProvider _provider) => new()
         {
             new()
             {
                 query = $@"
                     CREATE TABLE pvp_battle_progress
-                    (user_id INTEGER, season_id INTEGER, consecutive_wins INTEGER, win_reset_time INTEGER, list_reset_time INTEGER,
-                    {_provider.PrimaryKey("pvp_battle_progress", "user_id", "season_id")},
-                    {_provider.ForeignKey("pvp_battle_progress", "user_id", "game_users", "user_id")},
+                    (user_id INTEGER, season_id INTEGER, score INTEGER, consecutive_wins INTEGER, win_reset_time INTEGER, list_reset_time INTEGER,
+                    {_provider.PrimaryKey("pvp_battle_rank", "user_id", "season_id")},
+                    {_provider.ForeignKey("pvp_battle_rank", "user_id", "game_users", "user_id")},
                     {_provider.ForeignKey("pvp_battle_rank", "season_id", "battle_seasons", "idx")});
                 ",
                 args = new object[] { }
@@ -1033,7 +1018,7 @@ VALUES
             {
                 query = $@"
                     CREATE TABLE pvp_battle_log
-                    (log_id {_provider.AutoIncrement}, offense_id INTEGER, defense_id INTEGER, offense_score INTEGER, defense_score INTEGER, winner_id INTEGER, revenge_points INTEGER,
+                    (log_id {_provider.AutoIncrement}, season_id INTEGER, offense_id INTEGER, defense_id INTEGER, offense_score INTEGER, defense_score INTEGER, winner_id INTEGER, revenge_points INTEGER,
                     {_provider.ForeignKey("pvp_battle_log", "offense_id", "game_users", "user_id")},
                     {_provider.ForeignKey("pvp_battle_log", "defense_id", "game_users", "user_id")});
                 ",
@@ -1071,16 +1056,14 @@ VALUES
             }
         };
 
-        public static List<AbstractDataProvider.DataQuery> AddPvPBattleOpponentsTable(AbstractDataProvider _provider) => new()
+        public static List<AbstractDataProvider.DataQuery> AddPvPBattleRankView(AbstractDataProvider _provider) => new()
         {
             new()
             {
                 query = $@"
-                    CREATE TABLE pvp_battle_opponents
-                    (user_id INTEGER, slot_number INTEGER, state INTEGER, opponent_id INTEGER,
-                    {_provider.PrimaryKey("pvp_battle_opponents", "user_id", "slot_number")},
-                    {_provider.ForeignKey("pvp_battle_opponents", "user_id", "game_users", "user_id")},
-                    {_provider.ForeignKey("pvp_battle_opponents", "opponent_id", "game_users", "user_id")});
+                    CREATE VIEW pvp_battle_rank AS
+                    SELECT RANK() OVER(PARTITION BY season_id ORDER BY score DESC) AS rank, user_id, season_id
+                    FROM pvp_battle_progress;
                 ",
                 args = new object[] { }
             }

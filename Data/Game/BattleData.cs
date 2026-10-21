@@ -1,6 +1,8 @@
 ﻿using CSPS.Data.DBO;
+using CSPS.Manager;
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -19,6 +21,95 @@ public class BattleData
     public List<CollectionRangeObj> CharCollectionRangeList { get; set; }
     public List<BattleCharacter> BattleCharInfoList { get; set; }
     public BattleNexus BattleNexusInfo { get; set; }
+
+    public static Dictionary<int, BattleData> FromInfo(List<PvPBattleUserLog> info, AbstractDataProvider provider)
+    {
+        var index = 0;
+        var result = new Dictionary<int, BattleData>();
+
+        foreach(var log in info)
+        {
+            var characters = BattleManager.GetBattleLogCharacterList(log.LogID, provider);
+            var offense = characters.Where(x => x.UserID == log.OffenseID);
+            var defense = characters.Where(x => x.UserID == log.DefenseID);
+
+            var defenseStats = BattleManager.GetBattleRankUser(log.DefenseID, log.SeasonID, provider);
+
+            var opponent = new BattleData()
+            {
+                UserID = (int)log.DefenseID,
+                Nickname = log.DefenseNickname,
+                Rank = defenseStats?.Rank ?? 0,
+                Score = log.DefenseScore,
+                Level = defenseStats?.Level ?? 0,
+                BattleState = log.WinnerID == log.OffenseID ? EPvPBattleResultType.SUCCESS : EPvPBattleResultType.FAIL,
+                GuildName = defenseStats?.GuildName ?? string.Empty,
+                CharCollectionRangeList = new(),
+                BattleCharInfoList = new(),
+                BattleNexusInfo = null
+            };
+
+            var collection = CharacterManager.GetCollectionInfo(log.DefenseID, provider);
+            var collectionRange = new Dictionary<int, List<int>>();
+            foreach (var coll in collection)
+            {
+                var characterDetail = CSVManager.Characters[coll.ID];
+                collectionRange.TryAdd(characterDetail.groupId, new());
+                if (!collectionRange[characterDetail.groupId].Contains(characterDetail.baseCharacterId))
+                    collectionRange[characterDetail.groupId].Add(characterDetail.baseCharacterId);
+            }
+
+            foreach (var group in collectionRange)
+            {
+                opponent.CharCollectionRangeList.Add(new()
+                {
+                    CharGroupId = group.Key,
+                    CollectionRange = group.Value,
+                    UserId = log.DefenseID
+                });
+            }
+
+            var defenseDeck = BattleManager.GetDefenseBattleDeck(log.DefenseID, provider);
+            if (defenseDeck == null) continue;
+            var placements = BattleManager.GetBattlePlacements(log.DefenseID, defenseDeck.DeckID, provider);
+
+            var nexus = placements.FirstOrDefault(x => x.CharacterType == EPvPCharacterType.NEXUS);
+            if (nexus != null)
+            {
+                var nexusDetail = NexusManager.GetNexusInfoByUserID(log.DefenseID, provider);
+                var nexusInfo = new CombinedNexusInfo(nexusDetail, NexusManager.GetNexusBuffsByNexusUID(nexusDetail.UID, provider));
+
+                opponent.BattleNexusInfo = new()
+                {
+                    DeckLocation = BattleDeckObj.FromInfo(nexus),
+                    Nexus = nexusInfo
+                };
+            }
+
+            foreach (var placement in placements.Where(x => x.CharacterType == EPvPCharacterType.CHARACTER))
+            {
+                var character = CharacterManager.GetCharacterByID(placement.CharacterID, provider);
+                var costume = EquipmentManager.GetCharacterCostume(placement.CharacterID, provider);
+                var equipment = EquipmentManager.GetEquipmentByCharacterID(placement.CharacterID, provider);
+                foreach (var equip in equipment)
+                {
+                    equip.SetSubProperties(EquipmentManager.GetEquipmentSubPropertiesByEquipmentUID(equip.UID, provider));
+                }
+
+                opponent.BattleCharInfoList.Add(new()
+                {
+                    DeckLocation = BattleDeckObj.FromInfo(placement),
+                    Char = CharacterObj.FromCharacterInfo(character),
+                    Equipment = equipment,
+                    CostumeList = costume != null ? new() { CharacterCostumeObj.FromCostumeInfo(EquipmentManager.GetCostumeByID(costume.CostumeId, provider)) } : new()
+                });
+            }
+
+            result[index++] = opponent;
+        }
+
+        return result;
+    }
 }
 
 public enum EPvPBattleResultType
