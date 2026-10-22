@@ -15,11 +15,6 @@ namespace CSPS.Data.DBO
         public int LegendaryCombinationSelectPoint { get; set; } = 0;
     }
 
-    public class GoodsCount
-    {
-        public int Count { get; set; }
-    }
-
     public class GoodsInfo
     {
         public long UserID { get; set; }

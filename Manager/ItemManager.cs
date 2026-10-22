@@ -25,7 +25,7 @@ namespace CSPS.Manager
         public static int GetGoodsCountByType(long userID, int itemID, AbstractDataProvider provider)
         {
             var itemName = CSPSUtil.MakeGoodsName(itemID);
-            var goods = provider.ExecuteQuery<GoodsCount>($"SELECT {itemName} AS count FROM goods WHERE user_id = {provider.Parameter}", userID);
+            var goods = provider.ExecuteQuery<DBCount>($"SELECT {itemName} AS count FROM goods WHERE user_id = {provider.Parameter}", userID);
             if (goods.Count != 1)
             {
                 return 0;

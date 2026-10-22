@@ -456,6 +456,21 @@ namespace CSPS
                     case RequestType.SetManagedDeck:
                         result = HandleRequestInternal(new SetManagedDeck(), headersJson, bodyJson, out errorCode);
                         break;
+                    case RequestType.CollectionBoardWrite:
+                        result = HandleRequestInternal(new CollectionBoardWrite(), headersJson, bodyJson, out errorCode);
+                        break;
+                    case RequestType.CollectionBoardReadMore:
+                        result = HandleRequestInternal(new CollectionBoardReadMore(), headersJson, bodyJson, out errorCode);
+                        break;
+                    case RequestType.CollectionBoardLike:
+                        result = HandleRequestInternal(new CollectionBoardLike(), headersJson, bodyJson, out errorCode);
+                        break;
+                    case RequestType.CollectionCharacterWriteGrade:
+                        result = HandleRequestInternal(new CollectionCharacterWriteGrade(), headersJson, bodyJson, out errorCode);
+                        break;
+                    case RequestType.CollectionBoardDelete:
+                        result = HandleRequestInternal(new CollectionBoardDelete(), headersJson, bodyJson, out errorCode);
+                        break;
                     default:
                         result = JsonConvert.SerializeObject(new AbstractResponse<ErrorResponse>()
                         {

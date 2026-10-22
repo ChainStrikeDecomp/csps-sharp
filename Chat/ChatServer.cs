@@ -25,7 +25,7 @@ public class ChatServer
 
     public static async Task RunChatServer()
     {
-        var port = 5555;
+        var port = 5554;
         var localAddr = IPAddress.Any;
         var server = new TcpListener(localAddr, port);
 

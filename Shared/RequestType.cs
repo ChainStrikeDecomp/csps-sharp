@@ -119,5 +119,10 @@ public enum RequestType
     NexusEvolution,
     GetBattleUserInfo,
     GetManagedDeck,
-    SetManagedDeck
+    SetManagedDeck,
+    CollectionBoardWrite,
+    CollectionBoardReadMore,
+    CollectionBoardLike,
+    CollectionCharacterWriteGrade,
+    CollectionBoardDelete
 }

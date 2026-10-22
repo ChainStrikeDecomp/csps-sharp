@@ -871,5 +871,210 @@ WHERE owner_id = {provider.Parameter}", userID);
                 provider.ExecuteQueryNoResult($"UPDATE shop_purchases SET purchase_count = purchase_count + 1, purchase_time = {provider.Parameter} WHERE user_id = {provider.Parameter} AND shop_id = {provider.Parameter}", CSPSUtil.GetTimestamp(), userID, shop.id);
             }
         }
+
+        public static List<CollectionPostRankInfo> GetCollectionBoardPostings(int groupID, int attackRange, CollectionSortType sortType, int lastIndex, AbstractDataProvider provider)
+        {
+            return sortType switch
+            {
+                CollectionSortType.NEWEST => GetNewestCollectionBoardPostings(groupID, attackRange, lastIndex, provider),
+                CollectionSortType.BEST => GetBestCollectionBoardPostings(groupID, attackRange, lastIndex, provider),
+                _ => new List<CollectionPostRankInfo>()
+            };
+        }
+
+        private static List<CollectionPostRankInfo> GetBestCollectionBoardPostings(int groupID, int attackRange, int lastIndex, AbstractDataProvider provider)
+        {
+            return provider.ExecuteQuery<CollectionPostRankInfo>(@$"
+SELECT collection_posts.*, game_users.nickname, game_users.level, collection_posts_likes_count.like_count, collection_posts_likes_rank.rank
+FROM collection_posts
+INNER JOIN game_users ON game_users.user_id = collection_posts.user_id
+INNER JOIN collection_posts_likes_count ON collection_posts_likes_count.post_id = collection_posts.post_id
+INNER JOIN collection_posts_likes_rank ON collection_posts_likes_rank.post_id = collection_posts.post_id
+WHERE collection_posts.group_id = {provider.Parameter}
+AND collection_posts.range_id = {provider.Parameter}
+AND collection_posts_likes_rank.rank > {provider.Parameter}
+ORDER BY collection_posts_likes_rank.rank ASC
+LIMIT 20", groupID, attackRange, lastIndex);
+        }
+
+        private static List<CollectionPostRankInfo> GetNewestCollectionBoardPostings(int groupID, int attackRange, int lastIndex, AbstractDataProvider provider)
+        {
+            return provider.ExecuteQuery<CollectionPostRankInfo>(@$"
+SELECT collection_posts.*, game_users.nickname, game_users.level, collection_posts_likes_count.like_count, collection_posts_likes_rank.rank
+FROM collection_posts
+INNER JOIN game_users ON game_users.user_id = collection_posts.user_id
+INNER JOIN collection_posts_likes_count ON collection_posts_likes_count.post_id = collection_posts.post_id
+INNER JOIN collection_posts_likes_rank ON collection_posts_likes_rank.post_id = collection_posts.post_id
+WHERE collection_posts.group_id = {provider.Parameter}
+AND collection_posts.range_id = {provider.Parameter}
+AND (collection_posts.post_id < {provider.Parameter} OR 0 = {provider.Parameter})
+ORDER BY collection_posts.post_id DESC
+LIMIT 20", groupID, attackRange, lastIndex, lastIndex);
+        }
+
+        public static List<CollectionLikeInfo> GetCollectionBoardLikes(long userID, AbstractDataProvider provider)
+        {
+            return provider.ExecuteQuery<CollectionLikeInfo>($"SELECT * FROM collection_likes WHERE user_id = {provider.Parameter}", userID);
+        }
+
+        public static int GetCollectionBoardCount(int groupID, int attackRange, AbstractDataProvider provider)
+        {
+            var result = provider.ExecuteQuery<DBCount>(@$"
+SELECT COUNT(*) AS count
+FROM collection_grades
+WHERE collection_grades.group_id = {provider.Parameter}
+AND collection_grades.range_id = {provider.Parameter}", groupID, attackRange);
+            return result[0].Count;
+        }
+
+        public static CollectionPostInfo? GetCollectionBoardPosting(int postID, AbstractDataProvider provider)
+        {
+            var result = provider.ExecuteQuery<CollectionPostInfo>(@$"
+SELECT *
+FROM collection_posts
+WHERE post_id = {provider.Parameter}", postID);
+            if (result.Count == 0) return null;
+            return result[0];
+        }
+
+        public static int GetCollectionBoardLikeCount(int postID, AbstractDataProvider provider)
+        {
+            var result = provider.ExecuteQuery<DBCount>(@$"
+SELECT like_count AS count
+FROM collection_posts_likes_count
+WHERE collection_posts_likes_count.post_id = {provider.Parameter}", postID);
+            return result[0].Count;
+        }
+
+        public static float GetCollectionBoardGrade(int groupID, int attackRange, AbstractDataProvider provider)
+        {
+            var result = provider.ExecuteQuery<DBAverage>(@$"
+SELECT AVG(grade) AS average
+FROM collection_grades
+WHERE collection_grades.group_id = {provider.Parameter}
+AND collection_grades.range_id = {provider.Parameter}", groupID, attackRange);
+            return result[0].Average;
+        }
+
+        public static int GetCollectionBoardEnd(int groupID, int attackRange, CollectionSortType sortType, AbstractDataProvider provider)
+        {
+            return sortType switch
+            {
+                CollectionSortType.NEWEST => GetNewestCollectionBoardEnd(groupID, attackRange, provider),
+                CollectionSortType.BEST => GetBestCollectionBoardEnd(groupID, attackRange, provider),
+                _ => 0
+            };
+        }
+
+        private static int GetBestCollectionBoardEnd(int groupID, int attackRange, AbstractDataProvider provider)
+        {
+            var result = provider.ExecuteQuery<CollectionPostRankInfo>(@$"
+SELECT collection_posts.*, collection_posts_likes_rank.rank
+FROM collection_posts
+INNER JOIN collection_posts_likes_rank ON collection_posts_likes_rank.post_id = collection_posts.post_id
+WHERE collection_posts.group_id = {provider.Parameter}
+AND collection_posts.range_id = {provider.Parameter}
+ORDER BY collection_posts_likes_rank.rank DESC
+LIMIT 1", groupID, attackRange);
+            return result.FirstOrDefault()?.PostID ?? 0;
+        }
+
+        private static int GetNewestCollectionBoardEnd(int groupID, int attackRange, AbstractDataProvider provider)
+        {
+            var result = provider.ExecuteQuery<CollectionPostRankInfo>(@$"
+SELECT collection_posts.*
+FROM collection_posts
+WHERE collection_posts.group_id = {provider.Parameter}
+AND collection_posts.range_id = {provider.Parameter}
+ORDER BY collection_posts.post_id ASC
+LIMIT 1", groupID, attackRange);
+            return result.FirstOrDefault()?.PostID ?? 0;
+        }
+
+        public static CollectionGradeInfo? GetMyBoardRating(long userID, int groupID, int attackRange, AbstractDataProvider provider)
+        {
+            var result = provider.ExecuteQuery<CollectionGradeInfo>($"SELECT * FROM collection_grades WHERE user_id = {provider.Parameter} AND group_id = {provider.Parameter} AND range_id = {provider.Parameter}", userID, groupID, attackRange);
+            if (result.Count == 0) return null;
+            return result[0];
+        }
+
+        public static CollectionPostInfo? GetMyBoardPosting(long userID, int groupID, int attackRange, AbstractDataProvider provider)
+        {
+            var result = provider.ExecuteQuery<CollectionPostInfo>($"SELECT * FROM collection_posts WHERE user_id = {provider.Parameter} AND group_id = {provider.Parameter} AND range_id = {provider.Parameter}", userID, groupID, attackRange);
+            if (result.Count == 0) return null;
+            return result[0];
+        }
+
+        public static CollectionPostInfo? GetMyBoardLike(long userID, int postID, AbstractDataProvider provider)
+        {
+            var result = provider.ExecuteQuery<CollectionPostInfo>($"SELECT * FROM collection_likes WHERE user_id = {provider.Parameter} AND post_id = {provider.Parameter}", userID, postID);
+            if (result.Count == 0) return null;
+            return result[0];
+        }
+
+        public static int UpdateCollectionBoardPosting(long userID, int groupID, int attackRange, string comment, int characterID, AbstractDataProvider provider)
+        {
+            var myPosting = GetMyBoardPosting(userID, groupID, attackRange, provider);
+            if (myPosting != null)
+            {
+                provider.ExecuteQueryNoResult($"UPDATE collection_posts SET comment = {provider.Parameter}, character_id = {provider.Parameter} WHERE post_id = {provider.Parameter}", comment, myPosting.PostID);
+            }
+            else
+            {
+                myPosting = provider.Insert("collection_posts", new CollectionPostInfo()
+                {
+                    UserID = userID,
+                    GroupID = groupID,
+                    RangeID = attackRange,
+                    CharacterID = characterID,
+                    Comment = comment,
+                    InsertTime = CSPSUtil.GetTimestamp()
+                }, new[] { "post_id" });
+            }
+            return myPosting.PostID;
+        }
+
+        public static void UpdateCollectionBoardLike(long userID, int postID, bool liked, AbstractDataProvider provider)
+        {
+            var myLike = GetMyBoardLike(userID, postID, provider);
+            if (myLike != null)
+            {
+                provider.ExecuteQueryNoResult($"UPDATE collection_likes SET is_liked = {provider.Parameter} WHERE post_id = {provider.Parameter} AND user_id = {provider.Parameter}", liked, postID, userID);
+            }
+            else
+            {
+                provider.Insert("collection_likes", new CollectionLikeInfo()
+                {
+                    UserID = userID,
+                    PostID = postID,
+                    IsLiked = liked
+                });
+            }
+        }
+
+        public static void UpdateCollectionBoardRating(long userID, int groupID, int attackRange, int rating, AbstractDataProvider provider)
+        {
+            var myLike = GetMyBoardRating(userID, groupID, attackRange, provider);
+            if (myLike != null)
+            {
+                provider.ExecuteQueryNoResult($"UPDATE collection_grades SET grade = {provider.Parameter} WHERE user_id = {provider.Parameter} AND group_id = {provider.Parameter} AND range_id = {provider.Parameter}", rating, userID, groupID, attackRange);
+            }
+            else
+            {
+                provider.Insert("collection_grades", new CollectionGradeInfo()
+                {
+                    UserID = userID,
+                    Grade = rating,
+                    GroupID = groupID,
+                    RangeID = attackRange
+                });
+            }
+        }
+
+        public static void DeleteCollectionBoardPosting(int postID, AbstractDataProvider provider)
+        {
+            provider.ExecuteQueryNoResult($"DELETE FROM collection_likes WHERE post_id = {provider.Parameter}", postID);
+            provider.ExecuteQueryNoResult($"DELETE FROM collection_posts WHERE post_id = {provider.Parameter}", postID);
+        }
     }
 }

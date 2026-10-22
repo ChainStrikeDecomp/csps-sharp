@@ -102,6 +102,12 @@ namespace CSPS
             DoSingleUpgrade(_provider, "AddPvPBattleStatsTable", AddPvPBattleStatsTable(_provider));
 
             DoSingleUpgrade(_provider, "AddPvPBattleRankView", AddPvPBattleRankView(_provider));
+
+            DoSingleUpgrade(_provider, "AddCollectionPostsTable", AddCollectionPostsTable(_provider));
+            DoSingleUpgrade(_provider, "AddCollectionLikesTable", AddCollectionLikesTable(_provider));
+            DoSingleUpgrade(_provider, "AddCollectionGradesTable", AddCollectionGradesTable(_provider));
+            DoSingleUpgrade(_provider, "AddCollectionPostsLikesView", AddCollectionPostsLikesView(_provider));
+            DoSingleUpgrade(_provider, "AddCollectionPostsRanksView", AddCollectionPostsRanksView(_provider));
         }
 
         private static void DoSingleUpgrade(AbstractDataProvider _provider, string upgradeName, List<AbstractDataProvider.DataQuery> queries)
@@ -127,7 +133,7 @@ namespace CSPS
         {
             new()
             {
-                query = $"CREATE TABLE server_patch (id {_provider.AutoIncrement}, patch_version STRING, cdn_url STRING);",
+                query = $"CREATE TABLE server_patch (id {_provider.AutoIncrement}, patch_version TEXT, cdn_url TEXT);",
                 args = new object[] { }
             },
             new()
@@ -141,7 +147,7 @@ namespace CSPS
         {
             new()
             {
-                query = $"CREATE TABLE server_config (id {_provider.AutoIncrement}, config_name STRING, config_value STRING);",
+                query = $"CREATE TABLE server_config (id {_provider.AutoIncrement}, config_name TEXT, config_value TEXT);",
                 args = new object[] { }
             },
             new()
@@ -165,9 +171,9 @@ VALUES
             {
                 query = $@"
                     CREATE TABLE hive_users 
-                    (player_id {_provider.AutoIncrement}, channel STRING, channel_id STRING, channel_did STRING, hub_picture STRING, country STRING, 
-                    network_type INTEGER, device_model STRING, os_version STRING, game_index STRING, app_version STRING, patch_version STRING,
-                    server_version STRING, device_language STRING, game_language STRING, is_emulator INTEGER, is_repackaged INTEGER, funnels STRING, provider_id STRING,
+                    (player_id {_provider.AutoIncrement}, channel TEXT, channel_id TEXT, channel_did TEXT, hub_picture TEXT, country TEXT, 
+                    network_type INTEGER, device_model TEXT, os_version TEXT, game_index TEXT, app_version TEXT, patch_version TEXT,
+                    server_version TEXT, device_language TEXT, game_language TEXT, is_emulator INTEGER, is_repackaged INTEGER, funnels TEXT, provider_id TEXT,
                     update_time INTEGER, insert_time INTEGER,
                     {_provider.PrimaryKey("hive_users", "player_id")});
                 ",
@@ -181,7 +187,7 @@ VALUES
             {
                 query = $@"
                     CREATE TABLE game_users
-                    (user_id {_provider.AutoIncrement}, hive_id INTEGER, nickname STRING, exp INTEGER, level INTEGER, acting_cnt INTEGER, world_boss_max_point INTEGER, char_slot_cnt INTEGER,
+                    (user_id {_provider.AutoIncrement}, hive_id INTEGER, nickname TEXT, exp INTEGER, level INTEGER, acting_cnt INTEGER, world_boss_max_point INTEGER, char_slot_cnt INTEGER,
                     equipment_slot_cnt INTEGER, relic_slot_cnt INTEGER, costume_slot_cnt INTEGER, representative INTEGER, representative_id INTEGER, representative_costume_id INTEGER,
                     last_login_time INTEGER,
                     {_provider.ForeignKey("game_users", "hive_id", "hive_users", "player_id")},
@@ -197,8 +203,8 @@ VALUES
             {
                 query = $@"
                     CREATE TABLE guilds
-                    (guild_uid {_provider.AutoIncrement}, guild_name STRING, guild_grade INTEGER, battle_score INTEGER, guild_withdraw_reservation INTEGER,
-                    guild_withdraw_time INTEGER, guild_owner INTEGER, introduction STRING, notice STRING, mark_1 INTEGER, mark_2 INTEGER, mark_3 INTEGER, mark_4 INTEGER,
+                    (guild_uid {_provider.AutoIncrement}, guild_name TEXT, guild_grade INTEGER, battle_score INTEGER, guild_withdraw_reservation INTEGER,
+                    guild_withdraw_time INTEGER, guild_owner INTEGER, introduction TEXT, notice TEXT, mark_1 INTEGER, mark_2 INTEGER, mark_3 INTEGER, mark_4 INTEGER,
                     max_member INTEGER, gb_auto_attend INTEGER, join_type INTEGER,
                     {_provider.ForeignKey("guilds", "guild_owner", "game_users", "user_id")});
                 ",
@@ -547,7 +553,7 @@ VALUES
             {
                 query = $@"
                     CREATE TABLE stage_clear
-                    (user_id INTEGER, stage_id INTEGER, best_turn_count INTEGER, best_clear_time INTEGER, clear_rank INTEGER, dungeon_unique_key STRING,
+                    (user_id INTEGER, stage_id INTEGER, best_turn_count INTEGER, best_clear_time INTEGER, clear_rank INTEGER, dungeon_unique_key TEXT,
                     {_provider.PrimaryKey("stage_clear", "user_id", "stage_id")},
                     {_provider.ForeignKey("stage_clear", "user_id", "game_users", "user_id")},
                     {_provider.ForeignKey("stage_clear", "dungeon_unique_key", "stage_progress", "dungeon_unique_key")});
@@ -562,7 +568,7 @@ VALUES
             {
                 query = $@"
                     CREATE TABLE stage_progress
-                    (dungeon_unique_key STRING, user_id INTEGER, stage_id INTEGER, continue_count INTEGER, 
+                    (dungeon_unique_key TEXT, user_id INTEGER, stage_id INTEGER, continue_count INTEGER, 
                     use_friend_char INTEGER, start_time INTEGER, end_time INTEGER,
                     {_provider.PrimaryKey("stage_progress", "dungeon_unique_key")},
                     {_provider.ForeignKey("stage_progress", "user_id", "game_users", "user_id")});
@@ -577,7 +583,7 @@ VALUES
             {
                 query = $@"
                     CREATE TABLE chat_server
-                    (server_name STRING, chat_server_url STRING, chat_server_ip STRING, chat_server_port STRING,
+                    (server_name TEXT, chat_server_url TEXT, chat_server_ip TEXT, chat_server_port TEXT,
                     {_provider.PrimaryKey("chat_server", "server_name")});
                 ",
                 args = new object[] { }
@@ -586,7 +592,7 @@ VALUES
             {
                 query = $@"
                     INSERT INTO chat_server
-                    VALUES('chainstrike', 'chat.cspserver.com', '1.2.3.4', '5555');
+                    VALUES('chainstrike', 'chat.cspserver.com', '127.0.0.1', '5554');
                 ",
                 args = new object[] { }
             }
@@ -1066,6 +1072,77 @@ VALUES
                     CREATE VIEW pvp_battle_rank AS
                     SELECT RANK() OVER(PARTITION BY season_id ORDER BY score DESC) AS rank, user_id, season_id
                     FROM pvp_battle_progress;
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddCollectionPostsTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE collection_posts
+                    (post_id {_provider.AutoIncrement}, user_id INTEGER, character_id INTEGER, group_id INTEGER, range_id INTEGER, comment TEXT, insert_time INTEGER,
+                    {_provider.ForeignKey("collection_posts", "user_id", "game_users", "user_id")},
+                    {_provider.ForeignKey("collection_posts", "character_id", "characters", "uid")});
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddCollectionGradesTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE collection_grades
+                    (user_id INTEGER, group_id INTEGER, range_id INTEGER, grade INTEGER,
+                    {_provider.PrimaryKey("collection_grades", "user_id", "group_id", "range_id")},
+                    {_provider.ForeignKey("collection_grades", "user_id", "game_users", "user_id")});
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddCollectionLikesTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE collection_likes
+                    (post_id INTEGER, user_id INTEGER, is_liked BOOLEAN,
+                    {_provider.PrimaryKey("collection_likes", "post_id", "user_id")},
+                    {_provider.ForeignKey("collection_likes", "user_id", "game_users", "user_id")},
+                    {_provider.ForeignKey("collection_likes", "post_id", "collection_posts", "post_id")});
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddCollectionPostsLikesView(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE VIEW collection_posts_likes_count AS
+                    SELECT COUNT(*) AS like_count, post_id
+                    FROM collection_likes
+                    GROUP BY post_id
+                    ORDER BY like_count DESC;
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddCollectionPostsRanksView(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE VIEW collection_posts_likes_rank AS
+                    SELECT RANK() OVER(ORDER BY like_count DESC) AS rank, post_id
+                    FROM collection_posts_likes_count;
                 ",
                 args = new object[] { }
             }
