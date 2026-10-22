@@ -471,6 +471,9 @@ namespace CSPS
                     case RequestType.CollectionBoardDelete:
                         result = HandleRequestInternal(new CollectionBoardDelete(), headersJson, bodyJson, out errorCode);
                         break;
+                    case RequestType.GetDungeonSRankReward:
+                        result = HandleRequestInternal(new GetDungeonSRankReward(), headersJson, bodyJson, out errorCode);
+                        break;
                     default:
                         result = JsonConvert.SerializeObject(new AbstractResponse<ErrorResponse>()
                         {

@@ -124,5 +124,6 @@ public enum RequestType
     CollectionBoardReadMore,
     CollectionBoardLike,
     CollectionCharacterWriteGrade,
-    CollectionBoardDelete
+    CollectionBoardDelete,
+    GetDungeonSRankReward
 }

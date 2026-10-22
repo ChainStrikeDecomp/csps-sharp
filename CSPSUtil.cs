@@ -70,6 +70,10 @@ namespace CSPS
             {
                 goodsName = "fourstar_select_summon_ticket";
             }
+            else if (itemID == ItemConstants.GOODS_LEGEND_SELECT_SUMMON_TICKET)
+            {
+                goodsName = "legendary_select_summon_ticket";
+            }
             else if (itemID == ItemConstants.GOODS_FRIENDSHIP_POINT)
             {
                 goodsName = "friendship_point";

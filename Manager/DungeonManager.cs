@@ -171,6 +171,16 @@ namespace CSPS.Manager
             return provider.ExecuteQuery<DifficultyRewardInfo>($"SELECT * FROM difficulty_rewards WHERE user_id = {provider.Parameter}", userID).Select(x => x.Difficulty).ToList();
         }
 
+        public static void AddDifficultyReward(long userID, int difficulty, AbstractDataProvider provider)
+        {
+            provider.Insert("difficulty_rewards", new DifficultyRewardInfo()
+            {
+                UserID = userID,
+                Difficulty = difficulty,
+                InsertTime = CSPSUtil.GetTimestamp()
+            });
+        }
+
         public static DailyDungeonEntryInfo? GetDailyDungeonDetail(long userID, AbstractDataProvider provider)
         {
             TryResetDailyDungeon(userID, provider);

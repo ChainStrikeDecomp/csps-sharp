@@ -1275,6 +1275,29 @@ namespace CSPS.Manager
             }
         }
 
+        private static Dictionary<int, SRankRewardData> _rankRewards = null;
+        public static Dictionary<int, SRankRewardData> SRankRewards
+        {
+            get
+            {
+                if (_rankRewards == null)
+                {
+                    _rankRewards = new();
+                    var content = LoadCSV("Bundles/scenario_sclass_reward.txt");
+                    foreach (var item in content)
+                    {
+                        _rankRewards[int.Parse(item[0])] = new()
+                        {
+                            difficulty = int.Parse(item[0]),
+                            count = int.Parse(item[2]),
+                            rewardID = int.Parse(item[3])
+                        };
+                    }
+                }
+                return _rankRewards;
+            }
+        }
+
         private static List<List<string>> LoadCSV(string filename)
         {
             var result = new List<List<string>>();
