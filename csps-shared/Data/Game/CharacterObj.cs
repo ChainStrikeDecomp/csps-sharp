@@ -1,0 +1,46 @@
+using CSPS.Data.DBO;
+using CSPS.Manager;
+
+namespace CSPS.Data.Game
+{
+    public class CharacterObj
+    {
+        public int UID { get; set; }
+        public int ID { get; set; }
+        public int Level { get; set; } = 1;
+        public int CharType { get; set; } = 0;
+        public int Awaken { get; set; } = 0;
+        public int Exp { get; set; } = 0;
+        public int UpgradeState { get; set; } = 0;
+        public int BattleDeck { get; set; } = 0;
+        public int GuildBattleDeck { get; set; } = 0;
+        public int Skill1Level { get; set; } = 1;
+        public int Skill2Level { get; set; } = 1;
+        public int Skill3Level { get; set; } = 1;
+        public int Skill4Level { get; set; } = 1;
+        public int Skill5Level { get; set; } = 1;
+        public int Skill6Level { get; set; } = 1;
+        public int Skill7Level { get; set; } = 1;
+        public int SkillLeader { get; set; } = 0;
+        public int SkillLeaderLevel { get; set; } = 1;
+        public int IsLock { get; set; } = 0;
+        public int EnchantExp { get; set; } = 0;
+        public int EnchantLevel { get; set; } = 0;
+        public int CronusDie { get; set; } = 0;
+        public int CronusHardDie { get; set; } = 0;
+        public int GuildBattleDie { get; set; } = 0;
+        public long DaydungeonUsedTime { get; set; } = 0;
+        public int LobbyCharNum { get; set; } = 0;
+        public int StatType { get; set; } = 0;
+        public int ExpeditionState { get; set; } = 0;
+        public int UltimateTranscendenceLevel { get; set; } = 0;
+        public int GetApiCode { get; set; } = 1;
+        public long InsertTime { get; set; }
+    }
+
+    public class CharacterCollectionInfo
+    {
+        public long UserID { get; set; }
+        public int ID { get; set; }
+    }
+}

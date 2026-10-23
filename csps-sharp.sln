@@ -1,9 +1,17 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-# Visual Studio Version 17
-VisualStudioVersion = 17.9.34728.123
+# Visual Studio Version 18
+VisualStudioVersion = 18.7.12002.237
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "csps-sharp", "csps-sharp.csproj", "{5A549BC9-5526-49E5-B24F-6192FFF9F7E6}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "csps-api", "csps-api\csps-api.csproj", "{5A549BC9-5526-49E5-B24F-6192FFF9F7E6}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "csps-chat", "csps-chat\csps-chat.csproj", "{5AC2F2B9-35C3-4EB1-8CE4-5D2E390ED6C1}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "csps-shared", "csps-shared\csps-shared.csproj", "{06C87BAC-485A-4FF5-9E6E-1F87C365E95F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "csps-full", "csps-full\csps-full.csproj", "{61C59ABC-4DD3-46F2-B2B1-B968C54DCC89}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "csps-auth", "csps-auth\csps-auth.csproj", "{32270F44-6CF9-48AB-B706-04A274EE4BE3}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -15,6 +23,22 @@ Global
 		{5A549BC9-5526-49E5-B24F-6192FFF9F7E6}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{5A549BC9-5526-49E5-B24F-6192FFF9F7E6}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{5A549BC9-5526-49E5-B24F-6192FFF9F7E6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{5AC2F2B9-35C3-4EB1-8CE4-5D2E390ED6C1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{5AC2F2B9-35C3-4EB1-8CE4-5D2E390ED6C1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{5AC2F2B9-35C3-4EB1-8CE4-5D2E390ED6C1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{5AC2F2B9-35C3-4EB1-8CE4-5D2E390ED6C1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{06C87BAC-485A-4FF5-9E6E-1F87C365E95F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{06C87BAC-485A-4FF5-9E6E-1F87C365E95F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{06C87BAC-485A-4FF5-9E6E-1F87C365E95F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{06C87BAC-485A-4FF5-9E6E-1F87C365E95F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{61C59ABC-4DD3-46F2-B2B1-B968C54DCC89}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{61C59ABC-4DD3-46F2-B2B1-B968C54DCC89}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{61C59ABC-4DD3-46F2-B2B1-B968C54DCC89}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{61C59ABC-4DD3-46F2-B2B1-B968C54DCC89}.Release|Any CPU.Build.0 = Release|Any CPU
+		{32270F44-6CF9-48AB-B706-04A274EE4BE3}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{32270F44-6CF9-48AB-B706-04A274EE4BE3}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{32270F44-6CF9-48AB-B706-04A274EE4BE3}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{32270F44-6CF9-48AB-B706-04A274EE4BE3}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
