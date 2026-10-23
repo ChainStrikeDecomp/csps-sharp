@@ -45,14 +45,10 @@ namespace CSPS.Manager
             provider.ExecuteQueryNoResult($"DELETE FROM characters WHERE owner_id = {provider.Parameter} AND uid = {provider.Parameter}", userID, characterID);
         }
 
-        public static CharacterInfo GetCharacterByID(int characterID, AbstractDataProvider provider)
+        public static CharacterInfo? GetCharacterByID(int characterID, AbstractDataProvider provider)
         {
             var results = provider.ExecuteQuery<CharacterInfo>($"SELECT * FROM characters WHERE uid = {provider.Parameter}", characterID);
-            if (results.Count == 0)
-            {
-                throw new Exception($"No character found with character UID {characterID}");
-            }
-
+            if (results.Count == 0) return null;
             return results[0];
         }
 

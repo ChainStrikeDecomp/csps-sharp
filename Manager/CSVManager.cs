@@ -1224,6 +1224,30 @@ namespace CSPS.Manager
             }
         }
 
+        private static List<PvPDailyRewardData> _pvpDailies = null;
+        public static List<PvPDailyRewardData> PvPDailyRewards
+        {
+            get
+            {
+                if (_pvpDailies == null)
+                {
+                    _pvpDailies = new();
+                    var content = LoadCSV("Bundles/pvp_daily_reward.txt");
+                    foreach (var item in content)
+                    {
+                        _pvpDailies.Add(new()
+                        {
+                            grade = int.Parse(item[0]),
+                            count = int.Parse(item[1]),
+                            firstReward = int.Parse(item[2]),
+                            secondReward = int.Parse(item[3])
+                        });
+                    }
+                }
+                return _pvpDailies;
+            }
+        }
+
         private static List<ObjectBuffData> _objectBuffs = null;
         public static List<ObjectBuffData> ObjectBuffs
         {

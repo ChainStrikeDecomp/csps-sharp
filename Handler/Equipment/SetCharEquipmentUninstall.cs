@@ -15,7 +15,7 @@ namespace CSPS.Handler
             var result = new SetCharEquipmentUninstallResponse();
 
             var characterData = CharacterManager.GetCharacterByID(request.Data.Params.CharUid, provider);
-            if (characterData.OwnerID != request.Token.User_Id)
+            if (characterData == null || characterData.OwnerID != request.Token.User_Id)
             {
                 return new()
                 {

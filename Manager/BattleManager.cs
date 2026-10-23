@@ -456,6 +456,8 @@ AND season_id = {provider.Parameter}",
             foreach (var character in offenseCharacters)
             {
                 var characterDetail = CharacterManager.GetCharacterByID(character, provider);
+                if (characterDetail == null) continue;
+
                 var costume = EquipmentManager.GetCharacterCostume(character, provider);
                 var costumeID = costume != null ? EquipmentManager.GetCostumeByID(costume.CostumeId, provider).ID : 0;
                 provider.Insert("pvp_battle_character_log", new PvPBattleLogCharacter()
@@ -473,6 +475,8 @@ AND season_id = {provider.Parameter}",
             foreach (var character in defenseCharacters)
             {
                 var characterDetail = CharacterManager.GetCharacterByID(character, provider);
+                if (characterDetail == null) continue;
+
                 var costume = EquipmentManager.GetCharacterCostume(character, provider);
                 var costumeID = costume != null ? EquipmentManager.GetCostumeByID(costume.CostumeId, provider).ID : 0;
                 provider.Insert("pvp_battle_character_log", new PvPBattleLogCharacter()

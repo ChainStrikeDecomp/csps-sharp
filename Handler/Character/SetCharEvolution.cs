@@ -16,7 +16,7 @@ namespace CSPS.Handler
 
             // check the character is owned
             var character = CharacterManager.GetCharacterByID(request.Data.Params.Uid, provider);
-            if (character.OwnerID != request.Token.User_Id)
+            if (character == null || character.OwnerID != request.Token.User_Id)
             {
                 return new()
                 {
@@ -89,7 +89,17 @@ namespace CSPS.Handler
             var nextTable = characterData.upgradeId;
             CharacterManager.SetCharacterEvolved(request.Data.Params.Uid, nextTable, provider);
 
-            result.Char = CharacterObj.FromCharacterInfo(CharacterManager.GetCharacterByID(request.Data.Params.Uid, provider));
+            character = CharacterManager.GetCharacterByID(request.Data.Params.Uid, provider);
+            if (character == null || character.OwnerID != request.Token.User_Id)
+            {
+                return new()
+                {
+                    ErrorCode = ResultConstants.RESULT_ERROR,
+                    ErrorMessage = "Current player does not own the selected character."
+                };
+            }
+
+            result.Char = CharacterObj.FromCharacterInfo(character);
 
             // we grant a Flora 1 star below after evolution.
             var flora = CSVManager.Characters.Values.First(

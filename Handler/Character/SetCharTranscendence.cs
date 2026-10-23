@@ -18,7 +18,7 @@ namespace CSPS.Handler
 
             // check the character is owned
             var character = CharacterManager.GetCharacterByID(request.Data.Params.CharUid, provider);
-            if (character.OwnerID != request.Token.User_Id)
+            if (character == null || character.OwnerID != request.Token.User_Id)
             {
                 return new()
                 {
@@ -160,7 +160,17 @@ namespace CSPS.Handler
             var nextTable = characterData.upgradeId;
             CharacterManager.SetCharacterAwakened(request.Data.Params.CharUid, nextTable, provider);
 
-            result.CharObj = CharacterObj.FromCharacterInfo(CharacterManager.GetCharacterByID(request.Data.Params.CharUid, provider));
+            character = CharacterManager.GetCharacterByID(request.Data.Params.CharUid, provider);
+            if (character == null || character.OwnerID != request.Token.User_Id)
+            {
+                return new()
+                {
+                    ErrorCode = ResultConstants.RESULT_ERROR,
+                    ErrorMessage = "Current player does not own the selected character."
+                };
+            }
+
+            result.CharObj = CharacterObj.FromCharacterInfo(character);
 
             QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
                 conditionMode: QuestConstants.QUEST_CONDITION_TRANSCEND_GUARDIAN, conditionType: characterData.attackRange, includeEmptyType: true

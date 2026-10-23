@@ -152,6 +152,65 @@ namespace CSPS.Handler
                 RewardID = 0
             };
 
+            if (offenseWinner)
+            {
+                var dailyWinData = CSVManager.PvPDailyRewards.FirstOrDefault(x => x.grade == offenseGrade.grade && x.count == offenseProgress.DailyWins);
+                if (dailyWinData != null)
+                {
+                    result.BattleDailyRewardList = new();
+                    if (dailyWinData.firstReward != 0)
+                    {
+                        var rewardDetail = CSVManager.Rewards.Where(x => x.id == dailyWinData.firstReward).ToList();
+                        var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
+                        if (nextReward.value != 0)
+                        {
+                            var rewardData = UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
+                            if (rewardData == null)
+                            {
+                                return new()
+                                {
+                                    ErrorCode = ResultConstants.RESULT_ERROR,
+                                    ErrorMessage = "Not enough character or equipment slots to receive dungeon rewards."
+                                };
+                            }
+                            result.BattleDailyRewardList.Add(new()
+                            {
+                                RewardId = 0,
+                                ItemType = nextReward.type,
+                                ItemId = 0,
+                                ItemIndex = -1,
+                                RewardItemObjList = rewardData
+                            });
+                        }
+                    }
+                    if (dailyWinData.secondReward != 0)
+                    {
+                        var rewardDetail = CSVManager.Rewards.Where(x => x.id == dailyWinData.secondReward).ToList();
+                        var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
+                        if (nextReward.value != 0)
+                        {
+                            var rewardData = UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
+                            if (rewardData == null)
+                            {
+                                return new()
+                                {
+                                    ErrorCode = ResultConstants.RESULT_ERROR,
+                                    ErrorMessage = "Not enough character or equipment slots to receive dungeon rewards."
+                                };
+                            }
+                            result.BattleDailyRewardList.Add(new()
+                            {
+                                RewardId = 0,
+                                ItemType = nextReward.type,
+                                ItemId = 0,
+                                ItemIndex = -1,
+                                RewardItemObjList = rewardData
+                            });
+                        }
+                    }
+                }
+            }
+
             return new()
             {
                 ErrorCode = (int) ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK,

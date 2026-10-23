@@ -61,6 +61,8 @@ namespace CSPS.Handler
             foreach (var placement in placements.Where(x => x.CharacterType == EPvPCharacterType.CHARACTER))
             {
                 var character = CharacterManager.GetCharacterByID(placement.CharacterID, provider);
+                if (character == null) continue;
+
                 var costume = EquipmentManager.GetCharacterCostume(placement.CharacterID, provider);
                 var equipment = EquipmentManager.GetEquipmentByCharacterID(placement.CharacterID, provider);
                 foreach (var equip in equipment)

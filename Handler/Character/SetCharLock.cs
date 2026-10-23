@@ -14,7 +14,7 @@ namespace CSPS.Handler
             var result = new SetCharLockResponse();
 
             var character = CharacterManager.GetCharacterByID(request.Data.Params.Uid, provider);
-            if (character.OwnerID != request.Token.User_Id)
+            if (character == null || character.OwnerID != request.Token.User_Id)
             {
                 return new()
                 {

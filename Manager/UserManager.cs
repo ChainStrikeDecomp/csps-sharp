@@ -149,6 +149,7 @@ namespace CSPS.Manager
         public static void UpdateRepresentativeID(long userID, int representativeID, AbstractDataProvider provider)
         {
             var characterInfo = CharacterManager.GetCharacterByID(representativeID, provider);
+            if (characterInfo == null) return;
             provider.ExecuteQueryNoResult($"UPDATE game_users SET representative = {provider.Parameter}, representative_id = {provider.Parameter}, representative_costume_id = {provider.Parameter} WHERE user_id = {provider.Parameter}",
                 representativeID, characterInfo.ID, 0, userID);
         }

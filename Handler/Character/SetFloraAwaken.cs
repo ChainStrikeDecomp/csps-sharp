@@ -69,7 +69,17 @@ namespace CSPS.Handler
                 var nextTable = characterData.upgradeId;
                 CharacterManager.SetCharacterAwakened(characterID, nextTable, provider);
 
-                result.CharArray.Add(CharacterObj.FromCharacterInfo(CharacterManager.GetCharacterByID(characterID, provider)));
+                character = CharacterManager.GetCharacterByID(characterID, provider);
+                if (character == null || character.OwnerID != request.Token.User_Id)
+                {
+                    return new()
+                    {
+                        ErrorCode = ResultConstants.RESULT_ERROR,
+                        ErrorMessage = "Current player does not own the selected character."
+                    };
+                }
+
+                result.CharArray.Add(CharacterObj.FromCharacterInfo(character));
             }
 
             var items = ItemManager.GetItemsByUserID(request.Token.User_Id, provider);

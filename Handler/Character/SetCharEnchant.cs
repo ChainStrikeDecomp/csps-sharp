@@ -18,6 +18,15 @@ namespace CSPS.Handler
             var allCharacters = CharacterManager.GetCharacters(request.Token.User_Id, provider);
 
             var character = CharacterManager.GetCharacterByID(request.Data.Params.Uid, provider);
+            if (character == null || character.OwnerID != request.Token.User_Id)
+            {
+                return new()
+                {
+                    ErrorCode = ResultConstants.RESULT_ERROR,
+                    ErrorMessage = "Current player does not own the selected character."
+                };
+            }
+
             var characterData = CSVManager.Characters[character.ID];
             var characterGradeData = CSVManager.CharacterGrades.First(x => x.NaturalGrade == characterData.naturalGrade && x.CurrentGrade == characterData.currentGrade && x.AttackRange == characterData.attackRange);
 
@@ -154,7 +163,17 @@ namespace CSPS.Handler
                 );
             }
 
-            result.Char = CharacterObj.FromCharacterInfo(CharacterManager.GetCharacterByID(request.Data.Params.Uid, provider));
+            character = CharacterManager.GetCharacterByID(request.Data.Params.Uid, provider);
+            if (character == null || character.OwnerID != request.Token.User_Id)
+            {
+                return new()
+                {
+                    ErrorCode = ResultConstants.RESULT_ERROR,
+                    ErrorMessage = "Current player does not own the selected character."
+                };
+            }
+
+            result.Char = CharacterObj.FromCharacterInfo(character);
 
             return new()
             {
