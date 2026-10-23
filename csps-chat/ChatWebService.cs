@@ -9,6 +9,7 @@ using GenHTTP.Modules.IO;
 using GenHTTP.Modules.Layouting;
 using Newtonsoft.Json;
 using System.Configuration;
+using System.Text;
 using ContentType = GenHTTP.Api.Protocol.ContentType;
 
 namespace CSPS
@@ -58,7 +59,7 @@ namespace CSPS
             string content = "{}";
             if (request.Content != null)
             {
-                using var reader = new StreamReader(request.Content);
+                using var reader = new StreamReader(request.Content, Encoding.UTF8);
                 content = reader.ReadToEnd();
             }
 
@@ -72,8 +73,8 @@ namespace CSPS
                 case "/show_user_whisper_last_count.php":
                     response = JsonConvert.SerializeObject(new WhisperHistory() { Info = new() }, ChainStrikeConfigManager.Serializer);
                     break;
-                case "SendChatAcquire":
-                    var notify = JsonConvert.DeserializeObject<ChatNotify>(content);
+                case "/SendChatAcquire":
+                    var notify = JsonConvert.DeserializeObject<ChatNotify>(content, ChainStrikeConfigManager.Serializer);
                     if (notify != null) ChatServer.AcquireMessage(notify);
                     response = "{}";
                     break;

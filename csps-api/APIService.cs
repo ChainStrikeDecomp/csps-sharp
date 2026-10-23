@@ -64,7 +64,7 @@ namespace CSPS
             var token = AuthManager.CreateAdminToken();
             using var request = new HttpRequestMessage(HttpMethod.Post, $"{gameUrl}/SendChatAcquire");
             request.Headers.Add("Authorization", $"Bearer {token}");
-            request.Content = JsonContent.Create(JsonConvert.SerializeObject(message));
+            request.Content = new StringContent(JsonConvert.SerializeObject(message, ChainStrikeConfigManager.Serializer), Encoding.UTF8, "application/json");
 
             using var response = client.Send(request);
             response.EnsureSuccessStatusCode();
