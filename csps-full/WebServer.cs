@@ -30,7 +30,7 @@ namespace CSPS
 
             ChatWebService.InitializeDatabase();
 
-            AuthService.GetHiveUser = (providerID) => UserManager.GetHiveUserByProviderID(providerID, provider);
+            AuthService.GetHiveUser = (providerID) => UserManager.CreateOrUpdateHiveProviderUser(providerID, provider);
             APIService.SendAcquire = ChatServer.AcquireMessage;
 
             var api = Layout.Create()

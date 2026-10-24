@@ -164,7 +164,7 @@ namespace CSPS
                                 ProviderUser = $"{body.ProviderType}::Internal_Local::{userId}"
                             }, ChainStrikeConfigManager.Serializer);
                         }
-                        else if (body.ProviderType == AuthConstants.PROVIDER_UNITY)
+                        else if (body.ProviderType == AuthConstants.PROVIDER_UNITY || body.ProviderType == AuthConstants.PROVIDER_GUEST)
                         {
                             // verify Unity token
                             var jwksText = await Http.GetStringAsync("https://player-auth.services.api.unity.com/.well-known/jwks.json");

@@ -87,13 +87,13 @@ namespace CSPS.Manager
             return clear[0];
         }
 
-        public static StageClearInfo CreateStageClearInfoByUserID(long userID, int stageID, AbstractDataProvider provider)
+        public static StageClearInfo CreateStageClearInfoByUserID(long userID, int stageID, string dungeonKey, AbstractDataProvider provider)
         {
             var result = provider.ExecuteQuery<StageClearInfo>(@$"
                 INSERT INTO stage_clear (user_id, stage_id, best_turn_count, best_clear_time, clear_rank, dungeon_unique_key)
-                VALUES ({provider.Parameter}, {provider.Parameter}, 0, 0, 0, '')
+                VALUES ({provider.Parameter}, {provider.Parameter}, 0, 0, 0, {provider.Parameter})
                 RETURNING *",
-                userID, stageID);
+                userID, stageID, dungeonKey);
             return result[0];
         }
 
@@ -143,7 +143,7 @@ namespace CSPS.Manager
             var clearData = GetStageClearInfoByUserID(userID, stageID, provider);
             if (clearData == null)
             {
-                clearData = CreateStageClearInfoByUserID(userID, stageID, provider);
+                clearData = CreateStageClearInfoByUserID(userID, stageID, dungeonKey, provider);
             }
 
             UpdateStageClearDungeonKey(userID, stageID, dungeonKey, provider);
