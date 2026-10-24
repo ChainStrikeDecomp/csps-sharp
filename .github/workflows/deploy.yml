@@ -1,0 +1,22 @@
+name: Upload to ECR
+on:
+  push:
+    branches: [main]
+env:
+  AWS_REGION : "us-east-1"
+permissions:
+  id-token: write
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Configure AWS
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: arn:aws:iam::783746539438:role/gha-oidc-role
+          role-session-name: ecr-uploader
+          aws-region: ${{ env.AWS_REGION }}
+      - name: Login to ECR
+        run: aws ecr get-login-password --region us-east-1 | docker login --username AWS --password-stdin 783746539438.dkr.ecr.us-east-1.amazonaws.com
