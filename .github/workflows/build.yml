@@ -1,0 +1,17 @@
+name: Build and upload server
+on: [push]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Setup dotnet
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Restore project
+        run: dotnet restore
+      - name: Build Windows
+        run: dotnet build -r win-x64 --no-restore --configuration Release
+      - name: Build Linux
+        run: dotnet build -r linux-arm64 --no-restore --configuration Release
