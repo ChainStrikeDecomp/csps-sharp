@@ -1,12 +1,15 @@
 ﻿using CSPS.Chat;
 using CSPS.Chat.Data;
+using CSPS.Chat.Handler;
 using CSPS.Data;
+using CSPS.Manager;
 using GenHTTP.Api.Content;
 using GenHTTP.Api.Protocol;
 using GenHTTP.Engine.Internal;
 using GenHTTP.Modules.Basics;
 using GenHTTP.Modules.IO;
 using GenHTTP.Modules.Layouting;
+using MiniJSON;
 using Newtonsoft.Json;
 using System.Configuration;
 using System.Text;
@@ -29,6 +32,7 @@ namespace CSPS
             _ = Task.Run(ChatServer.RunChatServer);
 
             var (address, port) = GetGameServerConfig();
+            InitializeDatabase();
 
             var api = Layout.Create()
                 .Add("/Chat", new ChatHandler());
@@ -50,6 +54,20 @@ namespace CSPS
 
             return (address, port);
         }
+
+        public static void InitializeDatabase()
+        {
+            var provider = ChainStrikeConfigManager.Provider;
+
+            provider.ExecuteQueryNoResult($@"
+CREATE TABLE IF NOT EXISTS chat_whisper_history
+(sender INTEGER, receiver INTEGER, last_read_timestamp INTEGER, last_send_timestamp INTEGER,
+{provider.PrimaryKey("chat_whisper_history", "sender", "receiver")});");
+
+            provider.ExecuteQueryNoResult($@"
+CREATE TABLE IF NOT EXISTS chat_whisper_messages
+(message_id {provider.AutoIncrement}, sender INTEGER, receiver INTEGER, send_timestamp INTEGER, message TEXT);");
+        }
     }
 
     public class ChatHandler : IHandler
@@ -68,10 +86,13 @@ namespace CSPS
             switch (request.Target.GetRemaining().ToString())
             {
                 case "/show_user_guild_chat.php":
-                    response = JsonConvert.SerializeObject(new ChatHistory() { MessageList = new() }, ChainStrikeConfigManager.Serializer);
+                    response = ProcessChatWebRequest<GuildHistoryRequest, GuildHistory>(GuildChatHandler.GetChatHistory, content);
                     break;
                 case "/show_user_whisper_last_count.php":
-                    response = JsonConvert.SerializeObject(new WhisperHistory() { Info = new() }, ChainStrikeConfigManager.Serializer);
+                    response = ProcessChatWebRequest<WhisperTimestampRequest, WhisperTimestamp>(WhisperTimestampHandler.GetWhisperTimestamps, content);
+                    break;
+                case "/show_user_whisper.php":
+                    response = ProcessChatWebRequest<WhisperHistoryRequest, WhisperHistory>(WhisperHistoryHandler.GetChatHistory, content);
                     break;
                 case "/SendChatAcquire":
                     var notify = JsonConvert.DeserializeObject<ChatNotify>(content, ChainStrikeConfigManager.Serializer);
@@ -86,6 +107,24 @@ namespace CSPS
                     .Content(response)
                     .Type(ContentType.ApplicationJson)
                     .Build();
+        }
+
+        public static string ProcessChatWebRequest<T, R>(Func<T, ChatToken, R> handler, string content)
+        {
+            if (Json.Deserialize(content) is not Dictionary<string, object> requestMini || !requestMini.TryGetValue("login_key", out var value) || value is not string tokenString)
+            {
+                throw new Exception("Could not extract login_key from chat web request.");
+            }
+
+            var chatToken = AuthManager.DecodeChatToken(tokenString);
+
+            var request = JsonConvert.DeserializeObject<T>(content, ChainStrikeConfigManager.Serializer);
+            if (request == null)
+            {
+                throw new Exception($"Couldn't convert request body to type {typeof(T)}.");
+            }
+
+            return JsonConvert.SerializeObject(handler(request, chatToken), ChainStrikeConfigManager.Serializer);
         }
 
         public ValueTask PrepareAsync() => ValueTask.CompletedTask;

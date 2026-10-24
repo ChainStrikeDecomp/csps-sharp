@@ -28,6 +28,8 @@ namespace CSPS
             var (address, port) = APIService.GetGameServerConfig();
             var providers = AuthService.GetProviders();
 
+            ChatWebService.InitializeDatabase();
+
             AuthService.GetHiveUser = (providerID) => UserManager.GetHiveUserByProviderID(providerID, provider);
             APIService.SendAcquire = ChatServer.AcquireMessage;
 

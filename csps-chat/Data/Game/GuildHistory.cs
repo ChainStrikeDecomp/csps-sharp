@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace CSPS.Chat.Data;
 
-public class ChatHistory
+public class GuildHistory
 {
     public List<MessageHistory> MessageList { get; set; }
 }

@@ -1,4 +1,5 @@
 ﻿using CSPS.Chat.Data;
+using CSPS.Chat.Handler;
 using CSPS.Chat.Request;
 using CSPS.Chat.Response;
 using Newtonsoft.Json;
@@ -6,6 +7,7 @@ using System.Buffers.Binary;
 using System.Collections.Concurrent;
 using System.Net;
 using System.Net.Sockets;
+using System.Numerics;
 
 namespace CSPS.Chat;
 
@@ -220,6 +222,37 @@ public class ChatServer
                     }
 
                     return new UserChatResponsePacket();
+                }
+            case PACKET_ID.USER_WHISPER_REQ:
+                {
+                    var packet = new UserWhisperRequestPacket(data);
+
+                    if (!string.IsNullOrEmpty(packet.message.Message))
+                    {
+                        var nickname = string.IsNullOrEmpty(ctx.nickname) ? packet.message.Nickname : ctx.nickname;
+
+                        if (packet.message.ChatType == CHAT_TYPE.WHISPHER)
+                        {
+                            // write to the DB.
+                            var timestamp = WhisperRequestHandler.WriteWhisper(ctx.playerID, packet.message.WhisperID, packet.message);
+
+                            var notify = new UserWhisperNotifyPacket(packet.message, ctx.playerID, nickname, timestamp);
+
+                            // the notify targets the specific user ID which is named in the packet.
+                            if (userList.TryGetValue(packet.message.WhisperID, out var target))
+                            {
+                                NetworkStream stream = target.client.GetStream();
+                                await stream.WriteAsync(notify.WriteData(ctx), 0, notify.Length);
+                            }
+
+                            // the whisperID for the notify to the sender needs to point at the receiver.
+                            notify.SetTarget(packet.message.WhisperID);
+                            NetworkStream clientStream = ctx.client.GetStream();
+                            await clientStream.WriteAsync(notify.WriteData(ctx), 0, notify.Length);
+                        }
+                    }
+
+                    return new UserWhisperResponsePacket();
                 }
             default:
                 return CreateErrorPacket(CHAT_ID_ERROR.ERROR_INVALID_SERVER_ID, ctx);

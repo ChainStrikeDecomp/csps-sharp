@@ -6,12 +6,12 @@ using System.Threading.Tasks;
 
 namespace CSPS.Chat.Data;
 
-public class WhisperHistory
+public class WhisperTimestamp
 {
-    public List<WhisperInfo> Info { get; set; }
+    public List<WhisperTimestampInfo> Info { get; set; }
 }
 
-public class WhisperInfo
+public class WhisperTimestampInfo
 {
     public long OtherUserId { get; set; }
     public long MessageCount { get; set; }

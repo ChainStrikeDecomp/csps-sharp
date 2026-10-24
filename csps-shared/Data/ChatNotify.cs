@@ -18,4 +18,5 @@ public class ChatNotify
     public CharacterObj? CharObj { get; set; } = null;
     public EquipmentObj? EquipmentObj { get; set; } = null;
     public int? StageID { get; set; } = null;
+    public long? WhisperID { get; set; } = null;
 }
