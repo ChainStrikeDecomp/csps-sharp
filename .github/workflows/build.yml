@@ -9,9 +9,7 @@ jobs:
         uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
-      - name: Restore project
-        run: dotnet restore
       - name: Build Windows
-        run: dotnet publish csps-full/csps-full.csproj -r win-x64 --no-restore --configuration Release
+        run: dotnet publish csps-full/csps-full.csproj -r win-x64 --configuration Release
       - name: Build Linux
-        run: dotnet publish csps-full/csps-full.csproj -r linux-arm64 --no-restore --configuration Release
+        run: dotnet publish csps-full/csps-full.csproj -r linux-arm64 --configuration Release
