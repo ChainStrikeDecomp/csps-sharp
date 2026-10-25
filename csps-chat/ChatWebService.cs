@@ -85,6 +85,9 @@ CREATE TABLE IF NOT EXISTS chat_whisper_messages
 
             switch (request.Target.GetRemaining().ToString())
             {
+                case "/health":
+                    response = "{}";
+                    break;
                 case "/show_user_guild_chat.php":
                     response = ProcessChatWebRequest<GuildHistoryRequest, GuildHistory>(GuildChatHandler.GetChatHistory, content);
                     break;

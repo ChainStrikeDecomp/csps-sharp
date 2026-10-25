@@ -297,6 +297,11 @@ namespace CSPS
 
         public async ValueTask<IResponse?> HandleAsync(IRequest request)
         {
+            if (request.Target.GetRemaining().ToString().Split("/")[^1] == "health")
+                return request.Respond()
+                        .Content("OK")
+                        .Build();
+
             var token = request.Headers["Authorization"].Replace("Bearer ", "");
             if (!AuthManager.DecodeAdminToken(token))
             {
