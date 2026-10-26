@@ -7,9 +7,9 @@ namespace CSPS.Handler
 {
     public class CheckPatch : GenericHandler<CheckPatchRequest, CheckPatchResponse>
     {
-        public override AbstractResponse<CheckPatchResponse> HandleRequest(AbstractRequest<CheckPatchRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<CheckPatchResponse>> HandleRequest(AbstractRequest<CheckPatchRequest> request, AbstractDataProvider provider)
         {
-            var patch = provider.ExecuteQuery<ServerPatch>("SELECT * FROM server_patch WHERE id IN (SELECT MAX(id) FROM server_patch);");
+            var patch = await provider.ExecuteQuery<ServerPatch>("SELECT * FROM server_patch WHERE id IN (SELECT MAX(id) FROM server_patch);");
 
             if (patch.Count == 0)
             {

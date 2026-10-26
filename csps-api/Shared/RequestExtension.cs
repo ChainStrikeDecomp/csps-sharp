@@ -77,6 +77,7 @@ public class RequestExtension
             StatType = info.StatType,
             ExpeditionState = info.ExpeditionState,
             UltimateTranscendenceLevel = info.TranscendenceLevel,
+            ChainSkillLevelList = info.TranscendenceLevel != 0 ? [1] : [0],
             GetApiCode = info.GetApiCode,
             InsertTime = info.InsertTime
         };

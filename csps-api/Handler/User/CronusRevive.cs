@@ -9,11 +9,11 @@ namespace CSPS.Handler
 {
     public class CronusRevive : GenericHandler<CronusReviveRequest, CronusReviveResponse>
     {
-        public override AbstractResponse<CronusReviveResponse> HandleRequest(AbstractRequest<CronusReviveRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<CronusReviveResponse>> HandleRequest(AbstractRequest<CronusReviveRequest> request, AbstractDataProvider provider)
         {
             var result = new CronusReviveResponse();
 
-            var cronusSeason = CronusManager.GetCurrentSeason(provider);
+            var cronusSeason = await CronusManager.GetCurrentSeason(provider);
             if (cronusSeason == null)
             {
                 return new()
@@ -23,10 +23,10 @@ namespace CSPS.Handler
                 };
             }
 
-            var cronusProgress = CronusManager.GetProgress(request.Token.User_Id, cronusSeason.ID, request.Data.Params.CronusGrade, provider);
+            var cronusProgress = await CronusManager.GetProgress(request.Token.User_Id, cronusSeason.ID, request.Data.Params.CronusGrade, provider);
             if (cronusProgress == null)
             {
-                CronusManager.CreateProgress(request.Token.User_Id, cronusSeason.ID, request.Data.Params.CronusGrade, provider);
+                await CronusManager.CreateProgress(request.Token.User_Id, cronusSeason.ID, request.Data.Params.CronusGrade, provider);
                 cronusProgress = new()
                 {
                     SeasonID = cronusSeason.ID,
@@ -46,14 +46,14 @@ namespace CSPS.Handler
             }
 
             // revive all characters
-            CharacterManager.ReviveCronus(request.Token.User_Id, cronusSeason.ID, request.Data.Params.CronusGrade, provider);
+            await CharacterManager.ReviveCronus(request.Token.User_Id, cronusSeason.ID, request.Data.Params.CronusGrade, provider);
 
-            var currentProgress = CronusManager.GetProgress(request.Token.User_Id, cronusSeason.ID, request.Data.Params.CronusGrade, provider);
-            var previousProgress = CronusManager.GetProgress(request.Token.User_Id, cronusSeason.ID - 1, request.Data.Params.CronusGrade, provider);
-            var bestProgress = CronusManager.GetBestProgress(request.Token.User_Id, request.Data.Params.CronusGrade, provider);
+            var currentProgress = await CronusManager.GetProgress(request.Token.User_Id, cronusSeason.ID, request.Data.Params.CronusGrade, provider);
+            var previousProgress = await CronusManager.GetProgress(request.Token.User_Id, cronusSeason.ID - 1, request.Data.Params.CronusGrade, provider);
+            var bestProgress = await CronusManager.GetBestProgress(request.Token.User_Id, request.Data.Params.CronusGrade, provider);
 
             result.CronusRecord = CronusRecordObj.FromInfo(currentProgress, previousProgress, request.Data.Params.CronusGrade, bestProgress?.BestFloor ?? 0);
-            result.CharList = RequestExtension.CharacterObjFromCharacterInfo(CharacterManager.GetCharacters(request.Token.User_Id, provider));
+            result.CharList = RequestExtension.CharacterObjFromCharacterInfo(await CharacterManager.GetCharacters(request.Token.User_Id, provider));
 
             return new()
             {

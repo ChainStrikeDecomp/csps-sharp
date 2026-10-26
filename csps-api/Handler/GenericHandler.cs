@@ -11,6 +11,6 @@ namespace CSPS.Handler
         where Response : GenericResponseParams, new()
     {
         // if this were c#11, this could be static abstract...
-        public abstract AbstractResponse<Response> HandleRequest(AbstractRequest<Request> request, AbstractDataProvider provider);
+        public abstract Task<AbstractResponse<Response>> HandleRequest(AbstractRequest<Request> request, AbstractDataProvider provider);
     }
 }

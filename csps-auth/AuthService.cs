@@ -19,7 +19,7 @@ namespace CSPS
 {
     public class AuthService
     {
-        public static Func<string, HiveUserInfo?> GetHiveUser = (_) => throw new Exception();
+        public static Func<string, Task<HiveUserInfo?>> GetHiveUser = (_) => throw new Exception();
         private static HttpClient client = new HttpClient();
 
         public static async Task Main(string[] args)
@@ -28,7 +28,7 @@ namespace CSPS
             var provider = ChainStrikeConfigManager.InitializeProvider();
             _ = new ChainStrikeConfigManager(provider);
 
-            CreateDatabase(provider);
+            await CreateDatabase(provider);
 
             var authenticationType = ChainStrikeConfigManager.InitializeConfiguration();
             Console.WriteLine($"Initialized authentication using {authenticationType} provider.");
@@ -39,7 +39,7 @@ namespace CSPS
             var api = Layout.Create()
                 .Add("/Auth", new AuthHandler(providers));
 
-            GetHiveUser = (id) => GetHiveUserRemote(id, provider);
+            GetHiveUser = async (id) => await GetHiveUserRemote(id, await provider.StartTransaction());
 
             Console.WriteLine($"Will launch API service on {address}:{port}");
             await Host.Create()
@@ -50,27 +50,27 @@ namespace CSPS
                 .RunAsync();
         }
 
-        private static void CreateDatabase(AbstractDataProvider provider)
+        private static async Task CreateDatabase(AbstractDataProvider provider)
         {
-            var transaction = provider.StartTransaction();
+            var transaction = await provider.StartTransaction();
             try
             {
-                transaction.ExecuteQueryNoResult($"CREATE TABLE server_config (id {transaction.AutoIncrement}, config_name TEXT, config_value TEXT);");
-                transaction.ExecuteQueryNoResult($"INSERT INTO server_config (config_name, config_value) VALUES ('service_url', 'http://localhost:8080/Game');");
-                transaction.Commit();
+                await transaction.ExecuteQueryNoResult($"CREATE TABLE server_config (id {transaction.AutoIncrement}, config_name TEXT, config_value TEXT);");
+                await transaction.ExecuteQueryNoResult($"INSERT INTO server_config (config_name, config_value) VALUES ('service_url', 'http://localhost:8080/Game');");
+                await transaction.Commit();
                 Console.WriteLine("Finished creating auth service database.");
             }
             catch
             {
                 // pass, error means it already exists
-                transaction.Rollback();
+                await transaction.Rollback();
             }
-            transaction.Shutdown();
+            await transaction.Shutdown();
         }
 
-        private static HiveUserInfo? GetHiveUserRemote(string providerID, AbstractDataProvider provider)
+        private static async Task<HiveUserInfo?> GetHiveUserRemote(string providerID, AbstractDataProvider provider)
         {
-            var config = provider.ExecuteQuery<ServerConfigItem>("SELECT * FROM server_config WHERE config_name = 'service_url';").First();
+            var config = (await provider.ExecuteQuery<ServerConfigItem>("SELECT * FROM server_config WHERE config_name = 'service_url';")).First();
             var gameUrl = config.ConfigValue.Replace("/gateway.php", "");
 
             var token = AuthManager.CreateAdminToken();
@@ -201,7 +201,7 @@ namespace CSPS
                             }
 
                             // lookup the user ID, or create a new user if needed.
-                            var hiveUser = AuthService.GetHiveUser(playerId);
+                            var hiveUser = await AuthService.GetHiveUser(playerId);
                             if (hiveUser == null)
                             {
                                 return request.Respond().Status(500, "Hive user is invalid").Build();

@@ -10,11 +10,11 @@ namespace CSPS.Handler
 {
     public class SetCharEquipmentUninstall : GenericHandler<SetCharEquipmentUninstallRequest, SetCharEquipmentUninstallResponse>
     {
-        public override AbstractResponse<SetCharEquipmentUninstallResponse> HandleRequest(AbstractRequest<SetCharEquipmentUninstallRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<SetCharEquipmentUninstallResponse>> HandleRequest(AbstractRequest<SetCharEquipmentUninstallRequest> request, AbstractDataProvider provider)
         {
             var result = new SetCharEquipmentUninstallResponse();
 
-            var characterData = CharacterManager.GetCharacterByID(request.Data.Params.CharUid, provider);
+            var characterData = await CharacterManager.GetCharacterByID(request.Data.Params.CharUid, provider);
             if (characterData == null || characterData.OwnerID != request.Token.User_Id)
             {
                 return new()
@@ -24,10 +24,10 @@ namespace CSPS.Handler
                 };
             }
 
-            var equipmentDetail = EquipmentManager.GetEquipmentByID(request.Data.Params.EquipmentUid, provider);
+            var equipmentDetail = await EquipmentManager.GetEquipmentByID(request.Data.Params.EquipmentUid, provider);
             var equipmentGradeData = CSVManager.EquipmentGrades[(equipmentDetail.Grade, equipmentDetail.Level)];
 
-            var ownedGold = ItemManager.GetTotalGoldCount(request.Token.User_Id, provider);
+            var ownedGold = await ItemManager.GetTotalGoldCount(request.Token.User_Id, provider);
             if (ownedGold < equipmentGradeData.uninstallCost[0])
             {
                 return new()
@@ -37,11 +37,11 @@ namespace CSPS.Handler
                 };
             }
 
-            ItemManager.SubtractTotalGold(request.Token.User_Id, equipmentGradeData.uninstallCost[0], provider);
+            await ItemManager.SubtractTotalGold(request.Token.User_Id, equipmentGradeData.uninstallCost[0], provider);
 
-            EquipmentManager.UninstallCharacterEquipment(request.Data.Params.CharUid, request.Data.Params.EquipmentUid, provider);
+            await EquipmentManager.UninstallCharacterEquipment(request.Data.Params.CharUid, request.Data.Params.EquipmentUid, provider);
 
-            result.CharEquipment = CharacterEquipmentObj.FromEquipmentList(request.Data.Params.CharUid, provider);
+            result.CharEquipment = await CharacterEquipmentObj.FromEquipmentList(request.Data.Params.CharUid, provider);
 
             return new()
             {

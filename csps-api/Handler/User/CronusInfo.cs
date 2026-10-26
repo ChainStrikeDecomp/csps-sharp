@@ -9,11 +9,11 @@ namespace CSPS.Handler
 {
     public class CronusInfo : GenericHandler<CronusInfoRequest, CronusInfoResponse>
     {
-        public override AbstractResponse<CronusInfoResponse> HandleRequest(AbstractRequest<CronusInfoRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<CronusInfoResponse>> HandleRequest(AbstractRequest<CronusInfoRequest> request, AbstractDataProvider provider)
         {
             var result = new CronusInfoResponse();
 
-            var season = CronusManager.GetCurrentSeason(provider);
+            var season = await CronusManager.GetCurrentSeason(provider);
             if (season == null)
             {
                 return new()
@@ -23,19 +23,19 @@ namespace CSPS.Handler
                 };
             }
 
-            var currentProgress = CronusManager.GetProgress(request.Token.User_Id, season.ID, request.Data.Params.CronusGrade, provider);
-            var previousProgress = CronusManager.GetProgress(request.Token.User_Id, season.ID - 1, request.Data.Params.CronusGrade, provider);
-            var bestProgress = CronusManager.GetBestProgress(request.Token.User_Id, request.Data.Params.CronusGrade, provider);
+            var currentProgress = await CronusManager.GetProgress(request.Token.User_Id, season.ID, request.Data.Params.CronusGrade, provider);
+            var previousProgress = await CronusManager.GetProgress(request.Token.User_Id, season.ID - 1, request.Data.Params.CronusGrade, provider);
+            var bestProgress = await CronusManager.GetBestProgress(request.Token.User_Id, request.Data.Params.CronusGrade, provider);
 
-            var hiddenStages = CronusManager.GetHiddenStageProgress(request.Token.User_Id, season.ID, request.Data.Params.CronusGrade, provider);
+            var hiddenStages = await CronusManager.GetHiddenStageProgress(request.Token.User_Id, season.ID, request.Data.Params.CronusGrade, provider);
 
             result.FriendCronusInfoList = new();
-            var friends = UserManager.GetFriends(request.Token.User_Id, provider).Where(x => x.IsAccepted);
+            var friends = (await UserManager.GetFriends(request.Token.User_Id, provider)).Where(x => x.IsAccepted);
             foreach(var friend in friends)
             {
                 var friendUserId = request.Token.User_Id == friend.SenderId ? friend.ReceiverId : friend.SenderId;
-                var friendDetails = UserManager.GetGameUserByUserID(friendUserId, provider);
-                var friendProgress = CronusManager.GetProgress(friendUserId, season.ID, request.Data.Params.CronusGrade, provider);
+                var friendDetails = await UserManager.GetGameUserByUserID(friendUserId, provider);
+                var friendProgress = await CronusManager.GetProgress(friendUserId, season.ID, request.Data.Params.CronusGrade, provider);
                 result.FriendCronusInfoList.Add(new()
                 {
                     UserId = friendUserId,
@@ -49,13 +49,13 @@ namespace CSPS.Handler
             result.CronusSeason = CronusSeasonObj.FromInfo(season);
             result.CronusRecord = CronusRecordObj.FromInfo(currentProgress, previousProgress, request.Data.Params.CronusGrade, bestProgress?.BestFloor ?? 0);
             result.CronusHiddenStageList = CronusHiddenStageObj.FromInfo(hiddenStages);
-            result.CharList = RequestExtension.CharacterObjFromCharacterInfo(CharacterManager.GetCharacters(request.Token.User_Id, provider));
+            result.CharList = RequestExtension.CharacterObjFromCharacterInfo(await CharacterManager.GetCharacters(request.Token.User_Id, provider));
 
             if (currentProgress == null)
             {
                 result.IsNewSeason = true;
-                CronusManager.CreateProgress(request.Token.User_Id, season.ID, 1, provider);
-                CronusManager.CreateProgress(request.Token.User_Id, season.ID, 2, provider);
+                await CronusManager.CreateProgress(request.Token.User_Id, season.ID, 1, provider);
+                await CronusManager.CreateProgress(request.Token.User_Id, season.ID, 2, provider);
             }
 
             return new()

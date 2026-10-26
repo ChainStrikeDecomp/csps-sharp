@@ -9,12 +9,12 @@ namespace CSPS.Handler
 {
     public class MagicShopSlotExpansion : GenericHandler<MagicShopSlotExpansionRequest, MagicShopSlotExpansionResponse>
     {
-        public override AbstractResponse<MagicShopSlotExpansionResponse> HandleRequest(AbstractRequest<MagicShopSlotExpansionRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<MagicShopSlotExpansionResponse>> HandleRequest(AbstractRequest<MagicShopSlotExpansionRequest> request, AbstractDataProvider provider)
         {
             var result = new MagicShopSlotExpansionResponse();
 
             var maxSlots = CSVManager.GameData[(GameConstants.GAME_DATA_MAGIC_SHOP_MAX_SLOTS, 0)].value01;
-            var magicShopData = UserManager.GetMagicShopData(request.Token.User_Id, provider);
+            var magicShopData = await UserManager.GetMagicShopData(request.Token.User_Id, provider);
 
             if (magicShopData.SlotCount >= maxSlots)
             {
@@ -29,7 +29,7 @@ namespace CSPS.Handler
             switch (slotCost.goodsType)
             {
                 case ItemConstants.GOODS_ELYON:
-                    var totalMoonstones = ItemManager.GetTotalElyonCount(request.Token.User_Id, provider);
+                    var totalMoonstones = await ItemManager.GetTotalElyonCount(request.Token.User_Id, provider);
                     if (totalMoonstones < slotCost.cost)
                     {
                         return new()
@@ -38,10 +38,10 @@ namespace CSPS.Handler
                             ErrorMessage = $"Not enough moonstones for shop slot unlock ({totalMoonstones} / {slotCost.cost})."
                         };
                     }
-                    ItemManager.SubtractTotalElyon(request.Token.User_Id, slotCost.cost, provider);
+                    await ItemManager.SubtractTotalElyon(request.Token.User_Id, slotCost.cost, provider);
                     break;
                 case ItemConstants.GOODS_GOLD:
-                    var totalGold = ItemManager.GetTotalGoldCount(request.Token.User_Id, provider);
+                    var totalGold = await ItemManager.GetTotalGoldCount(request.Token.User_Id, provider);
                     if (totalGold < slotCost.cost)
                     {
                         return new()
@@ -50,7 +50,7 @@ namespace CSPS.Handler
                             ErrorMessage = $"Not enough gold for shop slot unlock ({totalGold} / {slotCost.cost})."
                         };
                     }
-                    ItemManager.SubtractTotalGold(request.Token.User_Id, slotCost.cost, provider);
+                    await ItemManager.SubtractTotalGold(request.Token.User_Id, slotCost.cost, provider);
                     break;
                 default:
                     return new()
@@ -60,13 +60,13 @@ namespace CSPS.Handler
                     };
             }
 
-            UserManager.AddMagicShopSlot(request.Token.User_Id, provider);
+            await UserManager.AddMagicShopSlot(request.Token.User_Id, provider);
 
-            magicShopData = UserManager.GetMagicShopData(request.Token.User_Id, provider);
+            magicShopData = await UserManager.GetMagicShopData(request.Token.User_Id, provider);
             result.MagicShop = new() { NextUpdateTime = magicShopData.UpdateTime, OpenSlotCount = magicShopData.SlotCount };
 
-            var magicShopSlots = UserManager.GetMagicShopSlots(request.Token.User_Id, provider);
-            var magicShopEquipment = UserManager.GetMagicShopEquipment(request.Token.User_Id, provider);
+            var magicShopSlots = await UserManager.GetMagicShopSlots(request.Token.User_Id, provider);
+            var magicShopEquipment = await UserManager.GetMagicShopEquipment(request.Token.User_Id, provider);
 
             result.MagicShopSlot = MagicShopSlotObj.FromInfo(magicShopSlots.First(x => x.SlotNumber == magicShopData.SlotCount - 1), magicShopEquipment);
 

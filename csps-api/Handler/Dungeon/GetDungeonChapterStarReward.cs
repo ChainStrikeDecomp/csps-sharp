@@ -9,13 +9,13 @@ namespace CSPS.Handler
 {
     public class GetDungeonChapterStarReward : GenericHandler<GetDungeonChapterStarRewardRequest, GetDungeonChapterStarRewardResponse>
     {
-        public override AbstractResponse<GetDungeonChapterStarRewardResponse> HandleRequest(AbstractRequest<GetDungeonChapterStarRewardRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<GetDungeonChapterStarRewardResponse>> HandleRequest(AbstractRequest<GetDungeonChapterStarRewardRequest> request, AbstractDataProvider provider)
         {
             var result = new GetDungeonChapterStarRewardResponse();
             result.RewardItemList = new();
 
             // check if the user meets the requirement of S ranks
-            var allCleared = DungeonManager.GetStageClearListByUserID(request.Token.User_Id, provider)
+            var allCleared = (await DungeonManager.GetStageClearListByUserID(request.Token.User_Id, provider))
                 .Where(x => x.ClearRank == GameConstants.STAGE_RANK_S)
                 .Where(x => CSVManager.DungeonStages[x.StageID].chapterId == request.Data.Params.ChapterId);
 
@@ -29,7 +29,7 @@ namespace CSPS.Handler
             }
 
             // check if already granted
-            var ownedRewards = DungeonManager.GetChapterStarRewards(request.Token.User_Id, provider);
+            var ownedRewards = await DungeonManager.GetChapterStarRewards(request.Token.User_Id, provider);
             if (ownedRewards.Any(x => x.RankCount == request.Data.Params.ClearRankCount && x.DungeonChapterID == request.Data.Params.ChapterId))
             {
                 return new()
@@ -59,7 +59,7 @@ namespace CSPS.Handler
                 var tempReward = nextReward.GetQuantity(reward.quantity);
                 if (tempReward.value != 0)
                 {
-                    var insertedReward = UserManager.GrantReward(request.Token.User_Id, tempReward, provider);
+                    var insertedReward = await UserManager.GrantReward(request.Token.User_Id, tempReward, provider);
                     if (insertedReward != null)
                         result.RewardItemList.Add(new()
                         {
@@ -72,7 +72,7 @@ namespace CSPS.Handler
                 }
             }
 
-            DungeonManager.AddChapterStarReward(request.Token.User_Id, request.Data.Params.ChapterId, request.Data.Params.ClearRankCount, provider);
+            await DungeonManager.AddChapterStarReward(request.Token.User_Id, request.Data.Params.ChapterId, request.Data.Params.ClearRankCount, provider);
 
             return new()
             {

@@ -8,11 +8,11 @@ namespace CSPS.Handler
 {
     public class DungeonClearInfo : GenericHandler<DungeonClearInfoRequest, DungeonClearInfoResponse>
     {
-        public override AbstractResponse<DungeonClearInfoResponse> HandleRequest(AbstractRequest<DungeonClearInfoRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<DungeonClearInfoResponse>> HandleRequest(AbstractRequest<DungeonClearInfoRequest> request, AbstractDataProvider provider)
         {
             var result = new DungeonClearInfoResponse();
 
-            var ranking = DungeonManager.GetStageRank(request.Data.Params.StageID, provider);
+            var ranking = await DungeonManager.GetStageRank(request.Data.Params.StageID, provider);
             float totalCount = ranking.Sum(x => x.Count);
 
             result.CharacterRankList = new();

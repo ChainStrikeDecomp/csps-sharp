@@ -9,11 +9,11 @@ namespace CSPS.Handler
 {
     public class SetCharEquipmentInstall : GenericHandler<SetCharEquipmentInstallRequest, SetCharEquipmentInstallResponse>
     {
-        public override AbstractResponse<SetCharEquipmentInstallResponse> HandleRequest(AbstractRequest<SetCharEquipmentInstallRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<SetCharEquipmentInstallResponse>> HandleRequest(AbstractRequest<SetCharEquipmentInstallRequest> request, AbstractDataProvider provider)
         {
             var result = new SetCharEquipmentInstallResponse();
 
-            var characterData = CharacterManager.GetCharacterByID(request.Data.Params.CharUid, provider);
+            var characterData = await CharacterManager.GetCharacterByID(request.Data.Params.CharUid, provider);
             if (characterData == null || characterData.OwnerID != request.Token.User_Id)
             {
                 return new()
@@ -23,7 +23,7 @@ namespace CSPS.Handler
                 };
             }
 
-            var equipmentData = EquipmentManager.GetEquipmentByID(request.Data.Params.EquipmentUid, provider);
+            var equipmentData = await EquipmentManager.GetEquipmentByID(request.Data.Params.EquipmentUid, provider);
             if (equipmentData.OwnerID != request.Token.User_Id)
             {
                 return new()
@@ -51,7 +51,7 @@ namespace CSPS.Handler
             }
 
             // check for existing equipment; must be removed first.
-            if (EquipmentManager.GetEquipmentInSlot(request.Data.Params.CharUid, targetSlot, provider) != null)
+            if (await EquipmentManager.GetEquipmentInSlot(request.Data.Params.CharUid, targetSlot, provider) != null)
             {
                 return new()
                 {
@@ -60,7 +60,7 @@ namespace CSPS.Handler
                 };
             }
 
-            if (EquipmentManager.GetEquipmentAssignmentInfo(request.Data.Params.EquipmentUid, provider) != null)
+            if (await EquipmentManager.GetEquipmentAssignmentInfo(request.Data.Params.EquipmentUid, provider) != null)
             {
                 return new()
                 {
@@ -69,19 +69,19 @@ namespace CSPS.Handler
                 };
             }
 
-            EquipmentManager.InstallCharacterEquipment(request.Data.Params.CharUid, request.Data.Params.EquipmentUid, targetSlot, provider);
+            await EquipmentManager.InstallCharacterEquipment(request.Data.Params.CharUid, request.Data.Params.EquipmentUid, targetSlot, provider);
 
-            result.CharEquipment = CharacterEquipmentObj.FromEquipmentList(request.Data.Params.CharUid, provider);
+            result.CharEquipment = await CharacterEquipmentObj.FromEquipmentList(request.Data.Params.CharUid, provider);
 
-            QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
+            await QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
                 conditionMode: QuestConstants.QUEST_CONDITION_EQUIP_EQUIPMENT
             );
 
             var equipmentSet = CSVManager.Equipment[equipmentData.ID].set;
-            var equipmentCount = EquipmentManager.GetEquipmentByCharacterID(request.Data.Params.CharUid, provider).Where(x => CSVManager.Equipment[x.ID].set == equipmentSet).Count();
+            var equipmentCount = (await EquipmentManager.GetEquipmentByCharacterID(request.Data.Params.CharUid, provider)).Where(x => CSVManager.Equipment[x.ID].set == equipmentSet).Count();
             if (CSVManager.EquipmentSets.ContainsKey((equipmentSet, equipmentCount)))
             {
-                QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
+                await QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
                     conditionMode: QuestConstants.QUEST_CONDITION_EQUIPMENT_SET_EFFECT, conditionType: equipmentSet
                 );
             }

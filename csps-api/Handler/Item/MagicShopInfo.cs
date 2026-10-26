@@ -9,7 +9,7 @@ namespace CSPS.Handler
 {
     public class MagicShopInfo : GenericHandler<MagicShopInfoRequest, MagicShopInfoResponse>
     {
-        public override AbstractResponse<MagicShopInfoResponse> HandleRequest(AbstractRequest<MagicShopInfoRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<MagicShopInfoResponse>> HandleRequest(AbstractRequest<MagicShopInfoRequest> request, AbstractDataProvider provider)
         {
             var result = new MagicShopInfoResponse();
 
@@ -20,7 +20,7 @@ namespace CSPS.Handler
                 switch (refreshData.value01)
                 {
                     case ItemConstants.GOODS_ELYON:
-                        var totalMoonstones = ItemManager.GetTotalElyonCount(request.Token.User_Id, provider);
+                        var totalMoonstones = await ItemManager.GetTotalElyonCount(request.Token.User_Id, provider);
                         if (totalMoonstones < refreshData.value02)
                         {
                             return new()
@@ -29,10 +29,10 @@ namespace CSPS.Handler
                                 ErrorMessage = $"Not enough moonstones for shop refresh ({totalMoonstones} / {refreshData.value02})."
                             };
                         }
-                        ItemManager.SubtractTotalElyon(request.Token.User_Id, refreshData.value02, provider);
+                        await ItemManager.SubtractTotalElyon(request.Token.User_Id, refreshData.value02, provider);
                         break;
                     case ItemConstants.GOODS_GOLD:
-                        var totalGold = ItemManager.GetTotalGoldCount(request.Token.User_Id, provider);
+                        var totalGold = await ItemManager.GetTotalGoldCount(request.Token.User_Id, provider);
                         if (totalGold < refreshData.value02)
                         {
                             return new()
@@ -41,10 +41,10 @@ namespace CSPS.Handler
                                 ErrorMessage = $"Not enough gold for shop refresh ({totalGold} / {refreshData.value02})."
                             };
                         }
-                        ItemManager.SubtractTotalGold(request.Token.User_Id, refreshData.value02, provider);
+                        await ItemManager.SubtractTotalGold(request.Token.User_Id, refreshData.value02, provider);
                         break;
                     default:
-                        var totalItems = ItemManager.GetGoodsCountByType(request.Token.User_Id, refreshData.value01, provider);
+                        var totalItems = await ItemManager.GetGoodsCountByType(request.Token.User_Id, refreshData.value01, provider);
                         if (totalItems < refreshData.value02)
                         {
                             return new()
@@ -53,19 +53,19 @@ namespace CSPS.Handler
                                 ErrorMessage = $"Not enough items for shop refresh ({totalItems} / {refreshData.value02})."
                             };
                         }
-                        ItemManager.UpdateGoods(request.Token.User_Id, refreshData.value01, -refreshData.value02, provider);
+                        await ItemManager.UpdateGoods(request.Token.User_Id, refreshData.value01, -refreshData.value02, provider);
                         break;
                 }
-                UserManager.UpdateMagicShopData(request.Token.User_Id, provider);
+                await UserManager.UpdateMagicShopData(request.Token.User_Id, provider);
             }
 
             // this will trigger on-time refresh if needed.
-            var magicShopData = UserManager.GetMagicShopData(request.Token.User_Id, provider);
+            var magicShopData = await UserManager.GetMagicShopData(request.Token.User_Id, provider);
 
             result.MagicShop = new() { NextUpdateTime = magicShopData.UpdateTime, OpenSlotCount = magicShopData.SlotCount };
 
-            var magicShopSlots = UserManager.GetMagicShopSlots(request.Token.User_Id, provider);
-            var magicShopEquipment = UserManager.GetMagicShopEquipment(request.Token.User_Id, provider);
+            var magicShopSlots = await UserManager.GetMagicShopSlots(request.Token.User_Id, provider);
+            var magicShopEquipment = await UserManager.GetMagicShopEquipment(request.Token.User_Id, provider);
 
             result.MagicShopSlotList = MagicShopSlotObj.FromInfo(magicShopSlots, magicShopEquipment);
 

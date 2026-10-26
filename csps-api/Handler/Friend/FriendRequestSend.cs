@@ -8,10 +8,10 @@ namespace CSPS.Handler
 {
     public class FriendRequestSend : GenericHandler<FriendRequestSendRequest, FriendRequestSendResponse>
     {
-        public override AbstractResponse<FriendRequestSendResponse> HandleRequest(AbstractRequest<FriendRequestSendRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<FriendRequestSendResponse>> HandleRequest(AbstractRequest<FriendRequestSendRequest> request, AbstractDataProvider provider)
         {
             var result = new FriendRequestSendResponse();
-            var friendData = UserManager.GetFriends(request.Token.User_Id, provider);
+            var friendData = await UserManager.GetFriends(request.Token.User_Id, provider);
 
             if (request.Data.Params.TargetUserId != 0)
             {
@@ -22,12 +22,12 @@ namespace CSPS.Handler
                         ErrorCode = (int)ESERVER_ERROR_CUSTOM_MESSAGE.FRIEND_REQUEST_ALREADY_EXIST_SEND
                     };
                 }
-                var targetUser = UserManager.GetGameUserByUserID(request.Data.Params.TargetUserId, provider);
-                UserManager.AddFriendRequest(request.Token.User_Id, targetUser.UserID, provider);
+                var targetUser = await UserManager.GetGameUserByUserID(request.Data.Params.TargetUserId, provider);
+                await UserManager.AddFriendRequest(request.Token.User_Id, targetUser.UserID, provider);
             }
             else if (!string.IsNullOrEmpty(request.Data.Params.TargetNickname))
             {
-                var targetUser = UserManager.GetGameUserByNickname(request.Data.Params.TargetNickname, provider);
+                var targetUser = await UserManager.GetGameUserByNickname(request.Data.Params.TargetNickname, provider);
                 if (targetUser == null)
                 {
                     return new()
@@ -42,11 +42,11 @@ namespace CSPS.Handler
                         ErrorCode = (int)ESERVER_ERROR_CUSTOM_MESSAGE.FRIEND_REQUEST_ALREADY_EXIST_SEND
                     };
                 }
-                UserManager.AddFriendRequest(request.Token.User_Id, targetUser.UserID, provider);
+                await UserManager.AddFriendRequest(request.Token.User_Id, targetUser.UserID, provider);
             }
 
             // grant quest progress
-            QuestManager.AddQuestProgressWithType(
+            await QuestManager.AddQuestProgressWithType(
                 request.Token.User_Id, 1, provider,
                 conditionMode: QuestConstants.QUEST_CONDITION_SEND_FRIEND_REQUEST
             );

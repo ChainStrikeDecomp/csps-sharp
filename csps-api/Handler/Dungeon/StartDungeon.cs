@@ -8,7 +8,7 @@ namespace CSPS.Handler
 {
     public class StartDungeon : GenericHandler<StartDungeonRequest, StartDungeonResponse>
     {
-        public override AbstractResponse<StartDungeonResponse> HandleRequest(AbstractRequest<StartDungeonRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<StartDungeonResponse>> HandleRequest(AbstractRequest<StartDungeonRequest> request, AbstractDataProvider provider)
         {
             if (!CSVManager.DungeonStages.ContainsKey(request.Data.Params.StageId))
             {
@@ -20,7 +20,7 @@ namespace CSPS.Handler
             }
 
             // check character ownership
-            var playerCharacters = CharacterManager.GetCharacters(request.Token.User_Id, provider);
+            var playerCharacters = await CharacterManager.GetCharacters(request.Token.User_Id, provider);
             if (request.Data.Params.CharUidList.Any(x => !playerCharacters.Exists(y => y.UID == x))) 
             {
                 return new()
@@ -33,7 +33,7 @@ namespace CSPS.Handler
             // check friend ownership
             if (request.Data.Params.FriendCharUid != 0)
             {
-                if (!UserManager.AreUsersFriends(request.Token.User_Id, request.Data.Params.FriendUserId, provider))
+                if (!await UserManager.AreUsersFriends(request.Token.User_Id, request.Data.Params.FriendUserId, provider))
                 {
                     return new()
                     {
@@ -42,7 +42,7 @@ namespace CSPS.Handler
                     };
                 }
 
-                var friendCharacters = CharacterManager.GetCharacters(request.Data.Params.FriendUserId, provider);
+                var friendCharacters = await CharacterManager.GetCharacters(request.Data.Params.FriendUserId, provider);
                 if (!friendCharacters.Exists(y => y.UID == request.Data.Params.FriendCharUid))
                 {
                     return new()
@@ -52,7 +52,7 @@ namespace CSPS.Handler
                     };
                 }
 
-                QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
+                await QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
                     conditionMode: QuestConstants.QUEST_CONDITION_USE_FRIEND_GUARDIAN
                 );
             }
@@ -60,7 +60,7 @@ namespace CSPS.Handler
             // remove tickets to enter the dungeon.
             var stageDetails = CSVManager.DungeonStages[request.Data.Params.StageId];
             var chapterDetails = CSVManager.DungeonChapters[stageDetails.chapterId];
-            var ticketCount = ItemManager.GetGoodsCountByType(request.Token.User_Id, stageDetails.ticketType, provider);
+            var ticketCount = await ItemManager.GetGoodsCountByType(request.Token.User_Id, stageDetails.ticketType, provider);
 
             if (ticketCount < stageDetails.ticketValue)
             {
@@ -70,13 +70,13 @@ namespace CSPS.Handler
                     ErrorMessage = $"You do not have enough tickets to access this dungeon ({ticketCount} / {stageDetails.ticketValue})."
                 };
             }
-            ItemManager.UpdateGoods(request.Token.User_Id, stageDetails.ticketType, -stageDetails.ticketValue, provider);
+            await ItemManager.UpdateGoods(request.Token.User_Id, stageDetails.ticketType, -stageDetails.ticketValue, provider);
 
             // check entry limits
             var limitDetail = CSVManager.DungeonLimits.FirstOrDefault(x => x.id == chapterDetails.limitId);
             if (limitDetail != null)
             {
-                var dungeonLimit = DungeonManager.GetDungeonLimit(request.Token.User_Id, chapterDetails.limitId, provider);
+                var dungeonLimit = await DungeonManager.GetDungeonLimit(request.Token.User_Id, chapterDetails.limitId, provider);
                 if (dungeonLimit != null)
                 {
                     if (dungeonLimit.EntryCount >= limitDetail.entries)
@@ -89,14 +89,14 @@ namespace CSPS.Handler
                     }
                 }
                 // consume dungeon entry
-                DungeonManager.UpdateDungeonLimitEntryCount(request.Token.User_Id, chapterDetails.limitId, provider);
+                await DungeonManager.UpdateDungeonLimitEntryCount(request.Token.User_Id, chapterDetails.limitId, provider);
             }
 
                 
 
             // get the best clear stats for this dungeon.
-            var clearDetails = DungeonManager.CreateNewDungeonAttempt(request.Token.User_Id, request.Data.Params.StageId, request.Data.Params.FriendUserId != 0, provider);
-            var progressDetails = DungeonManager.GetStageProgressInfo(clearDetails.DungeonUniqueKey, provider);
+            var clearDetails = await DungeonManager.CreateNewDungeonAttempt(request.Token.User_Id, request.Data.Params.StageId, request.Data.Params.FriendUserId != 0, provider);
+            var progressDetails = await DungeonManager.GetStageProgressInfo(clearDetails.DungeonUniqueKey, provider);
 
             var result = new StartDungeonResponse()
             {
@@ -114,7 +114,7 @@ namespace CSPS.Handler
                 }
             };
 
-            QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
+            await QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
                 conditionMode: QuestConstants.QUEST_CONDITION_ENTER_STAGE, conditionType: request.Data.Params.StageId
             );
 

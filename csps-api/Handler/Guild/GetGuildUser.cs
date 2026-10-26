@@ -8,13 +8,13 @@ namespace CSPS.Handler
 {
     public class GetGuildUser : GenericHandler<GetGuildUserRequest, GetGuildUserResponse>
     {
-        public override AbstractResponse<GetGuildUserResponse> HandleRequest(AbstractRequest<GetGuildUserRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<GetGuildUserResponse>> HandleRequest(AbstractRequest<GetGuildUserRequest> request, AbstractDataProvider provider)
         {
             var result = new GetGuildUserResponse();
 
-            var userDetails = UserManager.GetGameUserByUserID(request.Token.User_Id, provider);
-            var hiveDetails = UserManager.GetHiveUser(userDetails.HiveID, provider);
-            result.GuildUser = new GuildUserInfo(new(hiveDetails, userDetails), GuildManager.GetGuildInfoByUserID(userDetails.UserID, provider));
+            var userDetails = await UserManager.GetGameUserByUserID(request.Token.User_Id, provider);
+            var hiveDetails = await UserManager.GetHiveUser(userDetails.HiveID, provider);
+            result.GuildUser = new GuildUserInfo(new(hiveDetails, userDetails), await GuildManager.GetGuildInfoByUserID(userDetails.UserID, provider));
 
             return new()
             {

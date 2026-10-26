@@ -8,11 +8,11 @@ namespace CSPS.Handler
 {
     public class SetCharRepresentative : GenericHandler<SetCharRepresentativeRequest, SetCharRepresentativeResponse>
     {
-        public override AbstractResponse<SetCharRepresentativeResponse> HandleRequest(AbstractRequest<SetCharRepresentativeRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<SetCharRepresentativeResponse>> HandleRequest(AbstractRequest<SetCharRepresentativeRequest> request, AbstractDataProvider provider)
         {
             var result = new SetCharRepresentativeResponse();
 
-            var character = CharacterManager.GetCharacterByID(request.Data.Params.Uid, provider);
+            var character = await CharacterManager.GetCharacterByID(request.Data.Params.Uid, provider);
             if (character == null || character.OwnerID != request.Token.User_Id)
             {
                 return new()
@@ -22,10 +22,10 @@ namespace CSPS.Handler
                 };
             }
 
-            UserManager.UpdateRepresentativeID(request.Token.User_Id, request.Data.Params.Uid, provider);
+            await UserManager.UpdateRepresentativeID(request.Token.User_Id, request.Data.Params.Uid, provider);
 
-            var gameUser = UserManager.GetGameUserByUserID(request.Token.User_Id, provider);
-            result.UserData = new CombinedUserInfo(UserManager.GetHiveUser(gameUser.HiveID, provider), gameUser);
+            var gameUser = await UserManager.GetGameUserByUserID(request.Token.User_Id, provider);
+            result.UserData = new CombinedUserInfo(await UserManager.GetHiveUser(gameUser.HiveID, provider), gameUser);
 
             return new()
             {

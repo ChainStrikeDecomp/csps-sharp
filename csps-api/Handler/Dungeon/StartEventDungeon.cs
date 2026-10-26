@@ -8,7 +8,7 @@ namespace CSPS.Handler
 {
     public class StartEventDungeon : GenericHandler<StartEventDungeonRequest, StartEventDungeonResponse>
     {
-        public override AbstractResponse<StartEventDungeonResponse> HandleRequest(AbstractRequest<StartEventDungeonRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<StartEventDungeonResponse>> HandleRequest(AbstractRequest<StartEventDungeonRequest> request, AbstractDataProvider provider)
         {
             var result = new StartEventDungeonResponse();
 
@@ -22,7 +22,7 @@ namespace CSPS.Handler
             }
 
             // check character ownership
-            var playerCharacters = CharacterManager.GetCharacters(request.Token.User_Id, provider);
+            var playerCharacters = await CharacterManager.GetCharacters(request.Token.User_Id, provider);
             if (request.Data.Params.CharUidList.Any(x => !playerCharacters.Exists(y => y.UID == x)))
             {
                 return new()
@@ -48,7 +48,7 @@ namespace CSPS.Handler
             }
 
             // check entry limits
-            var dungeonLimit = DungeonManager.GetDungeonLimit(request.Token.User_Id, chapterDetails.limitId, provider);
+            var dungeonLimit = await DungeonManager.GetDungeonLimit(request.Token.User_Id, chapterDetails.limitId, provider);
             if (dungeonLimit != null)
             {
                 var limitDetail = CSVManager.DungeonLimits.FirstOrDefault(x => x.id == chapterDetails.limitId && x.purchaseCount == dungeonLimit.PurchaseCount);
@@ -72,10 +72,10 @@ namespace CSPS.Handler
             }
 
             // consume dungeon entry
-            DungeonManager.UpdateDungeonLimitEntryCount(request.Token.User_Id, chapterDetails.limitId, provider);
+            await DungeonManager.UpdateDungeonLimitEntryCount(request.Token.User_Id, chapterDetails.limitId, provider);
 
             // remove tickets to enter the dungeon.
-            var ticketCount = ItemManager.GetGoodsCountByType(request.Token.User_Id, stageDetails.ticketType, provider);
+            var ticketCount = await ItemManager.GetGoodsCountByType(request.Token.User_Id, stageDetails.ticketType, provider);
 
             if (ticketCount < stageDetails.ticketValue)
             {
@@ -85,11 +85,11 @@ namespace CSPS.Handler
                     ErrorMessage = $"You do not have enough tickets to access this dungeon ({ticketCount} / {stageDetails.ticketValue})."
                 };
             }
-            ItemManager.UpdateGoods(request.Token.User_Id, stageDetails.ticketType, -stageDetails.ticketValue, provider);
+            await ItemManager.UpdateGoods(request.Token.User_Id, stageDetails.ticketType, -stageDetails.ticketValue, provider);
 
             // get the best clear stats for this dungeon.
-            var clearDetails = DungeonManager.CreateNewDungeonAttempt(request.Token.User_Id, request.Data.Params.StageId, false, provider);
-            var progressDetails = DungeonManager.GetStageProgressInfo(clearDetails.DungeonUniqueKey, provider);
+            var clearDetails = await DungeonManager.CreateNewDungeonAttempt(request.Token.User_Id, request.Data.Params.StageId, false, provider);
+            var progressDetails = await DungeonManager.GetStageProgressInfo(clearDetails.DungeonUniqueKey, provider);
 
             result.DungeonStageInfo = new()
             {
@@ -104,7 +104,7 @@ namespace CSPS.Handler
                 EndTime = (int)progressDetails.EndTime
             };
 
-            QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
+            await QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
                 conditionMode: QuestConstants.QUEST_CONDITION_ENTER_STAGE, conditionType: request.Data.Params.StageId
             );
 

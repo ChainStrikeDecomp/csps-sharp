@@ -27,7 +27,7 @@ public class QuestData
         ALWAYS = 0
     }
 
-    public bool IsOpen(long userID, AbstractDataProvider provider)
+    public async Task<bool> IsOpen(long userID, AbstractDataProvider provider)
     {
         switch(unlockType)
         {
@@ -36,17 +36,17 @@ public class QuestData
                 return true;
             case UnlockType.CLEAR_STAGE:
                 if (unlockRequirement == 0) return true;
-                return DungeonManager.GetStageClearInfoByUserID(userID, unlockRequirement, provider) != null;
+                return await DungeonManager.GetStageClearInfoByUserID(userID, unlockRequirement, provider) != null;
             case UnlockType.CLEAR_PREV:
                 if (unlockRequirement == 0) return true;
-                var progress = QuestManager.GetQuestProgress(userID, unlockRequirement, provider);
+                var progress = await QuestManager.GetQuestProgress(userID, unlockRequirement, provider);
                 if (progress == null) return false;
                 var target = QuestManager.GetQuests(questID: progress.ID).FirstOrDefault();
                 if (target == null) return false;
                 return progress.Progress >= target.conditionValue;
             case UnlockType.PLAYER_LEVEL:
                 if (unlockRequirement == 0) return true;
-                return UserManager.GetGameUserByUserID(userID, provider).Level >= unlockRequirement;
+                return (await UserManager.GetGameUserByUserID(userID, provider)).Level >= unlockRequirement;
         }
     }
 }

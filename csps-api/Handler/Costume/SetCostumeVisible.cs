@@ -9,11 +9,11 @@ namespace CSPS.Handler
 {
     public class SetCostumeVisible : GenericHandler<SetCostumeVisibleRequest, SetCostumeVisibleResponse>
     {
-        public override AbstractResponse<SetCostumeVisibleResponse> HandleRequest(AbstractRequest<SetCostumeVisibleRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<SetCostumeVisibleResponse>> HandleRequest(AbstractRequest<SetCostumeVisibleRequest> request, AbstractDataProvider provider)
         {
             var result = new SetCostumeVisibleResponse();
 
-            var costumeData = EquipmentManager.GetCostumeByID(request.Data.Params.CostumeUid, provider);
+            var costumeData = await EquipmentManager.GetCostumeByID(request.Data.Params.CostumeUid, provider);
             if (costumeData == null || costumeData.OwnerID != request.Token.User_Id)
             {
                 return new()
@@ -32,7 +32,7 @@ namespace CSPS.Handler
                 };
             }
 
-            EquipmentManager.SetCostumeVisibleStatus(request.Data.Params.CostumeUid, request.Data.Params.VisibleType, provider);
+            await EquipmentManager.SetCostumeVisibleStatus(request.Data.Params.CostumeUid, request.Data.Params.VisibleType, provider);
             costumeData.Visible = request.Data.Params.VisibleType;
             result.CostumeObj = CharacterCostumeObj.FromCostumeInfo(costumeData);
 

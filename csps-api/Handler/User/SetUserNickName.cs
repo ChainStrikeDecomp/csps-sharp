@@ -8,7 +8,7 @@ namespace CSPS.Handler
 {
     public class SetUserNickName : GenericHandler<SetUserNickNameRequest, SetUserNickNameResponse>
     {
-        public override AbstractResponse<SetUserNickNameResponse> HandleRequest(AbstractRequest<SetUserNickNameRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<SetUserNickNameResponse>> HandleRequest(AbstractRequest<SetUserNickNameRequest> request, AbstractDataProvider provider)
         {
             if (string.IsNullOrEmpty(request.Data.Params.Nickname))
             {
@@ -19,7 +19,7 @@ namespace CSPS.Handler
                 };
             }
 
-            if (UserManager.IsNickNameInUse(request.Data.Params.Nickname, provider))
+            if (await UserManager.IsNickNameInUse(request.Data.Params.Nickname, provider))
             {
                 return new()
                 {
@@ -28,7 +28,7 @@ namespace CSPS.Handler
                 };
             }
 
-            UserManager.SetUserNickName(request.Token.User_Id, request.Data.Params.Nickname, provider);
+            await UserManager.SetUserNickName(request.Token.User_Id, request.Data.Params.Nickname, provider);
 
             return new()
             {

@@ -23,17 +23,17 @@ namespace CSPS.Manager
                 .Encode();
         }
 
-        public static ChatServerInfo GetChatServerInfo(string gameServerName, AbstractDataProvider provider)
+        public static async Task<ChatServerInfo> GetChatServerInfo(string gameServerName, AbstractDataProvider provider)
         {
-            var result = provider.ExecuteQuery<ChatServerInfo>($"SELECT * FROM chat_server WHERE server_name = {provider.Parameter}", gameServerName);
+            var result = await provider.ExecuteQuery<ChatServerInfo>($"SELECT * FROM chat_server WHERE server_name = {provider.Parameter}", gameServerName);
             if (result.Count != 1) throw new Exception($"Could not find a chat server for game server with name {gameServerName}");
             return result[0];
         }
 
-        public static List<HotTimeEventInfo> GetHotTimeEvents(AbstractDataProvider provider)
+        public static async Task<List<HotTimeEventInfo>> GetHotTimeEvents(AbstractDataProvider provider)
         {
             var timestamp = CSPSUtil.GetTimestamp();
-            var result = provider.ExecuteQuery<HotTimeEventInfo>($"SELECT * FROM server_hot_time_events WHERE start_time <= {provider.Parameter} AND end_time >= {provider.Parameter}", timestamp, timestamp);
+            var result = await provider.ExecuteQuery<HotTimeEventInfo>($"SELECT * FROM server_hot_time_events WHERE start_time <= {provider.Parameter} AND end_time >= {provider.Parameter}", timestamp, timestamp);
             return result;
         }
     }

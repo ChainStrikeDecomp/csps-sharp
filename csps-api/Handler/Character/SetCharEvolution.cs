@@ -11,12 +11,12 @@ namespace CSPS.Handler
 {
     public class SetCharEvolution : GenericHandler<SetCharEvolutionRequest, SetCharEvolutionResponse>
     {
-        public override AbstractResponse<SetCharEvolutionResponse> HandleRequest(AbstractRequest<SetCharEvolutionRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<SetCharEvolutionResponse>> HandleRequest(AbstractRequest<SetCharEvolutionRequest> request, AbstractDataProvider provider)
         {
             var result = new SetCharEvolutionResponse();
 
             // check the character is owned
-            var character = CharacterManager.GetCharacterByID(request.Data.Params.Uid, provider);
+            var character = await CharacterManager.GetCharacterByID(request.Data.Params.Uid, provider);
             if (character == null || character.OwnerID != request.Token.User_Id)
             {
                 return new()
@@ -60,7 +60,7 @@ namespace CSPS.Handler
             }
 
             // claim input items
-            var items = ItemManager.GetItemsByUserID(request.Token.User_Id, provider);
+            var items = await ItemManager.GetItemsByUserID(request.Token.User_Id, provider);
             foreach(var material in gradeData.evolutionCost)
             {
                 var ownedCount = items.Find(x => x.ItemId == material.materialType);
@@ -72,11 +72,11 @@ namespace CSPS.Handler
                         ErrorMessage = $"You do not own enough items to evolve this character ({(ownedCount != null ? ownedCount.Count : 0)} / {material.materialValue})."
                     };
                 }
-                ItemManager.UpdateItem(request.Token.User_Id, material.materialType, -material.materialValue, provider);
+                await ItemManager.UpdateItem(request.Token.User_Id, material.materialType, -material.materialValue, provider);
             }
 
             // claim gold
-            var goldOwned = ItemManager.GetTotalGoldCount(request.Token.User_Id, provider);
+            var goldOwned = await ItemManager.GetTotalGoldCount(request.Token.User_Id, provider);
             if (goldOwned < gradeData.evolutionGoldCost)
             {
                 return new()
@@ -85,13 +85,13 @@ namespace CSPS.Handler
                     ErrorMessage = $"You do not own enough gold to level up this character ({goldOwned} / {gradeData.evolutionGoldCost})."
                 };
             }
-            ItemManager.SubtractTotalGold(request.Token.User_Id, gradeData.evolutionGoldCost, provider);
+            await ItemManager.SubtractTotalGold(request.Token.User_Id, gradeData.evolutionGoldCost, provider);
 
             // update character evolution
             var nextTable = characterData.upgradeId;
-            CharacterManager.SetCharacterEvolved(request.Data.Params.Uid, nextTable, provider);
+            await CharacterManager.SetCharacterEvolved(request.Data.Params.Uid, nextTable, provider);
 
-            character = CharacterManager.GetCharacterByID(request.Data.Params.Uid, provider);
+            character = await CharacterManager.GetCharacterByID(request.Data.Params.Uid, provider);
             if (character == null || character.OwnerID != request.Token.User_Id)
             {
                 return new()
@@ -110,7 +110,7 @@ namespace CSPS.Handler
                 && x.transcendance == 0 
                 && x.awakened == 0
             );
-            var rewardData = UserManager.GrantReward(request.Token.User_Id, new() { value = 1, type = ItemConstants.GOODS_CHAR, output = flora.id }, provider);
+            var rewardData = await UserManager.GrantReward(request.Token.User_Id, new() { value = 1, type = ItemConstants.GOODS_CHAR, output = flora.id }, provider);
             if (rewardData == null)
             {
                 return new()
@@ -128,13 +128,13 @@ namespace CSPS.Handler
                 RewardItemObjList = rewardData
             };
 
-            QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
+            await QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
                 conditionMode: QuestConstants.QUEST_CONDITION_EVOLVE_GUARDIAN
             );
 
             if (characterData.currentGrade + 1 >= 6)
             {
-                CSPSUtil.MakeAcquire(request.Token.User_Id, CHAT_ACQUIRE_TYPE.CharEvolution, result.Char);
+                await CSPSUtil.MakeAcquire(request.Token.User_Id, CHAT_ACQUIRE_TYPE.CharEvolution, result.Char);
             }
 
             return new()

@@ -9,12 +9,12 @@ namespace CSPS.Handler
 {
     public class SetCharDisassemble : GenericHandler<SetCharDisassembleRequest, SetCharDisassembleResponse>
     {
-        public override AbstractResponse<SetCharDisassembleResponse> HandleRequest(AbstractRequest<SetCharDisassembleRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<SetCharDisassembleResponse>> HandleRequest(AbstractRequest<SetCharDisassembleRequest> request, AbstractDataProvider provider)
         {
             var result = new SetCharDisassembleResponse();
 
-            var playerData = UserManager.GetGameUserByUserID(request.Token.User_Id, provider);
-            var allCharacters = CharacterManager.GetCharacters(request.Token.User_Id, provider);
+            var playerData = await UserManager.GetGameUserByUserID(request.Token.User_Id, provider);
+            var allCharacters = await CharacterManager.GetCharacters(request.Token.User_Id, provider);
 
             var totalStones = 0;
             var totalGold = 0;
@@ -57,8 +57,8 @@ namespace CSPS.Handler
                     };
                 }
 
-                EquipmentManager.UnequipEquipment(request.Token.User_Id, targetCharacter.UID, provider);
-                CharacterManager.UnequipCharacterCostumes(request.Token.User_Id, targetCharacter.UID, provider);
+                await EquipmentManager.UnequipEquipment(request.Token.User_Id, targetCharacter.UID, provider);
+                await CharacterManager.UnequipCharacterCostumes(request.Token.User_Id, targetCharacter.UID, provider);
 
                 var characterData = CSVManager.Characters[targetCharacter.ID];
                 var characterGradeData = CSVManager.CharacterGrades
@@ -66,10 +66,10 @@ namespace CSPS.Handler
                 totalStones += characterData.conversionStones;
                 totalGold += characterGradeData.conversionGoldCost;
 
-                CharacterManager.RemoveCharacter(request.Token.User_Id, targetCharacter.UID, provider);
+                await CharacterManager.RemoveCharacter(request.Token.User_Id, targetCharacter.UID, provider);
             }
 
-            var ownedGold = ItemManager.GetTotalGoldCount(request.Token.User_Id, provider);
+            var ownedGold = await ItemManager.GetTotalGoldCount(request.Token.User_Id, provider);
             if (ownedGold < totalGold)
             {
                 return new()
@@ -79,8 +79,8 @@ namespace CSPS.Handler
                 };
             }
 
-            ItemManager.SubtractTotalGold(request.Token.User_Id, totalGold, provider);
-            ItemManager.UpdateGoods(request.Token.User_Id, ItemConstants.GOODS_SOUL_STONE, totalStones, provider);
+            await ItemManager.SubtractTotalGold(request.Token.User_Id, totalGold, provider);
+            await ItemManager.UpdateGoods(request.Token.User_Id, ItemConstants.GOODS_SOUL_STONE, totalStones, provider);
 
             return new()
             {

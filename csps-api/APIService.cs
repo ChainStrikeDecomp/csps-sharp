@@ -23,19 +23,26 @@ namespace CSPS
 {
     public class APIService
     {
-        public static Action<ChatNotify> SendAcquire = (_) => throw new Exception();
+        public static Func<ChatNotify, Task> SendAcquire = (_) => throw new Exception();
         private static HttpClient client = new HttpClient();
 
         public static async Task Main(string[] args)
         {
+            Dapper.DefaultTypeMap.MatchNamesWithUnderscores = true;
+
             // global configurations
             var provider = ChainStrikeConfigManager.InitializeProvider();
 
-            var _ = new ChainStrike(provider);
+            _ = new ChainStrike(provider);
+            await provider.StartUpgrade();
+            await Upgrader.UpgradeDatabase(provider);
             Console.WriteLine($"Initialized ChainStrike service using {provider.GetType().Name} provider.");
 
             var authenticationType = ChainStrikeConfigManager.InitializeConfiguration();
             Console.WriteLine($"Initialized authentication using {authenticationType} provider.");
+
+            // start background tasks
+            _ = Task.Run(ChainStrike.BackgroundTasks);
 
             // API service configuration
             var (address, port) = GetGameServerConfig();
@@ -43,9 +50,9 @@ namespace CSPS
             var api = Layout.Create()
                 .Add("/Game", GetGameCommLayout())
                 .Add("/Report", new ReportHandler())
-                .Add("/Bundles", GetBundleLayout());
+                .Add("/Bundles", await GetBundleLayout());
 
-            SendAcquire = (message) => SendAcquireRemote(message, provider);
+            SendAcquire = async (message) => await SendAcquireRemote(message, provider);
 
             Console.WriteLine($"Will launch API service on {address}:{port}");
             await Host.Create()
@@ -56,9 +63,9 @@ namespace CSPS
                 .RunAsync();
         }
 
-        private static void SendAcquireRemote(ChatNotify message, AbstractDataProvider provider)
+        private static async Task SendAcquireRemote(ChatNotify message, AbstractDataProvider provider)
         {
-            var config = provider.ExecuteQuery<ServerConfigItem>("SELECT * FROM server_config WHERE config_name = 'chat_web_url';").First();
+            var config = (await provider.ExecuteQuery<ServerConfigItem>("SELECT * FROM server_config WHERE config_name = 'chat_web_url';")).First();
             var gameUrl = config.ConfigValue;
 
             var token = AuthManager.CreateAdminToken();
@@ -70,9 +77,10 @@ namespace CSPS
             response.EnsureSuccessStatusCode();
         }
 
-        public static LayoutBuilder GetBundleLayout()
+        public static async Task<LayoutBuilder> GetBundleLayout()
         {
-            var patch = ChainStrikeConfigManager.Provider.ExecuteQuery<ServerPatch>("SELECT * FROM server_patch WHERE id IN (SELECT MAX(id) FROM server_patch);")[0].PatchVersion;
+            var result = await ChainStrikeConfigManager.Provider.ExecuteQuery<ServerPatch>("SELECT * FROM server_patch WHERE id IN (SELECT MAX(id) FROM server_patch);");
+            var patch = result[0].PatchVersion;
             return Layout.Create().Add(new BundleHandler(patch));
         }
 
@@ -155,7 +163,7 @@ namespace CSPS
             var endpointName = content["api_name"] as string;
             if (Enum.TryParse<RequestType>(endpointName, false, out var endpointType))
             {
-                resultContent = ChainStrike.Instance.MakeRequestLocal(endpointType, headerString, contentString, out errorCode);
+                (errorCode, resultContent) = await ChainStrike.Instance.MakeRequestLocal(endpointType, headerString, contentString);
             }
             else
             {

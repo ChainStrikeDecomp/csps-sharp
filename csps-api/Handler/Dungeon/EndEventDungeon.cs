@@ -9,7 +9,7 @@ namespace CSPS.Handler
 {
     public class EndEventDungeon : GenericHandler<EndEventDungeonRequest, EndEventDungeonResponse>
     {
-        public override AbstractResponse<EndEventDungeonResponse> HandleRequest(AbstractRequest<EndEventDungeonRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<EndEventDungeonResponse>> HandleRequest(AbstractRequest<EndEventDungeonRequest> request, AbstractDataProvider provider)
         {
             if (!CSVManager.DungeonStages.ContainsKey(request.Data.Params.StageId))
             {
@@ -21,7 +21,7 @@ namespace CSPS.Handler
             }
 
             // check character ownership
-            var playerCharacters = CharacterManager.GetCharacters(request.Token.User_Id, provider);
+            var playerCharacters = await CharacterManager.GetCharacters(request.Token.User_Id, provider);
             if (request.Data.Params.CharUidList.Any(x => !playerCharacters.Exists(y => y.UID == x)))
             {
                 return new()
@@ -46,9 +46,9 @@ namespace CSPS.Handler
                 UserLevel = 0
             };
 
-            var playerDetails = UserManager.GetGameUserByUserID(request.Token.User_Id, provider);
-            var dungeonDetails = DungeonManager.GetStageProgressInfo(request.Data.Params.DungeonUniqueKey, provider);
-            var clearDetails = DungeonManager.GetStageClearInfoByUserID(request.Token.User_Id, dungeonDetails.StageID, provider);
+            var playerDetails = await UserManager.GetGameUserByUserID(request.Token.User_Id, provider);
+            var dungeonDetails = await DungeonManager.GetStageProgressInfo(request.Data.Params.DungeonUniqueKey, provider);
+            var clearDetails = await DungeonManager.GetStageClearInfoByUserID(request.Token.User_Id, dungeonDetails.StageID, provider);
             // check this dungeon exists and is not ended.
             if (dungeonDetails.DungeonUniqueKey != request.Data.Params.DungeonUniqueKey || dungeonDetails.EndTime != 0 || dungeonDetails.StageID != request.Data.Params.StageId || clearDetails == null)
             {
@@ -68,16 +68,16 @@ namespace CSPS.Handler
             var isWin = true;
 
             // grant exp to characters which participated, based on win or lose
-            var boosted = UserManager.GetActiveBoosts(request.Token.User_Id, provider).Any(x => x.BoostType == 1);
+            var boosted = (await UserManager.GetActiveBoosts(request.Token.User_Id, provider)).Any(x => x.BoostType == 1);
             var characterExpGain = isWin ? stageDetails.winCharacterExp : stageDetails.loseCharacterExp;
             characterExpGain = characterExpGain / request.Data.Params.CharUidList.Count;
             foreach (var uid in request.Data.Params.CharUidList)
             {
-                var character = CSPSUtil.GrantCharacterExperience(uid, characterExpGain, boosted, provider);
+                var character = await CSPSUtil.GrantCharacterExperience(uid, characterExpGain, boosted, provider);
                 result.StageCharList.Add(character);
             }
 
-            var totalLuck = CSPSUtil.GetLuckBonus(request.Token.User_Id, provider);
+            var totalLuck = await CSPSUtil.GetLuckBonus(request.Token.User_Id, provider);
 
             // grant the base gold amount
             var goldReward = isWin ? stageDetails.winGold : stageDetails.loseGold;
@@ -96,7 +96,7 @@ namespace CSPS.Handler
                     }
                 }
             });
-            ItemManager.UpdateGoods(request.Token.User_Id, ItemConstants.GOODS_GOLD, goldReward, provider);
+            await ItemManager.UpdateGoods(request.Token.User_Id, ItemConstants.GOODS_GOLD, goldReward, provider);
 
             // grant moonstones/tickets based on win and random chance
             if (isWin && stageDetails.winMoonstones != 0)
@@ -106,7 +106,7 @@ namespace CSPS.Handler
                 if (nextReward.value != 0)
                 {
                     var tempReward = nextReward.WithLuck(totalLuck);
-                    var rewardData = UserManager.GrantReward(request.Token.User_Id, tempReward, provider);
+                    var rewardData = await UserManager.GrantReward(request.Token.User_Id, tempReward, provider);
                     if (rewardData != null)
                         result.RewardItemList.Add(new()
                         {
@@ -126,7 +126,7 @@ namespace CSPS.Handler
                 if (nextReward.value != 0)
                 {
                     var tempReward = nextReward.WithLuck(totalLuck);
-                    var rewardData = UserManager.GrantReward(request.Token.User_Id, tempReward, provider);
+                    var rewardData = await UserManager.GrantReward(request.Token.User_Id, tempReward, provider);
                     if (rewardData != null)
                         result.RewardItemList.Add(new()
                         {
@@ -160,16 +160,16 @@ namespace CSPS.Handler
                 playerDetails.Exp -= userExperienceDetails.nextLevelExp;
                 playerDetails.Level += 1;
 
-                QuestManager.SetQuestProgressWithType(request.Token.User_Id, 1, provider,
+                await QuestManager.SetQuestProgressWithType(request.Token.User_Id, 1, provider,
                     conditionMode: QuestConstants.QUEST_CONDITION_USER_LEVEL, conditionType: playerDetails.Level
                 );
 
                 userExperienceDetails = CSVManager.UserLevels[playerDetails.Level];
-                UserManager.AddTickets(request.Token.User_Id, userExperienceDetails.maxPveTickets, userExperienceDetails.maxPvpTickets, provider);
+                await UserManager.AddTickets(request.Token.User_Id, userExperienceDetails.maxPveTickets, userExperienceDetails.maxPvpTickets, provider);
             }
 
             // update
-            UserManager.SetExperience(request.Token.User_Id, playerDetails.Level, playerDetails.Exp, provider);
+            await UserManager.SetExperience(request.Token.User_Id, playerDetails.Level, playerDetails.Exp, provider);
 
             result.UserLevel = playerDetails.Level;
             result.UserExp = playerDetails.Exp;
@@ -183,7 +183,7 @@ namespace CSPS.Handler
                 if (nextReward.value != 0)
                 {
                     var tempReward = nextReward.WithLuck(totalLuck);
-                    var rewardData = UserManager.GrantReward(request.Token.User_Id, tempReward, provider);
+                    var rewardData = await UserManager.GrantReward(request.Token.User_Id, tempReward, provider);
                     if (rewardData == null)
                     {
                         return new()
@@ -209,7 +209,7 @@ namespace CSPS.Handler
                 if (nextReward.value != 0)
                 {
                     var tempReward = nextReward.WithLuck(totalLuck);
-                    var rewardData = UserManager.GrantReward(request.Token.User_Id, tempReward, provider);
+                    var rewardData = await UserManager.GrantReward(request.Token.User_Id, tempReward, provider);
                     if (rewardData == null)
                     {
                         return new()
@@ -235,7 +235,7 @@ namespace CSPS.Handler
                 if (nextReward.value != 0)
                 {
                     var tempReward = nextReward.WithLuck(totalLuck);
-                    var rewardData = UserManager.GrantReward(request.Token.User_Id, tempReward, provider);
+                    var rewardData = await UserManager.GrantReward(request.Token.User_Id, tempReward, provider);
                     if (rewardData == null)
                     {
                         return new()
@@ -265,7 +265,7 @@ namespace CSPS.Handler
                 if (nextReward.value != 0)
                 {
                     var tempReward = nextReward.WithLuck(totalLuck);
-                    var rewardData = UserManager.GrantReward(request.Token.User_Id, tempReward, provider);
+                    var rewardData = await UserManager.GrantReward(request.Token.User_Id, tempReward, provider);
                     if (rewardData == null)
                     {
                         return new()
@@ -291,7 +291,7 @@ namespace CSPS.Handler
                 if (nextReward.value != 0)
                 {
                     var tempReward = nextReward.WithLuck(totalLuck);
-                    var rewardData = UserManager.GrantReward(request.Token.User_Id, tempReward, provider);
+                    var rewardData = await UserManager.GrantReward(request.Token.User_Id, tempReward, provider);
                     if (rewardData == null)
                     {
                         return new()
@@ -320,20 +320,20 @@ namespace CSPS.Handler
             var bestClearTime = Math.Min(clearTime, clearDetails.BestClearTime);
             if (clearDetails.BestClearTime == 0) bestClearTime = clearTime;
 
-            DungeonManager.CompleteDungeon(request.Data.Params.DungeonUniqueKey, turnCount, Math.Max(result.DungeonClearRank, clearDetails.ClearRank), (int)bestClearTime, provider);
+            await DungeonManager.CompleteDungeon(request.Data.Params.DungeonUniqueKey, turnCount, Math.Max(result.DungeonClearRank, clearDetails.ClearRank), (int)bestClearTime, provider);
 
             // refetch clear and progress details
-            dungeonDetails = DungeonManager.GetStageProgressInfo(request.Data.Params.DungeonUniqueKey, provider);
-            clearDetails = DungeonManager.GetStageClearInfoByUserID(request.Token.User_Id, dungeonDetails.StageID, provider);
+            dungeonDetails = await DungeonManager.GetStageProgressInfo(request.Data.Params.DungeonUniqueKey, provider);
+            clearDetails = await DungeonManager.GetStageClearInfoByUserID(request.Token.User_Id, dungeonDetails.StageID, provider);
 
-            var dungeonLimits = DungeonManager.GetDungeonLimitsByUserID(request.Token.User_Id, provider);
+            var dungeonLimits = await DungeonManager.GetDungeonLimitsByUserID(request.Token.User_Id, provider);
             if (dungeonLimits.Any(x => x.LimitID == chapterDetails.limitId))
             {
                 var limit = dungeonLimits.First(x => x.LimitID == chapterDetails.limitId);
                 result.DungeonEnterLimitLogObj = DungeonEnterLimitLogObj.FromInfo(limit);
             }
 
-            var serverEventsList = ServiceManager.GetHotTimeEvents(provider);
+            var serverEventsList = await ServiceManager.GetHotTimeEvents(provider);
             foreach (var timedEvent in serverEventsList)
             {
                 result.GmsHotTimeEventList.Add(new()
@@ -360,11 +360,11 @@ namespace CSPS.Handler
             };
 
             // achievements
-            QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
+            await QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
                 conditionMode: QuestConstants.QUEST_CONDITION_CLEAR_STAGE, conditionType: request.Data.Params.StageId, includeEmptyType: true
             );
 
-            QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
+            await QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
                 conditionMode: QuestConstants.QUEST_CONDITION_CLEAR_CHAPTER_TYPE, conditionType: chapterDetails.type
             );
 

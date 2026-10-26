@@ -10,11 +10,11 @@ namespace CSPS.Handler
 {
     public class MagicShopBuy : GenericHandler<MagicShopBuyRequest, MagicShopBuyResponse>
     {
-        public override AbstractResponse<MagicShopBuyResponse> HandleRequest(AbstractRequest<MagicShopBuyRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<MagicShopBuyResponse>> HandleRequest(AbstractRequest<MagicShopBuyRequest> request, AbstractDataProvider provider)
         {
             var result = new MagicShopBuyResponse();
 
-            var slot = UserManager.GetMagicShopSlot(request.Token.User_Id, request.Data.Params.SlotNum - 1, provider);
+            var slot = await UserManager.GetMagicShopSlot(request.Token.User_Id, request.Data.Params.SlotNum - 1, provider);
             if (slot == null)
             {
                 return new()
@@ -33,13 +33,13 @@ namespace CSPS.Handler
                 };
             }
 
-            var equipmentDetail = UserManager.GetMagicShopEquipment(request.Token.User_Id, provider);
+            var equipmentDetail = await UserManager.GetMagicShopEquipment(request.Token.User_Id, provider);
             var slotObj = MagicShopSlotObj.FromInfo(slot, equipmentDetail);
 
             switch (slotObj.GoodsType)
             {
                 case ItemConstants.GOODS_ELYON:
-                    var totalMoonstones = ItemManager.GetTotalElyonCount(request.Token.User_Id, provider);
+                    var totalMoonstones = await ItemManager.GetTotalElyonCount(request.Token.User_Id, provider);
                     if (totalMoonstones < slotObj.GoodsPrice)
                     {
                         return new()
@@ -48,10 +48,10 @@ namespace CSPS.Handler
                             ErrorMessage = $"Not enough moonstones for shop slot purchase ({totalMoonstones} / {slotObj.GoodsPrice})."
                         };
                     }
-                    ItemManager.SubtractTotalElyon(request.Token.User_Id, slotObj.GoodsPrice, provider);
+                    await ItemManager.SubtractTotalElyon(request.Token.User_Id, slotObj.GoodsPrice, provider);
                     break;
                 case ItemConstants.GOODS_GOLD:
-                    var totalGold = ItemManager.GetTotalGoldCount(request.Token.User_Id, provider);
+                    var totalGold = await ItemManager.GetTotalGoldCount(request.Token.User_Id, provider);
                     if (totalGold < slotObj.GoodsPrice)
                     {
                         return new()
@@ -60,7 +60,7 @@ namespace CSPS.Handler
                             ErrorMessage = $"Not enough gold for shop slot purchase ({totalGold} / {slotObj.GoodsPrice})."
                         };
                     }
-                    ItemManager.SubtractTotalGold(request.Token.User_Id, slotObj.GoodsPrice, provider);
+                    await ItemManager.SubtractTotalGold(request.Token.User_Id, slotObj.GoodsPrice, provider);
                     break;
                 default:
                     return new()
@@ -80,7 +80,7 @@ namespace CSPS.Handler
                         ErrorMessage = "Equipment data was invalid during purchase."
                     };
                 }
-                var reward = UserManager.GrantShopEquipment(request.Token.User_Id, slotObj.Equipment, provider);
+                var reward = await UserManager.GrantShopEquipment(request.Token.User_Id, slotObj.Equipment, provider);
                 if (reward != null)
                 {
                     result.RewardItem = new()
@@ -95,7 +95,7 @@ namespace CSPS.Handler
             }
             else
             {
-                var reward = UserManager.GrantReward(request.Token.User_Id, new() { type = slot.RewardType, output = slot.RewardID, value = slot.RewardValue }, provider);
+                var reward = await UserManager.GrantReward(request.Token.User_Id, new() { type = slot.RewardType, output = slot.RewardID, value = slot.RewardValue }, provider);
                 if (reward != null)
                 {
                     result.RewardItem = new()
@@ -109,8 +109,8 @@ namespace CSPS.Handler
                 }
             }
 
-            UserManager.SetMagicShopSlotPurchased(request.Token.User_Id, request.Data.Params.SlotNum - 1, provider);
-            result.MagicShopSlot = MagicShopSlotObj.FromInfo(UserManager.GetMagicShopSlot(request.Token.User_Id, request.Data.Params.SlotNum - 1, provider), new());
+            await UserManager.SetMagicShopSlotPurchased(request.Token.User_Id, request.Data.Params.SlotNum - 1, provider);
+            result.MagicShopSlot = MagicShopSlotObj.FromInfo(await UserManager.GetMagicShopSlot(request.Token.User_Id, request.Data.Params.SlotNum - 1, provider), new());
 
             return new()
             {

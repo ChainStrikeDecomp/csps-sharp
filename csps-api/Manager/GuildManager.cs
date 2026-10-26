@@ -5,9 +5,9 @@ namespace CSPS.Manager
 {
     public class GuildManager
     {
-        public static GuildInfo GetGuildInfoByUserID(long userID, AbstractDataProvider provider)
+        public static async Task<GuildInfo> GetGuildInfoByUserID(long userID, AbstractDataProvider provider)
         {
-            var guild = provider.ExecuteQuery<GuildInfo>($@"
+            var guild = await provider.ExecuteQuery<GuildInfo>($@"
                 SELECT g.guild_grade, g.battle_score, g.guild_uid, g.guild_withdraw_reservation, g.guild_withdraw_time
                 FROM guilds g
                 INNER JOIN guild_users gu
@@ -21,9 +21,9 @@ namespace CSPS.Manager
             return guild[0];
         }
 
-        public static GuildMembershipInfo GetGuildMemberInfo(long userID, AbstractDataProvider provider)
+        public static async Task<GuildMembershipInfo> GetGuildMemberInfo(long userID, AbstractDataProvider provider)
         {
-            var guild = provider.ExecuteQuery<GuildMembershipInfo>($"SELECT * FROM guild_users WHERE user_id = {provider.Parameter}", userID);
+            var guild = await provider.ExecuteQuery<GuildMembershipInfo>($"SELECT * FROM guild_users WHERE user_id = {provider.Parameter}", userID);
             if (guild.Count == 0)
             {
                 return new() { UserId = userID };
@@ -31,7 +31,7 @@ namespace CSPS.Manager
             return guild[0];
         }
 
-        public static int GetPendingGuildRequestCount(long userID, AbstractDataProvider provider)
+        public static async Task<int> GetPendingGuildRequestCount(long userID, AbstractDataProvider provider)
         {
             // TODO: don't currently know if this is user's pending requests to join, or pending requests on a guild the user is an owner of!
             return 0;

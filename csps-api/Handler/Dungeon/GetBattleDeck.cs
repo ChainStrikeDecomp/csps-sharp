@@ -10,17 +10,17 @@ namespace CSPS.Handler
 {
     public class GetBattleDeck : GenericHandler<GetBattleDeckRequest, GetBattleDeckResponse>
     {
-        public override AbstractResponse<GetBattleDeckResponse> HandleRequest(AbstractRequest<GetBattleDeckRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<GetBattleDeckResponse>> HandleRequest(AbstractRequest<GetBattleDeckRequest> request, AbstractDataProvider provider)
         {
             var result = new GetBattleDeckResponse();
 
             var targetUser = request.Data.Params.UserID == 0 ? request.Token.User_Id : request.Data.Params.UserID;
-            var decks = BattleManager.GetDefenseBattleDeck(targetUser, provider);
+            var decks = await BattleManager.GetDefenseBattleDeck(targetUser, provider);
             result.DeckList = new();
 
             if (decks != null)
             {
-                var placements = BattleManager.GetBattlePlacements(targetUser, decks.DeckID, provider);
+                var placements = await BattleManager.GetBattlePlacements(targetUser, decks.DeckID, provider);
                 result.DeckList = BattleDeckObj.FromInfo(placements);
             }
 

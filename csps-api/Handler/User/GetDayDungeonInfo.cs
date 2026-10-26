@@ -9,11 +9,11 @@ namespace CSPS.Handler
 {
     public class GetDayDungeonInfo : GenericHandler<GetDayDungeonInfoRequest, GetDayDungeonInfoResponse>
     {
-        public override AbstractResponse<GetDayDungeonInfoResponse> HandleRequest(AbstractRequest<GetDayDungeonInfoRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<GetDayDungeonInfoResponse>> HandleRequest(AbstractRequest<GetDayDungeonInfoRequest> request, AbstractDataProvider provider)
         {
             var result = new GetDayDungeonInfoResponse();
 
-            var dungeonDetail = DungeonManager.GetDailyDungeonDetail(request.Token.User_Id, provider);
+            var dungeonDetail = await DungeonManager.GetDailyDungeonDetail(request.Token.User_Id, provider);
             if (dungeonDetail == null)
             {
                 dungeonDetail = new()

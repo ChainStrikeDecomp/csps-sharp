@@ -34,6 +34,7 @@ namespace CSPS.Data.Game
         public int StatType { get; set; } = 0;
         public int ExpeditionState { get; set; } = 0;
         public int UltimateTranscendenceLevel { get; set; } = 0;
+        public List<int> ChainSkillLevelList { get; set; } = [];
         public int GetApiCode { get; set; } = 1;
         public long InsertTime { get; set; }
     }

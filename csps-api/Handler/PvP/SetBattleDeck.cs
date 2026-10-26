@@ -8,16 +8,16 @@ namespace CSPS.Handler
 {
     public class SetBattleDeck : GenericHandler<SetBattleDeckRequest, SetBattleDeckResponse>
     {
-        public override AbstractResponse<SetBattleDeckResponse> HandleRequest(AbstractRequest<SetBattleDeckRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<SetBattleDeckResponse>> HandleRequest(AbstractRequest<SetBattleDeckRequest> request, AbstractDataProvider provider)
         {
             var result = new SetBattleDeckResponse();
 
             // this is specifically for PvP DEFENSE.
-            BattleManager.ResetDefenseBattleDeck(request.Token.User_Id, provider);
+            await BattleManager.ResetDefenseBattleDeck(request.Token.User_Id, provider);
 
             foreach(var placement in request.Data.Params.DeckList)
             {
-                BattleManager.AddDefensePlacement(request.Token.User_Id, new BattleDeckPlacementInfo()
+                await BattleManager.AddDefensePlacement(request.Token.User_Id, new BattleDeckPlacementInfo()
                 {
                     CharacterID = placement.UID,
                     CharacterType = (EPvPCharacterType)placement.Type,

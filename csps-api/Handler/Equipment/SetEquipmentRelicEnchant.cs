@@ -10,12 +10,12 @@ namespace CSPS.Handler
 {
     public class SetEquipmentRelicEnchant : GenericHandler<SetEquipmentRelicEnchantRequest, SetEquipmentRelicEnchantResponse>
     {
-        public override AbstractResponse<SetEquipmentRelicEnchantResponse> HandleRequest(AbstractRequest<SetEquipmentRelicEnchantRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<SetEquipmentRelicEnchantResponse>> HandleRequest(AbstractRequest<SetEquipmentRelicEnchantRequest> request, AbstractDataProvider provider)
         {
             var result = new SetEquipmentRelicEnchantResponse();
 
-            var relicDetail = EquipmentManager.GetEquipmentByID(request.Data.Params.RelicUid, provider);
-            var relicProperties = EquipmentManager.GetEquipmentSubPropertiesByEquipmentUID(request.Data.Params.RelicUid, provider);
+            var relicDetail = await EquipmentManager.GetEquipmentByID(request.Data.Params.RelicUid, provider);
+            var relicProperties = await EquipmentManager.GetEquipmentSubPropertiesByEquipmentUID(request.Data.Params.RelicUid, provider);
             if (relicDetail.OwnerID != request.Token.User_Id)
             {
                 return new()
@@ -39,7 +39,7 @@ namespace CSPS.Handler
             var equipmentGradeData = CSVManager.EquipmentGrades[(relicDetail.Grade, relicDetail.Level)];
 
             // claim input items
-            var items = ItemManager.GetItemsByUserID(request.Token.User_Id, provider);
+            var items = await ItemManager.GetItemsByUserID(request.Token.User_Id, provider);
 
             if (relicData.coreMaterial.materialType != 0)
             {
@@ -53,7 +53,7 @@ namespace CSPS.Handler
                         ErrorMessage = $"You do not own enough items to craft this item ({(ownedCount != null ? ownedCount.Count : 0)} / {materialCost})."
                     };
                 }
-                ItemManager.UpdateItem(request.Token.User_Id, relicData.coreMaterial.materialType, -materialCost, provider);
+                await ItemManager.UpdateItem(request.Token.User_Id, relicData.coreMaterial.materialType, -materialCost, provider);
             }
 
             if (relicData.additionalMaterial.materialType != 0)
@@ -68,10 +68,10 @@ namespace CSPS.Handler
                         ErrorMessage = $"You do not own enough items to craft this item ({(ownedCount != null ? ownedCount.Count : 0)} / {materialCost})."
                     };
                 }
-                ItemManager.UpdateItem(request.Token.User_Id, relicData.additionalMaterial.materialType, -materialCost, provider);
+                await ItemManager.UpdateItem(request.Token.User_Id, relicData.additionalMaterial.materialType, -materialCost, provider);
             }
 
-            var ownedGold = ItemManager.GetTotalGoldCount(request.Token.User_Id, provider);
+            var ownedGold = await ItemManager.GetTotalGoldCount(request.Token.User_Id, provider);
             if (ownedGold < equipmentGradeData.enchantCost)
             {
                 return new()
@@ -80,30 +80,30 @@ namespace CSPS.Handler
                     ErrorMessage = $"You do not own enough gold to power-up this relic ({ownedGold} / {equipmentGradeData.enchantCost})."
                 };
             }
-            ItemManager.SubtractTotalGold(request.Token.User_Id, equipmentGradeData.enchantCost, provider);
+            await ItemManager.SubtractTotalGold(request.Token.User_Id, equipmentGradeData.enchantCost, provider);
 
             // add or powerup substat
             if (relicProperties.Count > (relicDetail.Level + 1))
             {
-                EquipmentManager.BoostEquipmentSubProperty(request.Data.Params.RelicUid, Random.Shared.Next(0, relicDetail.Level + 2), equipmentData.PropertyOptions, provider);
+                await EquipmentManager.BoostEquipmentSubProperty(request.Data.Params.RelicUid, Random.Shared.Next(0, relicDetail.Level + 2), equipmentData.PropertyOptions, provider);
             }
             else
             {
-                EquipmentManager.CreateEquipmentSubProperty(request.Data.Params.RelicUid, relicDetail.Level + 2, equipmentData.PropertyOptions, provider);
+                await EquipmentManager.CreateEquipmentSubProperty(request.Data.Params.RelicUid, relicDetail.Level + 2, equipmentData.PropertyOptions, provider);
             }
 
-            EquipmentManager.SetEquipmentLevel(request.Data.Params.RelicUid, relicDetail.Level + 1, 0, provider);
+            await EquipmentManager.SetEquipmentLevel(request.Data.Params.RelicUid, relicDetail.Level + 1, 0, provider);
 
-            relicDetail = EquipmentManager.GetEquipmentByID(request.Data.Params.RelicUid, provider);
-            relicDetail.SetSubProperties(EquipmentManager.GetEquipmentSubPropertiesByEquipmentUID(request.Data.Params.RelicUid, provider));
+            relicDetail = await EquipmentManager.GetEquipmentByID(request.Data.Params.RelicUid, provider);
+            relicDetail.SetSubProperties(await EquipmentManager.GetEquipmentSubPropertiesByEquipmentUID(request.Data.Params.RelicUid, provider));
             result.EquipmentObj = relicDetail;
 
-            QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
+            await QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
                 conditionMode: QuestConstants.QUEST_CONDITION_TRANSCEND_RELIC
             );
 
             if (result.EquipmentObj.Level == 3)
-                CSPSUtil.MakeAcquire(request.Token.User_Id, CHAT_ACQUIRE_TYPE.RelicTranscend, result.EquipmentObj);
+                await CSPSUtil.MakeAcquire(request.Token.User_Id, CHAT_ACQUIRE_TYPE.RelicTranscend, result.EquipmentObj);
 
             return new()
             {

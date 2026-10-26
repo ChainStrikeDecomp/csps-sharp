@@ -10,7 +10,7 @@ namespace CSPS.Handler
 {
     public class SetFloraAwaken : GenericHandler<SetFloraAwakenRequest, SetFloraAwakenResponse>
     {
-        public override AbstractResponse<SetFloraAwakenResponse> HandleRequest(AbstractRequest<SetFloraAwakenRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<SetFloraAwakenResponse>> HandleRequest(AbstractRequest<SetFloraAwakenRequest> request, AbstractDataProvider provider)
         {
             var result = new SetFloraAwakenResponse();
             result.CharArray = new();
@@ -18,7 +18,7 @@ namespace CSPS.Handler
             // iterate through each character provided as input.
             var totalGoldRequired = 0;
             var totalMaterialsRequired = new Dictionary<int, int>();
-            var characters = CharacterManager.GetCharacters(request.Token.User_Id, provider);
+            var characters = await CharacterManager.GetCharacters(request.Token.User_Id, provider);
             foreach (var characterID in request.Data.Params.UidArray)
             {
                 var character = characters.First(x => x.UID == characterID);
@@ -68,9 +68,9 @@ namespace CSPS.Handler
 
                 // update character awakening state
                 var nextTable = characterData.upgradeId;
-                CharacterManager.SetCharacterAwakened(characterID, nextTable, provider);
+                await CharacterManager.SetCharacterAwakened(characterID, nextTable, provider);
 
-                character = CharacterManager.GetCharacterByID(characterID, provider);
+                character = await CharacterManager.GetCharacterByID(characterID, provider);
                 if (character == null || character.OwnerID != request.Token.User_Id)
                 {
                     return new()
@@ -83,7 +83,7 @@ namespace CSPS.Handler
                 result.CharArray.Add(RequestExtension.CharacterObjFromCharacterInfo(character));
             }
 
-            var items = ItemManager.GetItemsByUserID(request.Token.User_Id, provider);
+            var items = await ItemManager.GetItemsByUserID(request.Token.User_Id, provider);
             foreach (var material in totalMaterialsRequired)
             {
                 var ownedCount = items.Find(x => x.ItemId == material.Key);
@@ -95,10 +95,10 @@ namespace CSPS.Handler
                         ErrorMessage = $"You do not own enough items to awaken this character ({(ownedCount != null ? ownedCount.Count : 0)} / {material.Value})."
                     };
                 }
-                ItemManager.UpdateItem(request.Token.User_Id, material.Key, -material.Value, provider);
+                await ItemManager.UpdateItem(request.Token.User_Id, material.Key, -material.Value, provider);
             }
 
-            var goldOwned = ItemManager.GetTotalGoldCount(request.Token.User_Id, provider);
+            var goldOwned = await ItemManager.GetTotalGoldCount(request.Token.User_Id, provider);
             if (goldOwned < totalGoldRequired)
             {
                 return new()
@@ -107,10 +107,10 @@ namespace CSPS.Handler
                     ErrorMessage = $"You do not own enough gold to awaken this character ({goldOwned} / {totalGoldRequired})."
                 };
             }
-            ItemManager.SubtractTotalGold(request.Token.User_Id, totalGoldRequired, provider);
+            await ItemManager.SubtractTotalGold(request.Token.User_Id, totalGoldRequired, provider);
 
-            var gameUser = UserManager.GetGameUserByUserID(request.Token.User_Id, provider);
-            result.UserInfo = new CombinedUserInfo(UserManager.GetHiveUser(gameUser.HiveID, provider), gameUser);
+            var gameUser = await UserManager.GetGameUserByUserID(request.Token.User_Id, provider);
+            result.UserInfo = new CombinedUserInfo(await UserManager.GetHiveUser(gameUser.HiveID, provider), gameUser);
 
             return new()
             {

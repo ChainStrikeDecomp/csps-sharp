@@ -8,10 +8,10 @@ namespace CSPS.Handler
 {
     public class GetMailBoxList : GenericHandler<GetMailBoxListRequest, GetMailBoxListResponse>
     {
-        public override AbstractResponse<GetMailBoxListResponse> HandleRequest(AbstractRequest<GetMailBoxListRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<GetMailBoxListResponse>> HandleRequest(AbstractRequest<GetMailBoxListRequest> request, AbstractDataProvider provider)
         {
             var result = new GetMailBoxListResponse();
-            result.MailBoxList = CSPSUtil.GetMailList(request.Token.User_Id, provider);
+            result.MailBoxList = await CSPSUtil.GetMailList(request.Token.User_Id, provider);
 
             return new()
             {

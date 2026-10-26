@@ -10,15 +10,15 @@ namespace CSPS.Handler
 {
     public class SetCharTranscendence : GenericHandler<SetCharTranscendenceRequest, SetCharTranscendenceResponse>
     {
-        public override AbstractResponse<SetCharTranscendenceResponse> HandleRequest(AbstractRequest<SetCharTranscendenceRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<SetCharTranscendenceResponse>> HandleRequest(AbstractRequest<SetCharTranscendenceRequest> request, AbstractDataProvider provider)
         {
             var result = new SetCharTranscendenceResponse();
 
-            var playerData = UserManager.GetGameUserByUserID(request.Token.User_Id, provider);
-            var allCharacters = CharacterManager.GetCharacters(request.Token.User_Id, provider);
+            var playerData = await UserManager.GetGameUserByUserID(request.Token.User_Id, provider);
+            var allCharacters = await CharacterManager.GetCharacters(request.Token.User_Id, provider);
 
             // check the character is owned
-            var character = CharacterManager.GetCharacterByID(request.Data.Params.CharUid, provider);
+            var character = await CharacterManager.GetCharacterByID(request.Data.Params.CharUid, provider);
             if (character == null || character.OwnerID != request.Token.User_Id)
             {
                 return new()
@@ -109,8 +109,8 @@ namespace CSPS.Handler
                     };
                 }
 
-                EquipmentManager.UnequipEquipment(request.Token.User_Id, targetCharacter.UID, provider);
-                CharacterManager.UnequipCharacterCostumes(request.Token.User_Id, targetCharacter.UID, provider);
+                await EquipmentManager.UnequipEquipment(request.Token.User_Id, targetCharacter.UID, provider);
+                await CharacterManager.UnequipCharacterCostumes(request.Token.User_Id, targetCharacter.UID, provider);
 
                 // input characters must be EITHER Moria or a matching 6-star guardian.
                 // (for Legend characters we need Legend Moria or matching Legend guardian?)
@@ -144,11 +144,11 @@ namespace CSPS.Handler
                     }
                 }
                 
-                CharacterManager.RemoveCharacter(request.Token.User_Id, targetCharacter.UID, provider);
+                await CharacterManager.RemoveCharacter(request.Token.User_Id, targetCharacter.UID, provider);
             }
 
             // claim input items
-            var items = ItemManager.GetItemsByUserID(request.Token.User_Id, provider);
+            var items = await ItemManager.GetItemsByUserID(request.Token.User_Id, provider);
             if (characterGradeData.transcendCost.materialType != 0)
             {
                 var ownedCount = items.Find(x => x.ItemId == characterGradeData.transcendCost.materialType);
@@ -160,13 +160,13 @@ namespace CSPS.Handler
                         ErrorMessage = $"You do not own enough items to transcend this character ({(ownedCount != null ? ownedCount.Count : 0)} / {characterGradeData.transcendCost.materialValue})."
                     };
                 }
-                ItemManager.UpdateItem(request.Token.User_Id, characterGradeData.transcendCost.materialType, -characterGradeData.transcendCost.materialValue, provider);
+                await ItemManager.UpdateItem(request.Token.User_Id, characterGradeData.transcendCost.materialType, -characterGradeData.transcendCost.materialValue, provider);
             }
 
             // claim souls for legend transcend
             if (characterData.legendType != 0 && characterGradeData.legendTranscendSoulCost != 0)
             {
-                var ownedCount = ItemManager.GetGoodsCountByType(request.Token.User_Id, ItemConstants.GOODS_SOUL_STONE, provider);
+                var ownedCount = await ItemManager.GetGoodsCountByType(request.Token.User_Id, ItemConstants.GOODS_SOUL_STONE, provider);
                 if (ownedCount < characterGradeData.legendTranscendSoulCost)
                 {
                     return new()
@@ -175,11 +175,11 @@ namespace CSPS.Handler
                         ErrorMessage = $"You do not own enough items to transcend this character ({ownedCount} / {characterGradeData.legendTranscendSoulCost})."
                     };
                 }
-                ItemManager.UpdateGoods(request.Token.User_Id, ItemConstants.GOODS_SOUL_STONE, -1 * characterGradeData.legendTranscendSoulCost, provider);
+                await ItemManager.UpdateGoods(request.Token.User_Id, ItemConstants.GOODS_SOUL_STONE, -1 * characterGradeData.legendTranscendSoulCost, provider);
             }
 
             // claim gold
-            var goldOwned = ItemManager.GetTotalGoldCount(request.Token.User_Id, provider);
+            var goldOwned = await ItemManager.GetTotalGoldCount(request.Token.User_Id, provider);
             if (goldOwned < characterGradeData.transcendGoldCost)
             {
                 return new()
@@ -188,13 +188,13 @@ namespace CSPS.Handler
                     ErrorMessage = $"You do not own enough gold to transcend this character ({goldOwned} / {characterGradeData.transcendGoldCost})."
                 };
             }
-            ItemManager.SubtractTotalGold(request.Token.User_Id, characterGradeData.transcendGoldCost, provider);
+            await ItemManager.SubtractTotalGold(request.Token.User_Id, characterGradeData.transcendGoldCost, provider);
 
             // update character awakening state
             var nextTable = characterData.upgradeId;
-            CharacterManager.SetCharacterAwakened(request.Data.Params.CharUid, nextTable, provider);
+            await CharacterManager.SetCharacterAwakened(request.Data.Params.CharUid, nextTable, provider);
 
-            character = CharacterManager.GetCharacterByID(request.Data.Params.CharUid, provider);
+            character = await CharacterManager.GetCharacterByID(request.Data.Params.CharUid, provider);
             if (character == null || character.OwnerID != request.Token.User_Id)
             {
                 return new()
@@ -206,20 +206,20 @@ namespace CSPS.Handler
 
             result.CharObj = RequestExtension.CharacterObjFromCharacterInfo(character);
 
-            QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
+            await QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
                 conditionMode: QuestConstants.QUEST_CONDITION_TRANSCEND_GUARDIAN, conditionType: characterData.attackRange, includeEmptyType: true
             );
-            QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
+            await QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
                 conditionMode: QuestConstants.QUEST_CONDITION_OPEN_RELIC
             );
 
             if (characterData.maxLevel == 40)
             {
-                CSPSUtil.MakeAcquire(request.Token.User_Id, CHAT_ACQUIRE_TYPE.CharTranscend, result.CharObj);
+                await CSPSUtil.MakeAcquire(request.Token.User_Id, CHAT_ACQUIRE_TYPE.CharTranscend, result.CharObj);
             }
             else
             {
-                CSPSUtil.MakeAcquire(request.Token.User_Id, CHAT_ACQUIRE_TYPE.CharTranscendTwo, result.CharObj);
+                await CSPSUtil.MakeAcquire(request.Token.User_Id, CHAT_ACQUIRE_TYPE.CharTranscendTwo, result.CharObj);
             }
 
             return new()

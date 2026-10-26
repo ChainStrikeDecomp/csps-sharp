@@ -9,12 +9,12 @@ namespace CSPS.Handler
 {
     public class GetQuestAchievementReward : GenericHandler<GetQuestAchievementRewardRequest, GetQuestAchievementRewardResponse>
     {
-        public override AbstractResponse<GetQuestAchievementRewardResponse> HandleRequest(AbstractRequest<GetQuestAchievementRewardRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<GetQuestAchievementRewardResponse>> HandleRequest(AbstractRequest<GetQuestAchievementRewardRequest> request, AbstractDataProvider provider)
         {
             var result = new GetQuestAchievementRewardResponse();
 
             // check if the player has completed the quest.
-            var questProgress = QuestManager.GetQuestProgress(request.Token.User_Id, request.Data.Params.QuestAchievementId, provider);
+            var questProgress = await QuestManager.GetQuestProgress(request.Token.User_Id, request.Data.Params.QuestAchievementId, provider);
             if (questProgress == null)
             {
                 return new()
@@ -53,11 +53,11 @@ namespace CSPS.Handler
             }
 
             // complete quest
-            QuestManager.CompleteQuest(request.Token.User_Id, request.Data.Params.QuestAchievementId, provider);
+            await QuestManager.CompleteQuest(request.Token.User_Id, request.Data.Params.QuestAchievementId, provider);
 
             if (questDetail.type == QuestConstants.QUEST_TYPE_TRAINING_MISSION)
             {
-                QuestManager.AddQuestProgressWithType(
+                await QuestManager.AddQuestProgressWithType(
                     request.Token.User_Id, 1, provider,
                     conditionMode: QuestConstants.QUEST_CONDITION_TRAINING_MISSION_COMPLETE, conditionType: questDetail.group
                 );
@@ -65,7 +65,7 @@ namespace CSPS.Handler
 
             var rewardDetail = CSVManager.Rewards.Where(x => x.id == questDetail.rewardId).ToList();
             var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
-            var rewardData = UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
+            var rewardData = await UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
             if (rewardData == null)
             {
                 return new()

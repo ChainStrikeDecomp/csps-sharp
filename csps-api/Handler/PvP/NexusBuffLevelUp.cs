@@ -9,11 +9,11 @@ namespace CSPS.Handler
 {
     public class NexusBuffLevelUp : GenericHandler<NexusBuffLevelUpRequest, NexusBuffLevelUpResponse>
     {
-        public override AbstractResponse<NexusBuffLevelUpResponse> HandleRequest(AbstractRequest<NexusBuffLevelUpRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<NexusBuffLevelUpResponse>> HandleRequest(AbstractRequest<NexusBuffLevelUpRequest> request, AbstractDataProvider provider)
         {
             var result = new NexusBuffLevelUpResponse();
 
-            var nexus = NexusManager.GetNexusInfoByUserID(request.Token.User_Id, provider);
+            var nexus = await NexusManager.GetNexusInfoByUserID(request.Token.User_Id, provider);
             if (nexus.UID != request.Data.Params.NexusUID)
             {
                 return new()
@@ -23,7 +23,7 @@ namespace CSPS.Handler
                 };
             }
 
-            var buff = NexusManager.GetBuffInfo(nexus.UID, request.Data.Params.BuffID, provider);
+            var buff = await NexusManager.GetBuffInfo(nexus.UID, request.Data.Params.BuffID, provider);
             if (buff == null)
             {
                 return new()
@@ -53,7 +53,7 @@ namespace CSPS.Handler
             }
 
             // claim honor points
-            var pointsOwned = ItemManager.GetGoodsCountByType(request.Token.User_Id, ItemConstants.GOODS_HONOR_POINT, provider);
+            var pointsOwned = await ItemManager.GetGoodsCountByType(request.Token.User_Id, ItemConstants.GOODS_HONOR_POINT, provider);
             if (pointsOwned < buffUpgrade.price)
             {
                 return new()
@@ -62,13 +62,13 @@ namespace CSPS.Handler
                     ErrorMessage = $"You do not own enough gold to level up this buff ({pointsOwned} / {buffUpgrade.price})."
                 };
             }
-            ItemManager.UpdateGoods(request.Token.User_Id, ItemConstants.GOODS_HONOR_POINT, -(buffUpgrade.price), provider);
+            await ItemManager.UpdateGoods(request.Token.User_Id, ItemConstants.GOODS_HONOR_POINT, -(buffUpgrade.price), provider);
 
             // update buff
-            NexusManager.UpdateNexusBuff(nexus.UID, request.Data.Params.BuffID, provider);
+            await NexusManager.UpdateNexusBuff(nexus.UID, request.Data.Params.BuffID, provider);
 
             // re-fetch buffs
-            result.Nexus = new CombinedNexusInfo(nexus, NexusManager.GetNexusBuffsByNexusUID(nexus.UID, provider));
+            result.Nexus = new CombinedNexusInfo(nexus, await NexusManager.GetNexusBuffsByNexusUID(nexus.UID, provider));
 
             return new()
             {

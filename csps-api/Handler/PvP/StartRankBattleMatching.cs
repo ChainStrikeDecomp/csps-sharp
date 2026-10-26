@@ -10,16 +10,16 @@ namespace CSPS.Handler
 {
     public class StartRankBattleMatching : GenericHandler<StartRankBattleMatchingRequest, StartRankBattleMatchingResponse>
     {
-        public override AbstractResponse<StartRankBattleMatchingResponse> HandleRequest(AbstractRequest<StartRankBattleMatchingRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<StartRankBattleMatchingResponse>> HandleRequest(AbstractRequest<StartRankBattleMatchingRequest> request, AbstractDataProvider provider)
         {
             var result = new StartRankBattleMatchingResponse();
 
-            var season = BattleManager.GetActiveBattleSeasons(provider).First(x => x.ID == 2);
-            BattleManager.EnsurePlayerBattleData(request.Token.User_Id, season.Idx, provider);
+            var season = (await BattleManager.GetActiveBattleSeasons(provider)).First(x => x.ID == 2);
+            await BattleManager.EnsurePlayerBattleData(request.Token.User_Id, season.Idx, provider);
 
-            var nextOpponentID = BattleManager.GetNextOpponent(request.Token.User_Id, season.Idx, provider);
+            var nextOpponentID = await BattleManager.GetNextOpponent(request.Token.User_Id, season.Idx, provider);
 
-            var progress = BattleManager.GetBattleRankUser(nextOpponentID, season.Idx, provider);
+            var progress = await BattleManager.GetBattleRankUser(nextOpponentID, season.Idx, provider);
             var opponentDetail = new BattleData()
             {
                 UserID = (int)nextOpponentID,
@@ -34,7 +34,7 @@ namespace CSPS.Handler
                 BattleNexusInfo = null
             };
 
-            var collection = CharacterManager.GetCollectionInfo(nextOpponentID, provider);
+            var collection = await CharacterManager.GetCollectionInfo(nextOpponentID, provider);
             var collectionRange = new Dictionary<int, List<int>>();
             foreach (var coll in collection)
             {
@@ -54,14 +54,14 @@ namespace CSPS.Handler
                 });
             }
 
-            var defenseDeck = BattleManager.GetDefenseBattleDeck(nextOpponentID, provider);
-            var placements = BattleManager.GetBattlePlacements(nextOpponentID, defenseDeck.DeckID, provider);
+            var defenseDeck = await BattleManager.GetDefenseBattleDeck(nextOpponentID, provider);
+            var placements = await BattleManager.GetBattlePlacements(nextOpponentID, defenseDeck.DeckID, provider);
 
             var nexus = placements.FirstOrDefault(x => x.CharacterType == EPvPCharacterType.NEXUS);
             if (nexus != null)
             {
-                var nexusDetail = NexusManager.GetNexusInfoByUserID(nextOpponentID, provider);
-                var nexusInfo = new CombinedNexusInfo(nexusDetail, NexusManager.GetNexusBuffsByNexusUID(nexusDetail.UID, provider));
+                var nexusDetail = await NexusManager.GetNexusInfoByUserID(nextOpponentID, provider);
+                var nexusInfo = new CombinedNexusInfo(nexusDetail, await NexusManager.GetNexusBuffsByNexusUID(nexusDetail.UID, provider));
 
                 opponentDetail.BattleNexusInfo = new()
                 {
@@ -72,14 +72,14 @@ namespace CSPS.Handler
 
             foreach (var placement in placements.Where(x => x.CharacterType == EPvPCharacterType.CHARACTER))
             {
-                var character = CharacterManager.GetCharacterByID(placement.CharacterID, provider);
+                var character = await CharacterManager.GetCharacterByID(placement.CharacterID, provider);
                 if (character == null) continue;
 
-                var costume = EquipmentManager.GetCharacterCostume(placement.CharacterID, provider);
-                var equipment = EquipmentManager.GetEquipmentByCharacterID(placement.CharacterID, provider);
+                var costume = await EquipmentManager.GetCharacterCostume(placement.CharacterID, provider);
+                var equipment = await EquipmentManager.GetEquipmentByCharacterID(placement.CharacterID, provider);
                 foreach (var equip in equipment)
                 {
-                    equip.SetSubProperties(EquipmentManager.GetEquipmentSubPropertiesByEquipmentUID(equip.UID, provider));
+                    equip.SetSubProperties(await EquipmentManager.GetEquipmentSubPropertiesByEquipmentUID(equip.UID, provider));
                 }
 
                 opponentDetail.BattleCharInfoList.Add(new()
@@ -87,7 +87,7 @@ namespace CSPS.Handler
                     DeckLocation = BattleDeckObj.FromInfo(placement),
                     Char = RequestExtension.CharacterObjFromCharacterInfo(character),
                     Equipment = equipment,
-                    CostumeList = costume != null ? new() { CharacterCostumeObj.FromCostumeInfo(EquipmentManager.GetCostumeByID(costume.CostumeId, provider)) } : new()
+                    CostumeList = costume != null ? new() { CharacterCostumeObj.FromCostumeInfo(await EquipmentManager.GetCostumeByID(costume.CostumeId, provider)) } : new()
                 });
             }
 

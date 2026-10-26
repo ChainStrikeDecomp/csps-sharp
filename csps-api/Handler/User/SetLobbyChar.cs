@@ -8,15 +8,15 @@ namespace CSPS.Handler
 {
     public class SetLobbyChar : GenericHandler<SetLobbyCharRequest, SetLobbyCharResponse>
     {
-        public override AbstractResponse<SetLobbyCharResponse> HandleRequest(AbstractRequest<SetLobbyCharRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<SetLobbyCharResponse>> HandleRequest(AbstractRequest<SetLobbyCharRequest> request, AbstractDataProvider provider)
         {
             var result = new SetLobbyCharResponse();
             result.LobbyCharUidList = new();
 
-            CharacterManager.RemoveLobbyCharacters(request.Token.User_Id, provider);
+            await CharacterManager.RemoveLobbyCharacters(request.Token.User_Id, provider);
 
             var index = 1;
-            var allCharacters = CharacterManager.GetCharacters(request.Token.User_Id, provider);
+            var allCharacters = await CharacterManager.GetCharacters(request.Token.User_Id, provider);
             foreach (var uid in request.Data.Params.CharUidList)
             {
                 if (uid != 0)
@@ -31,7 +31,7 @@ namespace CSPS.Handler
                         };
                     }
 
-                    CharacterManager.SetLobbyCharNum(request.Token.User_Id, uid, index, provider);
+                    await CharacterManager.SetLobbyCharNum(request.Token.User_Id, uid, index, provider);
                     result.LobbyCharUidList.Add(uid);
                 }
                 else
@@ -42,7 +42,7 @@ namespace CSPS.Handler
             }
 
             // grant quest progress
-            QuestManager.SetQuestProgressWithType(
+            await QuestManager.SetQuestProgressWithType(
                 request.Token.User_Id, 1, provider,
                 conditionMode: QuestConstants.QUEST_CONDITION_PLACE_GUARDIANS_IN_LOBBY, conditionType: request.Data.Params.CharUidList.Count
             );

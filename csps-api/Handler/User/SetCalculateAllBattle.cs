@@ -8,7 +8,7 @@ namespace CSPS.Handler
 {
     public class SetCalculateAllBattle : GenericHandler<SetCalculateAllBattleRequest, SetCalculateAllBattleResponse>
     {
-        public override AbstractResponse<SetCalculateAllBattleResponse> HandleRequest(AbstractRequest<SetCalculateAllBattleRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<SetCalculateAllBattleResponse>> HandleRequest(AbstractRequest<SetCalculateAllBattleRequest> request, AbstractDataProvider provider)
         {
             return new()
             {

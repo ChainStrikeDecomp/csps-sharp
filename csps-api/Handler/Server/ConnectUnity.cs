@@ -10,11 +10,11 @@ namespace CSPS.Handler
 {
     public class ConnectUnity : GenericHandler<ConnectUnityRequest, ConnectUnityResponse>
     {
-        public override AbstractResponse<ConnectUnityResponse> HandleRequest(AbstractRequest<ConnectUnityRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<ConnectUnityResponse>> HandleRequest(AbstractRequest<ConnectUnityRequest> request, AbstractDataProvider provider)
         {
             var result = new ConnectUnityResponse();
 
-            var jwksText = new HttpClient().GetStringAsync("https://player-auth.services.api.unity.com/.well-known/jwks.json").GetAwaiter().GetResult();
+            var jwksText = await new HttpClient().GetStringAsync("https://player-auth.services.api.unity.com/.well-known/jwks.json");
             var jwks = new JsonWebKeySet(jwksText);
             var parameters = new TokenValidationParameters
             {
@@ -32,7 +32,7 @@ namespace CSPS.Handler
                 }
             };
 
-            var token = new JsonWebTokenHandler().ValidateTokenAsync(request.Data.Params.AccessToken, parameters).GetAwaiter().GetResult();
+            var token = await new JsonWebTokenHandler().ValidateTokenAsync(request.Data.Params.AccessToken, parameters);
             if (!token.IsValid)
             {
                 return new()
@@ -55,7 +55,7 @@ namespace CSPS.Handler
             }
 
             // lookup the user ID, or create a new user if needed.
-            var hiveUser = UserManager.GetHiveUserByProviderID(playerId, provider);
+            var hiveUser = await UserManager.GetHiveUserByProviderID(playerId, provider);
             if (hiveUser != null)
             {
                 return new()
@@ -65,7 +65,7 @@ namespace CSPS.Handler
                 };
             }
 
-            UserManager.SetHiveUserProviderID(request.Token.Hive_User, playerId, provider);
+            await UserManager.SetHiveUserProviderID(request.Token.Hive_User, playerId, provider);
 
             result.ProviderId = $"{AuthConstants.PROVIDER_UNITY}::Provider::{playerId}";
             return new()

@@ -7,7 +7,7 @@ namespace CSPS.Handler
 {
     public class GetGuardianMissionInfo : GenericHandler<GetGuardianMissionInfoRequest, GetGuardianMissionInfoResponse>
     {
-        public override AbstractResponse<GetGuardianMissionInfoResponse> HandleRequest(AbstractRequest<GetGuardianMissionInfoRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<GetGuardianMissionInfoResponse>> HandleRequest(AbstractRequest<GetGuardianMissionInfoRequest> request, AbstractDataProvider provider)
         {
             // the exact behaviour of this endpoint isn't clear and might need to be reverse-engineered from the client-side code.
             // from network dumps it seems like the server would select a reward from `guardian_mission_reward.txt`, which would give the reward ID and reward point components.
@@ -19,7 +19,7 @@ namespace CSPS.Handler
 
             // 'is_guardian_reward' is 'mCanReward' in the client side. probably just an indicator of whether the reward has been reached and received.
 
-            var currentMission = MissionManager.GetActiveGuardianMission(request.Token.User_Id, provider);
+            var currentMission = await MissionManager.GetActiveGuardianMission(request.Token.User_Id, provider);
             if (currentMission == null)
             {
                 currentMission = new()
@@ -35,7 +35,7 @@ namespace CSPS.Handler
             {
                 if (currentMission.CurrentDay < 7)
                 {
-                    MissionManager.SetGuardianMissionDay(currentMission.Id, currentMission.CurrentDay + 1, provider);
+                    await MissionManager.SetGuardianMissionDay(currentMission.Id, currentMission.CurrentDay + 1, provider);
                 }
                 else
                 {
@@ -45,16 +45,16 @@ namespace CSPS.Handler
 
                     var timestamp = CSPSUtil.GetTimestamp(CSPSUtil.GetMidnight().AddDays(7));
 
-                    MissionManager.EndDateGuardianMission(currentMission.Id, provider);
-                    MissionManager.CreateGuardianMission(request.Token.User_Id, nextMissionId, nextSetId, CSPSUtil.GetMidnightTimestamp(), timestamp, provider);
-                    currentMission = MissionManager.GetActiveGuardianMission(request.Token.User_Id, provider);
+                    await MissionManager.EndDateGuardianMission(currentMission.Id, provider);
+                    await MissionManager.CreateGuardianMission(request.Token.User_Id, nextMissionId, nextSetId, CSPSUtil.GetMidnightTimestamp(), timestamp, provider);
+                    currentMission = await MissionManager.GetActiveGuardianMission(request.Token.User_Id, provider);
                 }
             }
 
             var rewardDetail = CSVManager.GuardianMissionRewards[currentMission.RewardId];
             var missionDetail = CSVManager.GuardianMissions.FindAll(x => x.setID == currentMission.SetId);
 
-            var activeMissions = MissionManager.GetInProgressGuardianMissions(currentMission.Id, provider);
+            var activeMissions = await MissionManager.GetInProgressGuardianMissions(currentMission.Id, provider);
 
             var response = new GetGuardianMissionInfoResponse()
             {

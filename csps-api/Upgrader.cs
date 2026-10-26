@@ -1,121 +1,119 @@
 using CSPS.Data.DBO;
-using System.Collections.Generic;
-using System;
 
 namespace CSPS
 {
     public class Upgrader
     {
-        public static void UpgradeDatabase(AbstractDataProvider _provider)
+        public static async Task UpgradeDatabase(AbstractDataProvider _provider)
         {
-            DoSingleUpgrade(_provider, "AddServerPatchTable", AddServerPatchTable(_provider));
-            DoSingleUpgrade(_provider, "AddServerConfigTable", AddServerConfigTable(_provider));
+            await DoSingleUpgrade(_provider, "AddServerPatchTable", AddServerPatchTable(_provider));
+            await DoSingleUpgrade(_provider, "AddServerConfigTable", AddServerConfigTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddHiveUsersTable", AddHiveUsersTable(_provider));
-            DoSingleUpgrade(_provider, "AddGameUsersTable", AddGameUsersTable(_provider));
+            await DoSingleUpgrade(_provider, "AddHiveUsersTable", AddHiveUsersTable(_provider));
+            await DoSingleUpgrade(_provider, "AddGameUsersTable", AddGameUsersTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddGuildTable", AddGuildTable(_provider));
-            DoSingleUpgrade(_provider, "AddGuildUserTable", AddGuildUserTable(_provider));
+            await DoSingleUpgrade(_provider, "AddGuildTable", AddGuildTable(_provider));
+            await DoSingleUpgrade(_provider, "AddGuildUserTable", AddGuildUserTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddCharacterTable", AddCharacterTable(_provider));
+            await DoSingleUpgrade(_provider, "AddCharacterTable", AddCharacterTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddDungeonLimitTable", AddDungeonLimitTable(_provider));
-            DoSingleUpgrade(_provider, "AddDailyDungeonTable", AddDailyDungeonTable(_provider));
+            await DoSingleUpgrade(_provider, "AddDungeonLimitTable", AddDungeonLimitTable(_provider));
+            await DoSingleUpgrade(_provider, "AddDailyDungeonTable", AddDailyDungeonTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddNexusTable", AddNexusTable(_provider));
-            DoSingleUpgrade(_provider, "AddNexusBuffsTable", AddNexusBuffsTable(_provider));
+            await DoSingleUpgrade(_provider, "AddNexusTable", AddNexusTable(_provider));
+            await DoSingleUpgrade(_provider, "AddNexusBuffsTable", AddNexusBuffsTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddObjectBuffsTable", AddObjectBuffsTable(_provider));
+            await DoSingleUpgrade(_provider, "AddObjectBuffsTable", AddObjectBuffsTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddItemsTable", AddItemsTable(_provider));
+            await DoSingleUpgrade(_provider, "AddItemsTable", AddItemsTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddEquipmentTable", AddEquipmentTable(_provider));
-            DoSingleUpgrade(_provider, "AddEquipmentSubsTable", AddEquipmentSubsTable(_provider));
-            DoSingleUpgrade(_provider, "AddCharacterEquipmentTable", AddCharacterEquipmentTable(_provider));
+            await DoSingleUpgrade(_provider, "AddEquipmentTable", AddEquipmentTable(_provider));
+            await DoSingleUpgrade(_provider, "AddEquipmentSubsTable", AddEquipmentSubsTable(_provider));
+            await DoSingleUpgrade(_provider, "AddCharacterEquipmentTable", AddCharacterEquipmentTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddCostumesTable", AddCostumesTable(_provider));
-            DoSingleUpgrade(_provider, "AddCharacterCostumesTable", AddCharacterCostumesTable(_provider));
+            await DoSingleUpgrade(_provider, "AddCostumesTable", AddCostumesTable(_provider));
+            await DoSingleUpgrade(_provider, "AddCharacterCostumesTable", AddCharacterCostumesTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddBackgroundsTable", AddBackgroundsTable(_provider));
+            await DoSingleUpgrade(_provider, "AddBackgroundsTable", AddBackgroundsTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddTutorialTable", AddTutorialTable(_provider));
-            DoSingleUpgrade(_provider, "AddQuestTable", AddQuestTable(_provider));
+            await DoSingleUpgrade(_provider, "AddTutorialTable", AddTutorialTable(_provider));
+            await DoSingleUpgrade(_provider, "AddQuestTable", AddQuestTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddSummonDataTable", AddSummonDataTable(_provider));
-            DoSingleUpgrade(_provider, "AddFreeSummonTable", AddFreeSummonTable(_provider));
+            await DoSingleUpgrade(_provider, "AddSummonDataTable", AddSummonDataTable(_provider));
+            await DoSingleUpgrade(_provider, "AddFreeSummonTable", AddFreeSummonTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddChapterRewardTable", AddChapterRewardTable(_provider));
-            DoSingleUpgrade(_provider, "AddDifficultyRewardTable", AddDifficultyRewardTable(_provider));
+            await DoSingleUpgrade(_provider, "AddChapterRewardTable", AddChapterRewardTable(_provider));
+            await DoSingleUpgrade(_provider, "AddDifficultyRewardTable", AddDifficultyRewardTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddBattleSeasonTable", AddBattleSeasonTable(_provider));
+            await DoSingleUpgrade(_provider, "AddBattleSeasonTable", AddBattleSeasonTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddGoodsTable", AddGoodsTable(_provider));
+            await DoSingleUpgrade(_provider, "AddGoodsTable", AddGoodsTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddStageProgressTable", AddStageProgressTable(_provider));
-            DoSingleUpgrade(_provider, "AddStageClearTable", AddStageClearTable(_provider));
+            await DoSingleUpgrade(_provider, "AddStageProgressTable", AddStageProgressTable(_provider));
+            await DoSingleUpgrade(_provider, "AddStageClearTable", AddStageClearTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddChatServerTable", AddChatServerTable(_provider));
+            await DoSingleUpgrade(_provider, "AddChatServerTable", AddChatServerTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddCharacterCollectionTable", AddCharacterCollectionTable(_provider));
-            DoSingleUpgrade(_provider, "AddCollectionRewardTable", AddCollectionRewardTable(_provider));
+            await DoSingleUpgrade(_provider, "AddCharacterCollectionTable", AddCharacterCollectionTable(_provider));
+            await DoSingleUpgrade(_provider, "AddCollectionRewardTable", AddCollectionRewardTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddBattleDeckTable", AddBattleDeckTable(_provider));
-            DoSingleUpgrade(_provider, "AddBattleDeckLocationsTable", AddBattleDeckPlacementsTable(_provider));
+            await DoSingleUpgrade(_provider, "AddBattleDeckTable", AddBattleDeckTable(_provider));
+            await DoSingleUpgrade(_provider, "AddBattleDeckLocationsTable", AddBattleDeckPlacementsTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddPlayerGuardianMissionTable", AddPlayerGuardianMissionTable(_provider));
-            DoSingleUpgrade(_provider, "AddPlayerGuardianMissionCompletionTable", AddPlayerGuardianMissionCompletionTable(_provider));
-            DoSingleUpgrade(_provider, "AddPlayerSpecialMissionCompletionTable", AddPlayerSpecialMissionCompletionTable(_provider));
-            DoSingleUpgrade(_provider, "AddPlayerSpecialMissionProgressTable", AddPlayerSpecialMissionProgressTable(_provider));
-            DoSingleUpgrade(_provider, "AddPlayerDailyQuestCompletionTable", AddPlayerDailyQuestCompletionTable(_provider));
+            await DoSingleUpgrade(_provider, "AddPlayerGuardianMissionTable", AddPlayerGuardianMissionTable(_provider));
+            await DoSingleUpgrade(_provider, "AddPlayerGuardianMissionCompletionTable", AddPlayerGuardianMissionCompletionTable(_provider));
+            await DoSingleUpgrade(_provider, "AddPlayerSpecialMissionCompletionTable", AddPlayerSpecialMissionCompletionTable(_provider));
+            await DoSingleUpgrade(_provider, "AddPlayerSpecialMissionProgressTable", AddPlayerSpecialMissionProgressTable(_provider));
+            await DoSingleUpgrade(_provider, "AddPlayerDailyQuestCompletionTable", AddPlayerDailyQuestCompletionTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddFriendRequestsTable", AddFriendRequestsTable(_provider));
-            DoSingleUpgrade(_provider, "AddFriendDataTable", AddFriendDataTable(_provider));
+            await DoSingleUpgrade(_provider, "AddFriendRequestsTable", AddFriendRequestsTable(_provider));
+            await DoSingleUpgrade(_provider, "AddFriendDataTable", AddFriendDataTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddPlayerSpecialAttendanceTable", AddPlayerSpecialAttendanceTable(_provider));
-            DoSingleUpgrade(_provider, "AddPlayerAttendanceTable", AddPlayerAttendanceTable(_provider));
+            await DoSingleUpgrade(_provider, "AddPlayerSpecialAttendanceTable", AddPlayerSpecialAttendanceTable(_provider));
+            await DoSingleUpgrade(_provider, "AddPlayerAttendanceTable", AddPlayerAttendanceTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddPlayerMagicShopTable", AddPlayerMagicShopTable(_provider));
-            DoSingleUpgrade(_provider, "AddPlayerMagicShopSlotsTable", AddPlayerMagicShopSlotsTable(_provider));
-            DoSingleUpgrade(_provider, "AddPlayerMagicShopEquipmentTable", AddPlayerMagicShopEquipmentTable(_provider));
-            DoSingleUpgrade(_provider, "AddPlayerBoostsTable", AddPlayerBoostsTable(_provider));
+            await DoSingleUpgrade(_provider, "AddPlayerMagicShopTable", AddPlayerMagicShopTable(_provider));
+            await DoSingleUpgrade(_provider, "AddPlayerMagicShopSlotsTable", AddPlayerMagicShopSlotsTable(_provider));
+            await DoSingleUpgrade(_provider, "AddPlayerMagicShopEquipmentTable", AddPlayerMagicShopEquipmentTable(_provider));
+            await DoSingleUpgrade(_provider, "AddPlayerBoostsTable", AddPlayerBoostsTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddPlayerShopPurchaseTable", AddPlayerShopPurchaseTable(_provider));
+            await DoSingleUpgrade(_provider, "AddPlayerShopPurchaseTable", AddPlayerShopPurchaseTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddServerHotTimeEventTable", AddServerHotTimeEventTable(_provider));
-            DoSingleUpgrade(_provider, "AddWorldBossSeasonTable", AddWorldBossSeasonTable(_provider));
-            DoSingleUpgrade(_provider, "AddWorldBossBansTable", AddWorldBossBansTable(_provider));
+            await DoSingleUpgrade(_provider, "AddServerHotTimeEventTable", AddServerHotTimeEventTable(_provider));
+            await DoSingleUpgrade(_provider, "AddWorldBossSeasonTable", AddWorldBossSeasonTable(_provider));
+            await DoSingleUpgrade(_provider, "AddWorldBossBansTable", AddWorldBossBansTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddPlayerMailTable", AddPlayerMailTable(_provider));
+            await DoSingleUpgrade(_provider, "AddPlayerMailTable", AddPlayerMailTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddCronusSeasonTable", AddCronusSeasonTable(_provider));
-            DoSingleUpgrade(_provider, "AddCronusProgressTable", AddCronusProgressTable(_provider));
-            DoSingleUpgrade(_provider, "AddCronusHiddenStageTable", AddCronusHiddenStageTable(_provider));
-            DoSingleUpgrade(_provider, "AddCronusCreditTable", AddCronusCreditTable(_provider));
-            DoSingleUpgrade(_provider, "AddCronusTrackingTable", AddCronusTrackingTable(_provider));
-            DoSingleUpgrade(_provider, "AddCronusHiddenTrackingTable", AddCronusHiddenTrackingTable(_provider));
+            await DoSingleUpgrade(_provider, "AddCronusSeasonTable", AddCronusSeasonTable(_provider));
+            await DoSingleUpgrade(_provider, "AddCronusProgressTable", AddCronusProgressTable(_provider));
+            await DoSingleUpgrade(_provider, "AddCronusHiddenStageTable", AddCronusHiddenStageTable(_provider));
+            await DoSingleUpgrade(_provider, "AddCronusCreditTable", AddCronusCreditTable(_provider));
+            await DoSingleUpgrade(_provider, "AddCronusTrackingTable", AddCronusTrackingTable(_provider));
+            await DoSingleUpgrade(_provider, "AddCronusHiddenTrackingTable", AddCronusHiddenTrackingTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddDungeonTrackingTable", AddDungeonTrackingTable(_provider));
+            await DoSingleUpgrade(_provider, "AddDungeonTrackingTable", AddDungeonTrackingTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddPvPBattleProgressTable", AddPvPBattleProgressTable(_provider));
-            DoSingleUpgrade(_provider, "AddPvPBattleLogTable", AddPvPBattleLogTable(_provider));
-            DoSingleUpgrade(_provider, "AddPvPBattleCharacterLogTable", AddPvPBattleCharacterLogTable(_provider));
-            DoSingleUpgrade(_provider, "AddPvPBattleStatsTable", AddPvPBattleStatsTable(_provider));
+            await DoSingleUpgrade(_provider, "AddPvPBattleProgressTable", AddPvPBattleProgressTable(_provider));
+            await DoSingleUpgrade(_provider, "AddPvPBattleLogTable", AddPvPBattleLogTable(_provider));
+            await DoSingleUpgrade(_provider, "AddPvPBattleCharacterLogTable", AddPvPBattleCharacterLogTable(_provider));
+            await DoSingleUpgrade(_provider, "AddPvPBattleStatsTable", AddPvPBattleStatsTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddPvPBattleRankView", AddPvPBattleRankView(_provider));
+            await DoSingleUpgrade(_provider, "AddPvPBattleRankView", AddPvPBattleRankView(_provider));
 
-            DoSingleUpgrade(_provider, "AddCollectionPostsTable", AddCollectionPostsTable(_provider));
-            DoSingleUpgrade(_provider, "AddCollectionLikesTable", AddCollectionLikesTable(_provider));
-            DoSingleUpgrade(_provider, "AddCollectionGradesTable", AddCollectionGradesTable(_provider));
-            DoSingleUpgrade(_provider, "AddCollectionPostsLikesView", AddCollectionPostsLikesView(_provider));
-            DoSingleUpgrade(_provider, "AddCollectionPostsRanksView", AddCollectionPostsRanksView(_provider));
+            await DoSingleUpgrade(_provider, "AddCollectionPostsTable", AddCollectionPostsTable(_provider));
+            await DoSingleUpgrade(_provider, "AddCollectionLikesTable", AddCollectionLikesTable(_provider));
+            await DoSingleUpgrade(_provider, "AddCollectionGradesTable", AddCollectionGradesTable(_provider));
+            await DoSingleUpgrade(_provider, "AddCollectionPostsLikesView", AddCollectionPostsLikesView(_provider));
+            await DoSingleUpgrade(_provider, "AddCollectionPostsRanksView", AddCollectionPostsRanksView(_provider));
         }
 
-        private static void DoSingleUpgrade(AbstractDataProvider _provider, string upgradeName, List<AbstractDataProvider.DataQuery> queries)
+        private static async Task DoSingleUpgrade(AbstractDataProvider provider, string upgradeName, List<AbstractDataProvider.DataQuery> queries)
         {
-            var upgradeState = _provider.ExecuteQuery<UpgradeState>($"SELECT * FROM upgrades WHERE upgrade_name = {_provider.Parameter};", upgradeName);
+            await using var _provider = await provider.StartTransaction();
+            var upgradeState = await _provider.ExecuteQuery<UpgradeState>($"SELECT * FROM upgrades WHERE upgrade_name = {_provider.Parameter};", upgradeName);
             if (upgradeState.Count != 0)
             {
-                Console.WriteLine($"Skipping upgrade {upgradeName} as it has already been applied.");
                 return;
             }
 
@@ -124,7 +122,9 @@ namespace CSPS
                 query = $"INSERT INTO upgrades VALUES ({_provider.Parameter});",
                 args = new object[] { upgradeName }
             });
-            _provider.ExecuteQueryBatch(queries);
+            await _provider.ExecuteQueryBatch(queries);
+
+            Console.WriteLine($"Successfully applied upgrade {upgradeName}.");
         }
 
         #region Upgrades
@@ -174,7 +174,7 @@ VALUES
                     (player_id {_provider.AutoIncrement}, channel TEXT, channel_id TEXT, channel_did TEXT, hub_picture TEXT, country TEXT, 
                     network_type INTEGER, device_model TEXT, os_version TEXT, game_index TEXT, app_version TEXT, patch_version TEXT,
                     server_version TEXT, device_language TEXT, game_language TEXT, is_emulator INTEGER, is_repackaged INTEGER, funnels TEXT, provider_id TEXT,
-                    update_time INTEGER, insert_time INTEGER);
+                    update_time BIGINT, insert_time BIGINT);
                 ",
                 args = new object[] { }
             }
@@ -188,7 +188,7 @@ VALUES
                     CREATE TABLE game_users
                     (user_id {_provider.AutoIncrement}, hive_id INTEGER, nickname TEXT, exp INTEGER, level INTEGER, acting_cnt INTEGER, world_boss_max_point INTEGER, char_slot_cnt INTEGER,
                     equipment_slot_cnt INTEGER, relic_slot_cnt INTEGER, costume_slot_cnt INTEGER, representative INTEGER, representative_id INTEGER, representative_costume_id INTEGER,
-                    last_login_time INTEGER,
+                    last_login_time BIGINT,
                     {_provider.ForeignKey("game_users", "hive_id", "hive_users", "player_id")},
                     {_provider.Unique("game_users", "hive_id")});
                 ",
@@ -203,7 +203,7 @@ VALUES
                 query = $@"
                     CREATE TABLE guilds
                     (guild_uid {_provider.AutoIncrement}, guild_name TEXT, guild_grade INTEGER, battle_score INTEGER, guild_withdraw_reservation INTEGER,
-                    guild_withdraw_time INTEGER, guild_owner INTEGER, introduction TEXT, notice TEXT, mark_1 INTEGER, mark_2 INTEGER, mark_3 INTEGER, mark_4 INTEGER,
+                    guild_withdraw_time BIGINT, guild_owner INTEGER, introduction TEXT, notice TEXT, mark_1 INTEGER, mark_2 INTEGER, mark_3 INTEGER, mark_4 INTEGER,
                     max_member INTEGER, gb_auto_attend INTEGER, join_type INTEGER,
                     {_provider.ForeignKey("guilds", "guild_owner", "game_users", "user_id")});
                 ",
@@ -235,9 +235,9 @@ VALUES
                     (owner_id INTEGER, uid {_provider.AutoIncrement}, id INTEGER, level INTEGER, type INTEGER, experience INTEGER,
                     upgrade_state INTEGER, battle_deck INTEGER, guild_battle_deck INTEGER, skill_1_level INTEGER, skill_2_level INTEGER, skill_3_level INTEGER,
                     skill_4_level INTEGER, skill_5_level INTEGER, skill_6_level INTEGER, skill_7_level INTEGER, leader_skill_level INTEGER,
-                    locked BOOLEAN, enchant_experience INTEGER, enchant_level INTEGER, died_in_cronus INTEGER, died_in_cronus_hard INTEGER, died_in_guild INTEGER,
+                    locked BOOLEAN, enchant_experience INTEGER, enchant_level INTEGER, died_in_cronus BOOLEAN, died_in_cronus_hard BOOLEAN, died_in_guild BOOLEAN,
                     last_dungeon_use INTEGER, lobby_assignment INTEGER, stat_type INTEGER, expedition_state INTEGER, transcendence_level INTEGER,
-                    get_api_code INTEGER, insert_time INTEGER,
+                    get_api_code INTEGER, insert_time BIGINT,
                     {_provider.ForeignKey("characters", "owner_id", "game_users", "user_id")});
                 ",
                 args = new object[] { }
@@ -250,7 +250,7 @@ VALUES
             {
                 query = $@"
                     CREATE TABLE dungeon_limits
-                    (user_id INTEGER, limit_id INTEGER, entry_count INTEGER, purchase_count INTEGER, reset_time INTEGER,
+                    (user_id INTEGER, limit_id INTEGER, entry_count INTEGER, purchase_count INTEGER, reset_time BIGINT,
                     {_provider.PrimaryKey("dungeon_limits", "user_id", "limit_id")},
                     {_provider.ForeignKey("dungeon_limits", "user_id", "game_users", "user_id")});
                 ",
@@ -264,7 +264,7 @@ VALUES
             {
                 query = $@"
                     CREATE TABLE daily_dungeon
-                    (user_id INTEGER, win_count INTEGER, received_reward BOOLEAN, update_time INTEGER,
+                    (user_id INTEGER, win_count INTEGER, received_reward BOOLEAN, update_time BIGINT,
                     {_provider.PrimaryKey("daily_dungeon", "user_id")},
                     {_provider.ForeignKey("daily_dungeon", "user_id", "game_users", "user_id")});
                 ",
@@ -338,7 +338,7 @@ VALUES
                     CREATE TABLE equipment
                     (owner_id INTEGER, uid {_provider.AutoIncrement}, id INTEGER, type INTEGER, grade INTEGER, level INTEGER,
                     main_opt_type INTEGER, main_opt_value INTEGER, prefix_opt_type INTEGER, prefix_opt_value INTEGER,
-                    locked INTEGER, enchant_correction INTEGER, get_api_code INTEGER, insert_time INTEGER,
+                    locked INTEGER, enchant_correction INTEGER, get_api_code INTEGER, insert_time BIGINT,
                     {_provider.ForeignKey("equipment", "owner_id", "game_users", "user_id")});
                 ",
                 args = new object[] { }
@@ -381,7 +381,7 @@ VALUES
                 query = $@"
                     CREATE TABLE costumes
                     (owner_id INTEGER, uid {_provider.AutoIncrement}, id INTEGER, stat_type INTEGER,
-                    change_count INTEGER, visible INTEGER, locked BOOLEAN, insert_time INTEGER,
+                    change_count INTEGER, visible INTEGER, locked BOOLEAN, insert_time BIGINT,
                     {_provider.ForeignKey("costumes", "owner_id", "game_users", "user_id")});
                 ",
                 args = new object[] { }
@@ -409,7 +409,7 @@ VALUES
             {
                 query = $@"
                     CREATE TABLE backgrounds
-                    (owner_id INTEGER, uid {_provider.AutoIncrement}, id INTEGER, in_use BOOLEAN, insert_time INTEGER,
+                    (owner_id INTEGER, uid {_provider.AutoIncrement}, id INTEGER, in_use BOOLEAN, insert_time BIGINT,
                     {_provider.ForeignKey("backgrounds", "owner_id", "game_users", "user_id")});
                 ",
                 args = new object[] { }
@@ -436,7 +436,7 @@ VALUES
             {
                 query = $@"
                     CREATE TABLE quests
-                    (user_id INTEGER, id INTEGER, type INTEGER, progress INTEGER, received_reward BOOLEAN, insert_time INTEGER,
+                    (user_id INTEGER, id INTEGER, type INTEGER, progress INTEGER, received_reward BOOLEAN, insert_time BIGINT,
                     {_provider.PrimaryKey("quests", "user_id", "id")},
                     {_provider.ForeignKey("quests", "user_id", "game_users", "user_id")});
                 ",
@@ -464,7 +464,7 @@ VALUES
             {
                 query = $@"
                     CREATE TABLE free_summon
-                    (user_id INTEGER, summon_id INTEGER, next_free_summon_time INTEGER,
+                    (user_id INTEGER, summon_id INTEGER, next_free_summon_time BIGINT,
                     {_provider.PrimaryKey("summon_points", "user_id", "summon_id")},
                     {_provider.ForeignKey("summon_points", "user_id", "game_users", "user_id")});
                 ",
@@ -478,7 +478,7 @@ VALUES
             {
                 query = $@"
                     CREATE TABLE chapter_rewards
-                    (user_id INTEGER, dungeon_chapter_id INTEGER, rank_count INTEGER, reward_package_id INTEGER, insert_time INTEGER,
+                    (user_id INTEGER, dungeon_chapter_id INTEGER, rank_count INTEGER, reward_package_id INTEGER, insert_time BIGINT,
                     {_provider.PrimaryKey("chapter_rewards", "user_id", "dungeon_chapter_id", "rank_count")},
                     {_provider.ForeignKey("chapter_rewards", "user_id", "game_users", "user_id")});
                 ",
@@ -492,7 +492,7 @@ VALUES
             {
                 query = $@"
                     CREATE TABLE difficulty_rewards
-                    (user_id INTEGER, difficulty INTEGER, insert_time INTEGER,
+                    (user_id INTEGER, difficulty INTEGER, insert_time BIGINT,
                     {_provider.PrimaryKey("difficulty_rewards", "user_id", "difficulty")},
                     {_provider.ForeignKey("difficulty_rewards", "user_id", "game_users", "user_id")});
                 ",
@@ -506,7 +506,7 @@ VALUES
             {
                 query = $@"
                     CREATE TABLE battle_seasons
-                    (idx {_provider.AutoIncrement}, id INTEGER, season INTEGER, start_time INTEGER, end_time INTEGER, is_reward INTEGER, next_step INTEGER);
+                    (idx {_provider.AutoIncrement}, id INTEGER, season INTEGER, start_time BIGINT, end_time BIGINT, is_reward INTEGER, next_step INTEGER);
                 ",
                 args = new object[] { }
             },
@@ -537,8 +537,8 @@ VALUES
                     mystery_key INTEGER, seal_of_moonlight INTEGER, seal_of_flame INTEGER, seal_of_aqua INTEGER, seal_of_plant INTEGER, seal_of_sun INTEGER,
                     guild_coin INTEGER, moria_piece INTEGER, energy_of_dimension INTEGER, energy_of_dimension_free INTEGER, dimension_energy_attack INTEGER,
                     piece_of_star INTEGER, soul_stone INTEGER, kirke_piece INTEGER, legend_moria_piece INTEGER, event_goods_type INTEGER, event_goods INTEGER,
-                    basic_arena_reward_ticket INTEGER, event_arena_reward_ticket INTEGER, pvp_calculation_time INTEGER, pve_calculation_time INTEGER,
-                    fpt_calculation_time INTEGER, basic_pvp_ticket_time INTEGER, event_pvp_ticket_time INTEGER, update_time INTEGER,
+                    basic_arena_reward_ticket INTEGER, event_arena_reward_ticket INTEGER, pvp_calculation_time BIGINT, pve_calculation_time BIGINT,
+                    fpt_calculation_time BIGINT, basic_pvp_ticket_time BIGINT, event_pvp_ticket_time BIGINT, update_time BIGINT,
                     {_provider.PrimaryKey("goods", "user_id")},
                     {_provider.ForeignKey("goods", "user_id", "game_users", "user_id")});
                 ",
@@ -568,7 +568,7 @@ VALUES
                 query = $@"
                     CREATE TABLE stage_progress
                     (dungeon_unique_key TEXT, user_id INTEGER, stage_id INTEGER, continue_count INTEGER, 
-                    use_friend_char INTEGER, start_time INTEGER, end_time INTEGER,
+                    use_friend_char BOOLEAN, start_time BIGINT, end_time BIGINT,
                     {_provider.PrimaryKey("stage_progress", "dungeon_unique_key")},
                     {_provider.ForeignKey("stage_progress", "user_id", "game_users", "user_id")});
                 ",
@@ -591,7 +591,7 @@ VALUES
             {
                 query = $@"
                     INSERT INTO chat_server
-                    VALUES('chainstrike', 'chat.cspserver.com', '127.0.0.1', '5554');
+                    VALUES('chainstrike', 'localhost', '127.0.0.1', '5554');
                 ",
                 args = new object[] { }
             }
@@ -655,7 +655,7 @@ VALUES
             {
                 query = $@"
                     CREATE TABLE guardian_missions
-                    (id {_provider.AutoIncrement}, user_id INTEGER, reward_id INTEGER, set_id INTEGER, current_day INTEGER, start_time INTEGER, end_time INTEGER, current_points INTEGER, reward_received BOOLEAN,
+                    (id {_provider.AutoIncrement}, user_id INTEGER, reward_id INTEGER, set_id INTEGER, current_day INTEGER, start_time BIGINT, end_time BIGINT, update_time BIGINT, current_points INTEGER, reward_received BOOLEAN,
                     {_provider.ForeignKey("battle_decks", "user_id", "game_users", "user_id")});
                 ",
                 args = new object[] { }
@@ -668,7 +668,7 @@ VALUES
             {
                 query = $@"
                     CREATE TABLE guardian_mission_completion
-                    (id INTEGER, mission_id INTEGER, set_id INTEGER, open_day INTEGER, progress INTEGER, reward_received BOOLEAN, update_time INTEGER,
+                    (id INTEGER, mission_id INTEGER, set_id INTEGER, open_day INTEGER, progress INTEGER, reward_received BOOLEAN, update_time BIGINT,
                     {_provider.PrimaryKey("guardian_mission_completion", "id", "mission_id", "set_id", "open_day")},
                     {_provider.ForeignKey("guardian_mission_completion", "id", "guardian_missions", "id")});
                 ",
@@ -710,7 +710,7 @@ VALUES
             {
                 query = $@"
                     CREATE TABLE daily_quest_completion
-                    (id {_provider.AutoIncrement}, user_id INTEGER, quest_id INTEGER, progress INTEGER, is_cleared BOOLEAN, insert_time INTEGER,
+                    (id {_provider.AutoIncrement}, user_id INTEGER, quest_id INTEGER, progress INTEGER, is_cleared BOOLEAN, insert_time BIGINT,
                     {_provider.ForeignKey("special_mission_completion", "user_id", "game_users", "user_id")});
                 ",
                 args = new object[] { }
@@ -737,7 +737,7 @@ VALUES
             {
                 query = $@"
                     CREATE TABLE friend_data
-                    (source_id INTEGER, target_id INTEGER, last_send_time INTEGER, last_rep_time INTEGER,
+                    (source_id INTEGER, target_id INTEGER, last_send_time BIGINT, last_rep_time BIGINT,
                     {_provider.PrimaryKey("friend_data", "source_id", "target_id")},
                     {_provider.ForeignKey("friend_requests", "source_id", "game_users", "user_id")},
                     {_provider.ForeignKey("friend_requests", "target_id", "game_users", "user_id")});
@@ -752,7 +752,7 @@ VALUES
             {
                 query = $@"
                     CREATE TABLE special_attendance_rewards
-                    (user_id INTEGER, attendance_day INTEGER, type_id INTEGER, reward_id INTEGER, start_time INTEGER, reward_received BOOLEAN, update_time INTEGER,
+                    (user_id INTEGER, attendance_day INTEGER, type_id INTEGER, reward_id INTEGER, start_time BIGINT, reward_received BOOLEAN, update_time BIGINT,
                     {_provider.PrimaryKey("special_attendance_rewards", "user_id", "attendance_day")},
                     {_provider.ForeignKey("special_attendance_rewards", "user_id", "game_users", "user_id")});
                 ",
@@ -766,7 +766,7 @@ VALUES
             {
                 query = $@"
                     CREATE TABLE attendance_rewards
-                    (user_id INTEGER, day INTEGER, month INTEGER, year INTEGER, start_time INTEGER, reward_received BOOLEAN,
+                    (user_id INTEGER, day INTEGER, month INTEGER, year INTEGER, start_time BIGINT, reward_received BOOLEAN,
                     {_provider.PrimaryKey("attendance_rewards", "user_id", "day", "month", "year")},
                     {_provider.ForeignKey("attendance_rewards", "user_id", "game_users", "user_id")});
                 ",
@@ -780,7 +780,7 @@ VALUES
             {
                 query = $@"
                     CREATE TABLE magic_shop
-                    (user_id INTEGER, slot_count INTEGER, update_time INTEGER, shop_level INTEGER,
+                    (user_id INTEGER, slot_count INTEGER, update_time BIGINT, shop_level INTEGER,
                     {_provider.PrimaryKey("magic_shop", "user_id")},
                     {_provider.ForeignKey("magic_shop", "user_id", "game_users", "user_id")});
                 ",
@@ -822,7 +822,7 @@ VALUES
             {
                 query = $@"
                     CREATE TABLE player_boosts
-                    (user_id INTEGER, boost_type INTEGER, start_time INTEGER, end_time INTEGER,
+                    (user_id INTEGER, boost_type INTEGER, start_time BIGINT, end_time BIGINT,
                     {_provider.PrimaryKey("player_boosts", "user_id", "boost_type")},
                     {_provider.ForeignKey("player_boosts", "user_id", "game_users", "user_id")});
                 ",
@@ -836,7 +836,7 @@ VALUES
             {
                 query = $@"
                     CREATE TABLE shop_purchases
-                    (user_id INTEGER, shop_id INTEGER, purchase_count INTEGER, purchase_time INTEGER, renewal_time INTEGER,
+                    (user_id INTEGER, shop_id INTEGER, purchase_count INTEGER, purchase_time BIGINT, renewal_time BIGINT,
                     {_provider.PrimaryKey("shop_purchases", "user_id", "shop_id")},
                     {_provider.ForeignKey("shop_purchases", "user_id", "game_users", "user_id")});
                 ",
@@ -850,7 +850,7 @@ VALUES
             {
                 query = $@"
                     CREATE TABLE server_hot_time_events
-                    (id {_provider.AutoIncrement}, chapter_type INTEGER, event_type INTEGER, start_time INTEGER, end_time INTEGER);
+                    (id {_provider.AutoIncrement}, chapter_type INTEGER, event_type INTEGER, start_time BIGINT, end_time BIGINT);
                 ",
                 args = new object[] { }
             }
@@ -862,8 +862,8 @@ VALUES
             {
                 query = $@"
                     CREATE TABLE world_boss_seasons
-                    (id {_provider.AutoIncrement}, start_time INTEGER, end_time INTEGER, icon_time INTEGER, boss_id INTEGER, current_step INTEGER,
-                     next_step_time INTEGER, boss_hp INTEGER, damage INTEGER, last_user_id INTEGER,
+                    (id {_provider.AutoIncrement}, start_time BIGINT, end_time BIGINT, icon_time BIGINT, boss_id INTEGER, current_step INTEGER,
+                     next_step_time BIGINT, boss_hp INTEGER, damage INTEGER, last_user_id INTEGER,
                     {_provider.ForeignKey("world_boss_seasons", "last_user_id", "game_users", "user_id")});
                 ",
                 args = new object[] { }
@@ -890,7 +890,7 @@ VALUES
                 query = $@"
                     CREATE TABLE player_mail
                     (id {_provider.AutoIncrement}, user_id INTEGER, description_id TEXT, message TEXT, item_id INTEGER, goods_type INTEGER,
-                     count INTEGER, state INTEGER, sender_id INTEGER, mail_type INTEGER, limit_time INTEGER, shop_id INTEGER,
+                     count INTEGER, state INTEGER, sender_id INTEGER, mail_type INTEGER, limit_time BIGINT, shop_id INTEGER,
                     {_provider.ForeignKey("player_mail", "user_id", "game_users", "user_id")});
                 ",
                 args = new object[] { }
@@ -903,7 +903,7 @@ VALUES
             {
                 query = $@"
                     CREATE TABLE cronus_seasons
-                    (id {_provider.AutoIncrement}, season INTEGER, start_time INTEGER, end_time INTEGER);
+                    (id {_provider.AutoIncrement}, season INTEGER, start_time BIGINT, end_time BIGINT);
                 ",
                 args = new object[] { }
             },
@@ -920,7 +920,7 @@ VALUES
             {
                 query = $@"
                     CREATE TABLE cronus_progress
-                    (user_id INTEGER, season_id INTEGER, grade INTEGER, best_floor INTEGER, revive_count INTEGER, next_revive_time INTEGER,
+                    (user_id INTEGER, season_id INTEGER, grade INTEGER, best_floor INTEGER, revive_count INTEGER, next_revive_time BIGINT,
                     {_provider.PrimaryKey("cronus_progress", "user_id", "season_id", "grade")},
                     {_provider.ForeignKey("cronus_progress", "user_id", "game_users", "user_id")},
                     {_provider.ForeignKey("cronus_progress", "season_id", "cronus_seasons", "id")});
@@ -936,7 +936,7 @@ VALUES
                 query = $@"
                     CREATE TABLE cronus_hidden_stages
                     (user_id INTEGER, season_id INTEGER, grade INTEGER, stage_id INTEGER, state INTEGER, 
-                    max_wave INTEGER, entries INTEGER, best_time INTEGER, start_time INTEGER, end_time INTEGER,
+                    max_wave INTEGER, entries INTEGER, best_time INTEGER, start_time BIGINT, end_time BIGINT,
                     {_provider.PrimaryKey("cronus_hidden_stages", "user_id", "season_id", "grade", "stage_id")},
                     {_provider.ForeignKey("cronus_hidden_stages", "user_id", "game_users", "user_id")},
                     {_provider.ForeignKey("cronus_hidden_stages", "season_id", "cronus_seasons", "id")});
@@ -1008,7 +1008,7 @@ VALUES
             {
                 query = $@"
                     CREATE TABLE pvp_battle_progress
-                    (user_id INTEGER, season_id INTEGER, score INTEGER, consecutive_wins INTEGER, daily_wins INTEGER, win_reset_time INTEGER, list_reset_time INTEGER, daily_reset_time INTEGER,
+                    (user_id INTEGER, season_id INTEGER, score INTEGER, consecutive_wins INTEGER, daily_wins INTEGER, win_reset_time BIGINT, list_reset_time BIGINT, daily_reset_time BIGINT,
                     {_provider.PrimaryKey("pvp_battle_rank", "user_id", "season_id")},
                     {_provider.ForeignKey("pvp_battle_rank", "user_id", "game_users", "user_id")},
                     {_provider.ForeignKey("pvp_battle_rank", "season_id", "battle_seasons", "idx")});
@@ -1082,9 +1082,8 @@ VALUES
             {
                 query = $@"
                     CREATE TABLE collection_posts
-                    (post_id {_provider.AutoIncrement}, user_id INTEGER, character_id INTEGER, group_id INTEGER, range_id INTEGER, comment TEXT, insert_time INTEGER,
-                    {_provider.ForeignKey("collection_posts", "user_id", "game_users", "user_id")},
-                    {_provider.ForeignKey("collection_posts", "character_id", "characters", "uid")});
+                    (post_id {_provider.AutoIncrement}, user_id INTEGER, character_id INTEGER, group_id INTEGER, range_id INTEGER, comment TEXT, insert_time BIGINT,
+                    {_provider.ForeignKey("collection_posts", "user_id", "game_users", "user_id")});
                 ",
                 args = new object[] { }
             }

@@ -8,17 +8,17 @@ namespace CSPS.Handler
 {
     public class SetRefreshServerInfo : GenericHandler<SetRefreshServerInfoRequest, SetRefreshServerInfoResponse>
     {
-        public override AbstractResponse<SetRefreshServerInfoResponse> HandleRequest(AbstractRequest<SetRefreshServerInfoRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<SetRefreshServerInfoResponse>> HandleRequest(AbstractRequest<SetRefreshServerInfoRequest> request, AbstractDataProvider provider)
         {
-            var dungeonLimits = DungeonManager.GetDungeonLimitsByUserID(request.Token.User_Id, provider);
-            var worldBossData = WorldBossManager.GetAttackInfo(provider);
+            var dungeonLimits = await DungeonManager.GetDungeonLimitsByUserID(request.Token.User_Id, provider);
+            var worldBossData = await WorldBossManager.GetAttackInfo(provider);
 
-            UserManager.RefreshShopPurchaseLimits(request.Token.User_Id, provider);
+            await UserManager.RefreshShopPurchaseLimits(request.Token.User_Id, provider);
 
             var response = new SetRefreshServerInfoResponse()
             {
                 DungeonEnterLimitList = new(),
-                ShopList = ShopObj.FromInfo(UserManager.GetShopPurchases(request.Token.User_Id, provider)),
+                ShopList = ShopObj.FromInfo(await UserManager.GetShopPurchases(request.Token.User_Id, provider)),
                 WorldBossAttackInfo = worldBossData.EndTime == 0 ? null : new()
                 {
                     Season = worldBossData.Id,
@@ -43,9 +43,9 @@ namespace CSPS.Handler
 
             if (response.WorldBossAttackInfo != null)
             {
-                var attackingUser = UserManager.GetGameUserByUserID(worldBossData.LastUserId, provider);
+                var attackingUser = await UserManager.GetGameUserByUserID(worldBossData.LastUserId, provider);
                 response.WorldBossAttackInfo.LastUserNickname = attackingUser.Nickname;
-                foreach (var banInfo in WorldBossManager.GetBanList(worldBossData.Id, provider))
+                foreach (var banInfo in await WorldBossManager.GetBanList(worldBossData.Id, provider))
                 {
                     response.WorldBossAttackInfo.BanInfo.Add(banInfo.BanId);
                 }

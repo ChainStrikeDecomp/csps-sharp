@@ -9,10 +9,10 @@ namespace CSPS.Handler
 {
     public class GetChatServerInfo : GenericHandler<GetChatServerInfoRequest, GetChatServerInfoResponse>
     {
-        public override AbstractResponse<GetChatServerInfoResponse> HandleRequest(AbstractRequest<GetChatServerInfoRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<GetChatServerInfoResponse>> HandleRequest(AbstractRequest<GetChatServerInfoRequest> request, AbstractDataProvider provider)
         {
-            var playerDetails = UserManager.GetGameUserByUserID(request.Token.User_Id, provider);
-            var serverDetails = ServiceManager.GetChatServerInfo("chainstrike", provider);
+            var playerDetails = await UserManager.GetGameUserByUserID(request.Token.User_Id, provider);
+            var serverDetails = await ServiceManager.GetChatServerInfo("chainstrike", provider);
             var chatServerToken = ServiceManager.GetChatToken(request.Token, playerDetails);
 
             return new()

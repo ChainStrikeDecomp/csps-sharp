@@ -64,6 +64,13 @@ namespace CSPS
                         throw new Exception("DatabasePath must be specified in order to use SQLITE provider.");
                     provider = new SQLiteDataProvider(databasePath);
                     break;
+                case "POSTGRES":
+                    var databaseHost = Environment.GetEnvironmentVariable("DB_HOST") ?? "localhost";
+                    var databaseName = Environment.GetEnvironmentVariable("DB_NAME") ?? "csps";
+                    var databaseUser = Environment.GetEnvironmentVariable("DB_USER") ?? "postgres";
+                    var databasePassword = Environment.GetEnvironmentVariable("DB_PASSWORD") ?? "password";
+                    provider = new PostgresDataProvider(databaseHost, databaseName, databaseUser, databasePassword);
+                    break;
                 default:
                     throw new NotImplementedException($"Unsupported value for DatabaseProvider: {providerType}");
             }

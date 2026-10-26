@@ -8,9 +8,9 @@ namespace CSPS.Handler
 {
     public class GetGameUrls : GenericHandler<GetGameUrlsRequest, GetGameUrlsResponse>
     {
-        public override AbstractResponse<GetGameUrlsResponse> HandleRequest(AbstractRequest<GetGameUrlsRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<GetGameUrlsResponse>> HandleRequest(AbstractRequest<GetGameUrlsRequest> request, AbstractDataProvider provider)
         {
-            var config = provider.ExecuteQuery<ServerConfigItem>("SELECT * FROM server_config;");
+            var config = await provider.ExecuteQuery<ServerConfigItem>("SELECT * FROM server_config;");
 
             if (config.Count == 0)
             {

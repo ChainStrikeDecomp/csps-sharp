@@ -9,7 +9,7 @@ namespace CSPS.Handler
 {
     public class GetMailBoxItemReward : GenericHandler<GetMailBoxItemRewardRequest, GetMailBoxItemRewardResponse>
     {
-        public override AbstractResponse<GetMailBoxItemRewardResponse> HandleRequest(AbstractRequest<GetMailBoxItemRewardRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<GetMailBoxItemRewardResponse>> HandleRequest(AbstractRequest<GetMailBoxItemRewardRequest> request, AbstractDataProvider provider)
         {
             var result = new GetMailBoxItemRewardResponse();
             result.RewardItemList = new();
@@ -19,7 +19,7 @@ namespace CSPS.Handler
                 throw new Exception("GetMailBoxItemRewardResponse cannot currently handle switched rewards.");
             }
 
-            var userMail = UserManager.GetMail(request.Token.User_Id, provider);
+            var userMail = await UserManager.GetMail(request.Token.User_Id, provider);
             foreach(var mailId in request.Data.Params.MailIndexList)
             {
                 var mailData = userMail.FirstOrDefault(x => x.Id == mailId);
@@ -28,7 +28,7 @@ namespace CSPS.Handler
                     var nextReward = new RewardData() { id = 0, output = mailData.ItemId, type = mailData.GoodsType, value = mailData.Count, weight = 1000000 };
                     if (nextReward != null)
                     {
-                        var rewardData = UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
+                        var rewardData = await UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
                         if (rewardData == null)
                         {
                             return new()
@@ -47,12 +47,12 @@ namespace CSPS.Handler
                         });
                     }
                 }
-                UserManager.DeleteMail(request.Token.User_Id, mailId, provider);
+                await UserManager.DeleteMail(request.Token.User_Id, mailId, provider);
             }
 
-            var userData = UserManager.GetGameUserByUserID(request.Token.User_Id, provider);
-            result.MailBoxList = CSPSUtil.GetMailList(request.Token.User_Id, provider);
-            result.BoosterList = CSPSUtil.GetBoosterList(request.Token.User_Id, provider);
+            var userData = await UserManager.GetGameUserByUserID(request.Token.User_Id, provider);
+            result.MailBoxList = await CSPSUtil.GetMailList(request.Token.User_Id, provider);
+            result.BoosterList = await CSPSUtil.GetBoosterList(request.Token.User_Id, provider);
             result.TotalCharSlotCnt = userData.CharSlotCnt;
 
             return new()

@@ -7,10 +7,10 @@ namespace CSPS.Handler
 {
     public class SetRefreshSpecialMissionInfo : GenericHandler<SetRefreshSpecialMissionInfoRequest, SetRefreshSpecialMissionInfoResponse>
     {
-        public override AbstractResponse<SetRefreshSpecialMissionInfoResponse> HandleRequest(AbstractRequest<SetRefreshSpecialMissionInfoRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<SetRefreshSpecialMissionInfoResponse>> HandleRequest(AbstractRequest<SetRefreshSpecialMissionInfoRequest> request, AbstractDataProvider provider)
         {
             // similar to guardian missions this appears to be an in-progress/completion tracker. we don't need to pre-populate.
-            var specialMissionCompletions = MissionManager.GetCompletedSpecialMissions(request.Token.User_Id, provider);
+            var specialMissionCompletions = await MissionManager.GetCompletedSpecialMissions(request.Token.User_Id, provider);
 
             var response = new SetRefreshSpecialMissionInfoResponse()
             {
@@ -28,7 +28,7 @@ namespace CSPS.Handler
                 });
             }
 
-            var specialMissionProgress = MissionManager.GetRewardReadySpecialMissions(request.Token.User_Id, provider);
+            var specialMissionProgress = await MissionManager.GetRewardReadySpecialMissions(request.Token.User_Id, provider);
             foreach (var mission in specialMissionProgress)
             {
                 response.SpecialMissionLogList.Add(new()

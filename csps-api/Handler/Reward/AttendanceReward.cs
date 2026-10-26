@@ -8,13 +8,13 @@ namespace CSPS.Handler
 {
     public class AttendanceReward : GenericHandler<AttendanceRewardRequest, AttendanceRewardResponse>
     {
-        public override AbstractResponse<AttendanceRewardResponse> HandleRequest(AbstractRequest<AttendanceRewardRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<AttendanceRewardResponse>> HandleRequest(AbstractRequest<AttendanceRewardRequest> request, AbstractDataProvider provider)
         {
             var result = new AttendanceRewardResponse();
             result.Popup = false;
 
             var timestamp = DateTime.UtcNow;
-            var attendanceData = UserManager.GetAttendanceDataForMonth(request.Token.User_Id, timestamp.Month, timestamp.Year, provider);
+            var attendanceData = await UserManager.GetAttendanceDataForMonth(request.Token.User_Id, timestamp.Month, timestamp.Year, provider);
             if (attendanceData.Count > 0)
             {
                 var recentAttendance = attendanceData.MaxBy(x => x.StartTime);
@@ -22,7 +22,7 @@ namespace CSPS.Handler
                 {
                     result.Popup = true;
                     result.Day = recentAttendance.Day;
-                    UserManager.CompleteAttendanceData(request.Token.User_Id, recentAttendance.Day, timestamp.Month, timestamp.Year, provider);
+                    await UserManager.CompleteAttendanceData(request.Token.User_Id, recentAttendance.Day, timestamp.Month, timestamp.Year, provider);
                 }
             }
             

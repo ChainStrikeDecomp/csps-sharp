@@ -9,11 +9,11 @@ namespace CSPS.Handler
 {
     public class GetStageClearList : GenericHandler<GetStageClearListRequest, GetStageClearListResponse>
     {
-        public override AbstractResponse<GetStageClearListResponse> HandleRequest(AbstractRequest<GetStageClearListRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<GetStageClearListResponse>> HandleRequest(AbstractRequest<GetStageClearListRequest> request, AbstractDataProvider provider)
         {
             var targetUser = request.Data.Params.UserID == 0 ? request.Token.User_Id : request.Data.Params.UserID;
 
-            var clearedStages = DungeonManager.GetStageClearListWithProgressByUserID(targetUser, provider);
+            var clearedStages = await DungeonManager.GetStageClearListWithProgressByUserID(targetUser, provider);
             foreach(var stage in clearedStages)
             {
                 var stageDetails = CSVManager.DungeonStages[stage.StageID];

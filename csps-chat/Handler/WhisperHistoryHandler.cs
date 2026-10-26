@@ -9,7 +9,7 @@ namespace CSPS.Chat.Handler;
 
 public class WhisperHistoryHandler
 {
-    public static WhisperHistory GetChatHistory(WhisperHistoryRequest request, ChatToken token)
+    public static async Task<WhisperHistory> GetChatHistory(WhisperHistoryRequest request, ChatToken token)
     {
         var provider = ChainStrikeConfigManager.Provider;
 
@@ -21,7 +21,7 @@ public class WhisperHistoryHandler
         foreach (var target in request.OtherUserIdList)
         {
             var whisperData = new WhisperInfo() { MessageList = new() };
-            var messages = provider.ExecuteQuery<ChatWhisperMessageInfo>(@$"
+            var messages = await provider.ExecuteQuery<ChatWhisperMessageInfo>(@$"
 SELECT send_timestamp, message
 FROM chat_whisper_messages
 WHERE ((sender = {provider.Parameter} AND receiver = {provider.Parameter})
@@ -39,7 +39,7 @@ LIMIT {provider.Parameter}", target.OtherUserID, token.User_Id, target.OtherUser
                     ChatMsg = message.Message
                 });
 
-                provider.ExecuteQueryNoResult($"UPDATE chat_whisper_history SET last_read_timestamp = {provider.Parameter} WHERE sender = {provider.Parameter} AND receiver = {provider.Parameter}", timestamp, target.OtherUserID, token.User_Id);
+                await provider.ExecuteQueryNoResult($"UPDATE chat_whisper_history SET last_read_timestamp = {provider.Parameter} WHERE sender = {provider.Parameter} AND receiver = {provider.Parameter}", timestamp, target.OtherUserID, token.User_Id);
             }
 
             whisperData.MessageList = whisperData.MessageList.OrderBy(x => x.Timestamp).ToList();

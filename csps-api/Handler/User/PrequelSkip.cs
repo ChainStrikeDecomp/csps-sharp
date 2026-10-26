@@ -8,7 +8,7 @@ namespace CSPS.Handler
 {
     public class PrequelSkip : GenericHandler<PrequelSkipRequest, PrequelSkipResponse>
     {
-        public override AbstractResponse<PrequelSkipResponse> HandleRequest(AbstractRequest<PrequelSkipRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<PrequelSkipResponse>> HandleRequest(AbstractRequest<PrequelSkipRequest> request, AbstractDataProvider provider)
         {
             return new()
             {

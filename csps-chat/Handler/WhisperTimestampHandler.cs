@@ -1,15 +1,12 @@
 ﻿using CSPS.Chat.Data;
 using CSPS.Chat.Data.DBO;
 using CSPS.Data;
-using System;
-using System.Collections.Generic;
-using System.Text;
 
 namespace CSPS.Chat.Handler;
 
 public class WhisperTimestampHandler
 {
-    public static WhisperTimestamp GetWhisperTimestamps(WhisperTimestampRequest request, ChatToken token)
+    public static async Task<WhisperTimestamp> GetWhisperTimestamps(WhisperTimestampRequest request, ChatToken token)
     {
         var provider = ChainStrikeConfigManager.Provider;
 
@@ -17,7 +14,7 @@ public class WhisperTimestampHandler
 
         var result = new WhisperTimestamp() { Info = new() };
 
-        var whispers = provider.ExecuteQuery<ChatWhisperHistoryInfo>(@$"
+        var whispers = await provider.ExecuteQuery<ChatWhisperHistoryInfo>(@$"
 SELECT chat_whisper_history.*, COUNT(chat_whisper_messages.message_id) AS message_count
 FROM chat_whisper_history
 INNER JOIN chat_whisper_messages ON chat_whisper_history.sender = chat_whisper_messages.sender AND chat_whisper_history.receiver = chat_whisper_messages.receiver

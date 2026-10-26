@@ -8,12 +8,12 @@ namespace CSPS.Handler
 {
     public class GetGuardianMissionReward : GenericHandler<GetGuardianMissionRewardRequest, GetGuardianMissionRewardResponse>
     {
-        public override AbstractResponse<GetGuardianMissionRewardResponse> HandleRequest(AbstractRequest<GetGuardianMissionRewardRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<GetGuardianMissionRewardResponse>> HandleRequest(AbstractRequest<GetGuardianMissionRewardRequest> request, AbstractDataProvider provider)
         {
             var result = new GetGuardianMissionRewardResponse();
 
             // check if the player has completed the quest.
-            var activeMission = MissionManager.GetActiveGuardianMission(request.Token.User_Id, provider);
+            var activeMission = await MissionManager.GetActiveGuardianMission(request.Token.User_Id, provider);
             if (activeMission == null)
             {
                 return new()
@@ -36,11 +36,11 @@ namespace CSPS.Handler
                     };
                 }
 
-                MissionManager.ClaimGuardianMissionTotalReward(activeMission.Id, missionDetail.rewardPoint, provider);
+                await MissionManager.ClaimGuardianMissionTotalReward(activeMission.Id, missionDetail.rewardPoint, provider);
 
                 var rewardDetail = CSVManager.Rewards.Where(x => x.id == missionDetail.rewardID).ToList();
                 var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
-                var rewardData = UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
+                var rewardData = await UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
                 if (rewardData == null)
                 {
                     return new()
@@ -72,7 +72,7 @@ namespace CSPS.Handler
                     };
                 }
 
-                var missionProgress = MissionManager.GetGuardianMissionProgress(activeMission.Id, request.Data.Params.MissionId, activeMission.SetId, missionDetail.openDay, provider);
+                var missionProgress = await MissionManager.GetGuardianMissionProgress(activeMission.Id, request.Data.Params.MissionId, activeMission.SetId, missionDetail.openDay, provider);
                 if (missionProgress == null)
                 {
                     return new()
@@ -101,12 +101,12 @@ namespace CSPS.Handler
                 }
 
                 // complete quest
-                MissionManager.CompleteGuardianMission(activeMission.Id, request.Data.Params.MissionId, activeMission.SetId, missionDetail.openDay, missionDetail.rewardPoint, provider);
+                await MissionManager.CompleteGuardianMission(activeMission.Id, request.Data.Params.MissionId, activeMission.SetId, missionDetail.openDay, missionDetail.rewardPoint, provider);
                 activeMission.CurrentPoints += missionDetail.rewardPoint;
 
                 var rewardDetail = CSVManager.Rewards.Where(x => x.id == missionDetail.rewardID).ToList();
                 var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
-                var rewardData = UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
+                var rewardData = await UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
                 if (rewardData == null)
                 {
                     return new()
@@ -127,7 +127,7 @@ namespace CSPS.Handler
 
             var missionRewardDetail = CSVManager.GuardianMissionRewards[activeMission.RewardId];
             var allMissionDetail = CSVManager.GuardianMissions.FindAll(x => x.setID == activeMission.SetId);
-            var activeMissions = MissionManager.GetInProgressGuardianMissions(activeMission.Id, provider);
+            var activeMissions = await MissionManager.GetInProgressGuardianMissions(activeMission.Id, provider);
 
             result.GuardianMissionInfo = new()
             {

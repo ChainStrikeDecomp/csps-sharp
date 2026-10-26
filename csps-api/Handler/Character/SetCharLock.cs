@@ -9,11 +9,11 @@ namespace CSPS.Handler
 {
     public class SetCharLock : GenericHandler<SetCharLockRequest, SetCharLockResponse>
     {
-        public override AbstractResponse<SetCharLockResponse> HandleRequest(AbstractRequest<SetCharLockRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<SetCharLockResponse>> HandleRequest(AbstractRequest<SetCharLockRequest> request, AbstractDataProvider provider)
         {
             var result = new SetCharLockResponse();
 
-            var character = CharacterManager.GetCharacterByID(request.Data.Params.Uid, provider);
+            var character = await CharacterManager.GetCharacterByID(request.Data.Params.Uid, provider);
             if (character == null || character.OwnerID != request.Token.User_Id)
             {
                 return new()
@@ -24,7 +24,7 @@ namespace CSPS.Handler
             }
 
             var targetLock = !character.Locked;
-            CharacterManager.SetCharacterLockStatus(request.Data.Params.Uid, targetLock, provider);
+            await CharacterManager.SetCharacterLockStatus(request.Data.Params.Uid, targetLock, provider);
             character.Locked = targetLock;
             result.Char = RequestExtension.CharacterObjFromCharacterInfo(character);
 

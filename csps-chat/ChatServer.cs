@@ -234,7 +234,7 @@ public class ChatServer
                         if (packet.message.ChatType == CHAT_TYPE.WHISPHER)
                         {
                             // write to the DB.
-                            var timestamp = WhisperRequestHandler.WriteWhisper(ctx.playerID, packet.message.WhisperID, packet.message);
+                            var timestamp = await WhisperRequestHandler.WriteWhisper(ctx.playerID, packet.message.WhisperID, packet.message);
 
                             var notify = new UserWhisperNotifyPacket(packet.message, ctx.playerID, nickname, timestamp);
 
@@ -277,7 +277,7 @@ public class ChatServer
         }
     }
 
-    public static async void AcquireMessage(ChatNotify message)
+    public static async Task AcquireMessage(ChatNotify message)
     {
         if (userList.TryGetValue(message.UserID, out var ctx))
         {

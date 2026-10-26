@@ -9,12 +9,12 @@ namespace CSPS.Handler
 {
     public class GetSpecialAttendanceReward : GenericHandler<GetSpecialAttendanceRewardRequest, GetSpecialAttendanceRewardResponse>
     {
-        public override AbstractResponse<GetSpecialAttendanceRewardResponse> HandleRequest(AbstractRequest<GetSpecialAttendanceRewardRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<GetSpecialAttendanceRewardResponse>> HandleRequest(AbstractRequest<GetSpecialAttendanceRewardRequest> request, AbstractDataProvider provider)
         {
             var result = new GetSpecialAttendanceRewardResponse() { RewardList = new() };
 
             var timestamp = CSPSUtil.GetTimestamp();
-            var attendanceData = UserManager.GetSpecialAttendanceData(request.Token.User_Id, provider);
+            var attendanceData = await UserManager.GetSpecialAttendanceData(request.Token.User_Id, provider);
 
             // check if a pending reward exists
             var rewardData = attendanceData.FirstOrDefault(x => x.TypeId == request.Data.Params.TypeId && x.AttendanceDay == request.Data.Params.Day && x.StartTime < timestamp && !x.RewardReceived);
@@ -36,7 +36,7 @@ namespace CSPS.Handler
                 var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
                 if (nextReward.value != 0)
                 {
-                    var insertedReward = UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
+                    var insertedReward = await UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
                     if (insertedReward != null)
                         result.RewardList.Add(new()
                         {
@@ -50,7 +50,7 @@ namespace CSPS.Handler
             }
 
             // complete the current attendance.
-            UserManager.CompleteSpecialAttendanceData(request.Token.User_Id, rewardData.TypeId, rewardData.AttendanceDay, provider);
+            await UserManager.CompleteSpecialAttendanceData(request.Token.User_Id, rewardData.TypeId, rewardData.AttendanceDay, provider);
 
             return new()
             {
