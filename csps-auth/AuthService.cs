@@ -129,108 +129,118 @@ namespace CSPS
         {
             string response = "{}";
 
-            switch (request.Target.GetRemaining().ToString())
+            try
             {
-                case "/checkMaintenance":
-                    response = JsonConvert.SerializeObject(new CheckMaintenanceInfo() { MaintenanceList = new(), IdentityProviderList = providers }, ChainStrikeConfigManager.Serializer);
-                    break;
-                case "/signIn":
-                    {
-                        using var reader = new StreamReader(request.Content);
-                        var text = await reader.ReadToEndAsync();
-                        var body = JsonConvert.DeserializeObject<SignInRequest>(text, ChainStrikeConfigManager.Serializer);
-
-                        if (!providers.Contains(body.ProviderType))
+                switch (request.Target.GetRemaining().ToString())
+                {
+                    case "/checkMaintenance":
+                        response = JsonConvert.SerializeObject(new CheckMaintenanceInfo() { MaintenanceList = new(), IdentityProviderList = providers }, ChainStrikeConfigManager.Serializer);
+                        break;
+                    case "/signIn":
                         {
-                            return request.Respond().Status(404, "Requested provider is not enabled.").Build();
-                        }
+                            using var reader = new StreamReader(request.Content);
+                            var text = await reader.ReadToEndAsync();
+                            var body = JsonConvert.DeserializeObject<SignInRequest>(text, ChainStrikeConfigManager.Serializer);
 
-                        // local players can just be signed in with UID 0.
-                        // for LOCAL_OTHER, they use the UID provided in the body.
-                        if (body.ProviderType == AuthConstants.PROVIDER_LOCAL || body.ProviderType == AuthConstants.PROVIDER_LOCAL_OTHER)
-                        {
-                            var userId = 0;
-                            if (body.ProviderType == AuthConstants.PROVIDER_LOCAL_OTHER)
+                            if (!providers.Contains(body.ProviderType))
                             {
-                                userId = body.OtherUserID;
+                                return request.Respond().Status(404, "Requested provider is not enabled.").Build();
                             }
-                            response = JsonConvert.SerializeObject(new PlayerInfo()
+
+                            // local players can just be signed in with UID 0.
+                            // for LOCAL_OTHER, they use the UID provided in the body.
+                            if (body.ProviderType == AuthConstants.PROVIDER_LOCAL || body.ProviderType == AuthConstants.PROVIDER_LOCAL_OTHER)
                             {
-                                PlayerToken = AuthManager.CreateHiveToken(new() { User_Id = userId, Exp = int.MaxValue }),
-                                DID = userId.ToString(),
-                                PlayerID = userId,
-                                PlayerName = "Internal",
-                                ProviderType = body.ProviderType,
-                                ProviderUser = $"{body.ProviderType}::Internal_Local::{userId}"
-                            }, ChainStrikeConfigManager.Serializer);
-                        }
-                        else if (body.ProviderType == AuthConstants.PROVIDER_UNITY || body.ProviderType == AuthConstants.PROVIDER_GUEST)
-                        {
-                            // verify Unity token
-                            var jwksText = await Http.GetStringAsync("https://player-auth.services.api.unity.com/.well-known/jwks.json");
-                            var jwks = new JsonWebKeySet(jwksText);
-                            var parameters = new TokenValidationParameters
-                            {
-                                ValidateIssuer = false,
-                                ValidateAudience = false,
-                                ValidateLifetime = true,
-                                RequireExpirationTime = true,
-                                ClockSkew = TimeSpan.FromMinutes(2),
-                                ValidateIssuerSigningKey = true,
-                                IssuerSigningKeys = jwks.Keys,
-                                RequireSignedTokens = true,
-                                ValidAlgorithms = new[]
+                                var userId = 0;
+                                if (body.ProviderType == AuthConstants.PROVIDER_LOCAL_OTHER)
                                 {
+                                    userId = body.OtherUserID;
+                                }
+                                response = JsonConvert.SerializeObject(new PlayerInfo()
+                                {
+                                    PlayerToken = AuthManager.CreateHiveToken(new() { User_Id = userId, Exp = int.MaxValue }),
+                                    DID = userId.ToString(),
+                                    PlayerID = userId,
+                                    PlayerName = "Internal",
+                                    ProviderType = body.ProviderType,
+                                    ProviderUser = $"{body.ProviderType}::Internal_Local::{userId}"
+                                }, ChainStrikeConfigManager.Serializer);
+                            }
+                            else if (body.ProviderType == AuthConstants.PROVIDER_UNITY || body.ProviderType == AuthConstants.PROVIDER_GUEST)
+                            {
+                                // verify Unity token
+                                var jwksText = await Http.GetStringAsync("https://player-auth.services.api.unity.com/.well-known/jwks.json");
+                                var jwks = new JsonWebKeySet(jwksText);
+                                var parameters = new TokenValidationParameters
+                                {
+                                    ValidateIssuer = false,
+                                    ValidateAudience = false,
+                                    ValidateLifetime = true,
+                                    RequireExpirationTime = true,
+                                    ClockSkew = TimeSpan.FromMinutes(2),
+                                    ValidateIssuerSigningKey = true,
+                                    IssuerSigningKeys = jwks.Keys,
+                                    RequireSignedTokens = true,
+                                    ValidAlgorithms = new[]
+                                    {
                                     SecurityAlgorithms.RsaSha256
                                 }
-                            };
+                                };
 
-                            var result = await tokenHandler.ValidateTokenAsync(body.AccessToken, parameters);
+                                var result = await tokenHandler.ValidateTokenAsync(body.AccessToken, parameters);
 
-                            if (!result.IsValid)
-                            {
-                                return request.Respond().Status(403, "Invalid authentication token").Build();
+                                if (!result.IsValid)
+                                {
+                                    return request.Respond().Status(403, "Invalid authentication token").Build();
+                                }
+
+                                var jwtToken = result.SecurityToken as JsonWebToken;
+                                string playerId = jwtToken?.Subject ?? "";
+
+                                if (string.IsNullOrEmpty(playerId))
+                                {
+                                    return request.Respond().Status(403, "Invalid authentication ID").Build();
+                                }
+
+                                // lookup the user ID, or create a new user if needed.
+                                var hiveUser = await AuthService.GetHiveUser(playerId);
+                                if (hiveUser == null)
+                                {
+                                    return request.Respond().Status(500, "Hive user is invalid").Build();
+                                }
+
+                                response = JsonConvert.SerializeObject(new PlayerInfo()
+                                {
+                                    PlayerToken = AuthManager.CreateHiveToken(new() { User_Id = hiveUser.PlayerID, Exp = int.MaxValue }),
+                                    DID = hiveUser.PlayerID.ToString(),
+                                    PlayerID = hiveUser.PlayerID,
+                                    PlayerName = "Internal",
+                                    ProviderType = body.ProviderType,
+                                    ProviderUser = $"{body.ProviderType}::Provider::{hiveUser.ProviderID}"
+                                }, ChainStrikeConfigManager.Serializer);
                             }
-
-                            var jwtToken = result.SecurityToken as JsonWebToken;
-                            string playerId = jwtToken?.Subject ?? "";
-
-                            if (string.IsNullOrEmpty(playerId))
+                            else
                             {
-                                return request.Respond().Status(403, "Invalid authentication ID").Build();
+                                return request.Respond().Status(404, "No such auth provider implementation").Build();
                             }
-
-                            // lookup the user ID, or create a new user if needed.
-                            var hiveUser = await AuthService.GetHiveUser(playerId);
-                            if (hiveUser == null)
-                            {
-                                return request.Respond().Status(500, "Hive user is invalid").Build();
-                            }
-
-                            response = JsonConvert.SerializeObject(new PlayerInfo()
-                            {
-                                PlayerToken = AuthManager.CreateHiveToken(new() { User_Id = hiveUser.PlayerID, Exp = int.MaxValue }),
-                                DID = hiveUser.PlayerID.ToString(),
-                                PlayerID = hiveUser.PlayerID,
-                                PlayerName = "Internal",
-                                ProviderType = body.ProviderType,
-                                ProviderUser = $"{body.ProviderType}::Provider::{hiveUser.ProviderID}"
-                            }, ChainStrikeConfigManager.Serializer);
                         }
-                        else
-                        {
-                            return request.Respond().Status(404, "No such auth provider implementation").Build();
-                        }
-                    }
-                    break;
-                default:
-                    return request.Respond().Status(404, "No such auth endpoint").Build();
+                        break;
+                    default:
+                        return request.Respond().Status(404, "No such auth endpoint").Build();
+                }
+                Console.WriteLine($"AuthServer :: WebRequest {request.Target.GetRemaining()}: {response}");
+                return request.Respond()
+                        .Content(response)
+                        .Type(ContentType.ApplicationJson)
+                        .Build();
             }
-            Console.WriteLine($"AuthServer :: WebRequest {request.Target.GetRemaining()}: {response}");
-            return request.Respond()
-                    .Content(response)
-                    .Type(ContentType.ApplicationJson)
-                    .Build();
+            catch (Exception ex)
+            {
+                Console.WriteLine(ex);
+                return request.Respond()
+                        .Status(ResponseStatus.InternalServerError)
+                        .Build();
+            }
         }
 
         public ValueTask PrepareAsync() => ValueTask.CompletedTask;
