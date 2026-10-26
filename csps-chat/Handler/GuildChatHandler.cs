@@ -8,7 +8,7 @@ namespace CSPS.Chat.Handler;
 
 public class GuildChatHandler
 {
-    public static GuildHistory GetChatHistory(GuildHistoryRequest request, ChatToken token)
+    public static async Task<GuildHistory> GetChatHistory(GuildHistoryRequest request, ChatToken token)
     {
         return new() { MessageList = new() };
     }

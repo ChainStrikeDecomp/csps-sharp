@@ -10,7 +10,7 @@ namespace CSPS.Chat.Handler;
 
 public class WhisperRequestHandler
 {
-    public static long WriteWhisper(long sender, long receiver, ChatMessage message)
+    public static async Task<long> WriteWhisper(long sender, long receiver, ChatMessage message)
     {
         var messageData = JsonConvert.SerializeObject(message, ChainStrikeConfigManager.Serializer);
         var encoded = Convert.ToBase64String(Encoding.UTF8.GetBytes(messageData));
@@ -18,7 +18,7 @@ public class WhisperRequestHandler
         // add the message to the whisper table
         var provider = ChainStrikeConfigManager.Provider;
         var timestamp = (DateTime.UtcNow - DateTime.UnixEpoch).Ticks;
-        provider.Insert("chat_whisper_messages", new ChatWhisperMessageContent()
+        await provider.Insert("chat_whisper_messages", new ChatWhisperMessageContent()
         {
             Sender = sender,
             Receiver = receiver,
@@ -27,10 +27,10 @@ public class WhisperRequestHandler
         }, new[] { "message_id" });
 
         // update send_timestamp on the history table
-        var history = provider.ExecuteQuery<DBCount>($"SELECT COUNT(*) AS count FROM chat_whisper_history WHERE sender = {provider.Parameter} AND receiver = {provider.Parameter}", sender, receiver);
+        var history = await provider.ExecuteQuery<DBCount>($"SELECT COUNT(*) AS count FROM chat_whisper_history WHERE sender = {provider.Parameter} AND receiver = {provider.Parameter}", sender, receiver);
         if (history[0].Count == 0)
         {
-            provider.Insert("chat_whisper_history", new ChatWhisperHistoryInfo()
+            await provider.Insert("chat_whisper_history", new ChatWhisperHistoryInfo()
             {
                 Sender = sender,
                 Receiver = receiver,
@@ -40,14 +40,14 @@ public class WhisperRequestHandler
         }
         else
         {
-            provider.ExecuteQueryNoResult($"UPDATE chat_whisper_history SET last_send_timestamp = {provider.Parameter} WHERE sender = {provider.Parameter} AND receiver = {provider.Parameter}", timestamp, sender, receiver);
+            await provider.ExecuteQueryNoResult($"UPDATE chat_whisper_history SET last_send_timestamp = {provider.Parameter} WHERE sender = {provider.Parameter} AND receiver = {provider.Parameter}", timestamp, sender, receiver);
         }
 
         // update read_timestamp in reverse direction.
-        history = provider.ExecuteQuery<DBCount>($"SELECT COUNT(*) AS count FROM chat_whisper_history WHERE receiver = {provider.Parameter} AND sender = {provider.Parameter}", sender, receiver);
+        history = await provider.ExecuteQuery<DBCount>($"SELECT COUNT(*) AS count FROM chat_whisper_history WHERE receiver = {provider.Parameter} AND sender = {provider.Parameter}", sender, receiver);
         if (history[0].Count == 0)
         {
-            provider.Insert("chat_whisper_history", new ChatWhisperHistoryInfo()
+            await provider.Insert("chat_whisper_history", new ChatWhisperHistoryInfo()
             {
                 Sender = receiver,
                 Receiver = sender,
@@ -57,7 +57,7 @@ public class WhisperRequestHandler
         }
         else
         {
-            provider.ExecuteQueryNoResult($"UPDATE chat_whisper_history SET last_read_timestamp = {provider.Parameter} WHERE receiver = {provider.Parameter} AND sender = {provider.Parameter}", timestamp, sender, receiver);
+            await provider.ExecuteQueryNoResult($"UPDATE chat_whisper_history SET last_read_timestamp = {provider.Parameter} WHERE receiver = {provider.Parameter} AND sender = {provider.Parameter}", timestamp, sender, receiver);
         }
 
         return timestamp;

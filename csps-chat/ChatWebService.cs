@@ -32,7 +32,7 @@ namespace CSPS
             _ = Task.Run(ChatServer.RunChatServer);
 
             var (address, port) = GetGameServerConfig();
-            InitializeDatabase();
+            await InitializeDatabase();
 
             var api = Layout.Create()
                 .Add("/Chat", new ChatHandler());
@@ -55,16 +55,16 @@ namespace CSPS
             return (address, port);
         }
 
-        public static void InitializeDatabase()
+        public static async Task InitializeDatabase()
         {
             var provider = ChainStrikeConfigManager.Provider;
 
-            provider.ExecuteQueryNoResult($@"
+            await provider.ExecuteQueryNoResult($@"
 CREATE TABLE IF NOT EXISTS chat_whisper_history
 (sender INTEGER, receiver INTEGER, last_read_timestamp INTEGER, last_send_timestamp INTEGER,
 {provider.PrimaryKey("chat_whisper_history", "sender", "receiver")});");
 
-            provider.ExecuteQueryNoResult($@"
+            await provider.ExecuteQueryNoResult($@"
 CREATE TABLE IF NOT EXISTS chat_whisper_messages
 (message_id {provider.AutoIncrement}, sender INTEGER, receiver INTEGER, send_timestamp INTEGER, message TEXT);");
         }
@@ -89,17 +89,17 @@ CREATE TABLE IF NOT EXISTS chat_whisper_messages
                     response = "{}";
                     break;
                 case "/show_user_guild_chat.php":
-                    response = ProcessChatWebRequest<GuildHistoryRequest, GuildHistory>(GuildChatHandler.GetChatHistory, content);
+                    response = await ProcessChatWebRequest<GuildHistoryRequest, GuildHistory>(GuildChatHandler.GetChatHistory, content);
                     break;
                 case "/show_user_whisper_last_count.php":
-                    response = ProcessChatWebRequest<WhisperTimestampRequest, WhisperTimestamp>(WhisperTimestampHandler.GetWhisperTimestamps, content);
+                    response = await ProcessChatWebRequest<WhisperTimestampRequest, WhisperTimestamp>(WhisperTimestampHandler.GetWhisperTimestamps, content);
                     break;
                 case "/show_user_whisper.php":
-                    response = ProcessChatWebRequest<WhisperHistoryRequest, WhisperHistory>(WhisperHistoryHandler.GetChatHistory, content);
+                    response = await ProcessChatWebRequest<WhisperHistoryRequest, WhisperHistory>(WhisperHistoryHandler.GetChatHistory, content);
                     break;
                 case "/SendChatAcquire":
                     var notify = JsonConvert.DeserializeObject<ChatNotify>(content, ChainStrikeConfigManager.Serializer);
-                    if (notify != null) ChatServer.AcquireMessage(notify);
+                    if (notify != null) await ChatServer.AcquireMessage(notify);
                     response = "{}";
                     break;
                 default:
@@ -112,7 +112,7 @@ CREATE TABLE IF NOT EXISTS chat_whisper_messages
                     .Build();
         }
 
-        public static string ProcessChatWebRequest<T, R>(Func<T, ChatToken, R> handler, string content)
+        public static async Task<string> ProcessChatWebRequest<T, R>(Func<T, ChatToken, Task<R>> handler, string content)
         {
             if (Json.Deserialize(content) is not Dictionary<string, object> requestMini || !requestMini.TryGetValue("login_key", out var value) || value is not string tokenString)
             {
@@ -127,7 +127,7 @@ CREATE TABLE IF NOT EXISTS chat_whisper_messages
                 throw new Exception($"Couldn't convert request body to type {typeof(T)}.");
             }
 
-            return JsonConvert.SerializeObject(handler(request, chatToken), ChainStrikeConfigManager.Serializer);
+            return JsonConvert.SerializeObject(await handler(request, chatToken), ChainStrikeConfigManager.Serializer);
         }
 
         public ValueTask PrepareAsync() => ValueTask.CompletedTask;

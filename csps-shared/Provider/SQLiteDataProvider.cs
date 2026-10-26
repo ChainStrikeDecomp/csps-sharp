@@ -1,8 +1,5 @@
 ﻿using CSPS;
 using SQLite;
-using System;
-using System.Collections.Generic;
-using System.Formats.Asn1;
 
 public class SQLiteDataProvider : AbstractDataProvider
 {
@@ -32,23 +29,23 @@ public class SQLiteDataProvider : AbstractDataProvider
         _location = databaseLocation;
     }
 
-    public override void Connect()
+    public override async Task Connect()
     {
         _connection = new SQLiteConnection(_location);
-        ExecuteQueryNoResult("PRAGMA foreign_keys = ON;");
+        await ExecuteQueryNoResult("PRAGMA foreign_keys = ON;");
     }
 
-    public override void StartUpgrade()
+    public override async Task StartUpgrade()
     {
-        ExecuteQueryNoResult("CREATE TABLE IF NOT EXISTS upgrades (upgrade_name string primary key not null);");
+        await ExecuteQueryNoResult("CREATE TABLE IF NOT EXISTS upgrades (upgrade_name string primary key not null);");
     }
 
-    public override List<T> ExecuteQuery<T>(string query, params object[] args)
+    public override async Task<List<T>> ExecuteQuery<T>(string query, params object[] args)
     {
         return _connection.Query<T>(query, args);
     }
 
-    public override void ExecuteQueryBatch(List<DataQuery> queries)
+    public override async Task ExecuteQueryBatch(List<DataQuery> queries)
     {
         _connection.BeginTransaction();
 
@@ -68,37 +65,42 @@ public class SQLiteDataProvider : AbstractDataProvider
         }
     }
 
-    public override void ExecuteQueryNoResult(string query, params object[] args)
+    public override async Task ExecuteQueryNoResult(string query, params object[] args)
     {
         _connection.Execute(query, args);
     }
 
-    public override T Insert<T>(string table, T data, string[] skipColumns = null)
+    public override async Task<T> Insert<T>(string table, T data, string[] skipColumns = null)
     {
         return _connection.InsertAndReturn<T>(data, "", typeof(T), table, skipColumns);
     }
 
-    public override void Shutdown()
+    public override async Task Shutdown()
     {
         _connection.Close();
     }
 
-    public override AbstractDataProvider StartTransaction()
+    public override async Task<AbstractDataProvider> StartTransaction()
     {
         var subconnection = new SQLiteDataProvider(this._location);
-        subconnection.Connect();
+        await subconnection.Connect();
         subconnection._connection.BeginTransaction();
 
         return subconnection;
     }
 
-    public override void Commit()
+    public override async Task Commit()
     {
         _connection.Commit();
     }
 
-    public override void Rollback()
+    public override async Task Rollback()
     {
         _connection.Rollback();
+    }
+
+    public override async ValueTask DisposeAsync()
+    {
+        GC.SuppressFinalize(this);
     }
 }

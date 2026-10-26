@@ -23,12 +23,12 @@ namespace CSPS
             // spawn chat server
             _ = Task.Run(ChatServer.RunChatServer);
 
-            var patch = provider.ExecuteQuery<ServerPatch>("SELECT * FROM server_patch WHERE id IN (SELECT MAX(id) FROM server_patch);")[0].PatchVersion;
+            var patch = (await provider.ExecuteQuery<ServerPatch>("SELECT * FROM server_patch WHERE id IN (SELECT MAX(id) FROM server_patch);"))[0].PatchVersion;
 
             var (address, port) = APIService.GetGameServerConfig();
             var providers = AuthService.GetProviders();
 
-            ChatWebService.InitializeDatabase();
+            await ChatWebService.InitializeDatabase();
 
             AuthService.GetHiveUser = (providerID) => UserManager.CreateOrUpdateHiveProviderUser(providerID, provider);
             APIService.SendAcquire = ChatServer.AcquireMessage;
@@ -36,7 +36,7 @@ namespace CSPS
             var api = Layout.Create()
                 .Add("/Game", APIService.GetGameCommLayout())
                 .Add("/Report", new ReportHandler())
-                .Add("/Bundles", APIService.GetBundleLayout())
+                .Add("/Bundles", await APIService.GetBundleLayout())
                 .Add("/Chat", new ChatHandler())
                 .Add("/Auth", new AuthHandler(providers));
 

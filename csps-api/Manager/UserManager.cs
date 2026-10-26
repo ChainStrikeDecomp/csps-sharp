@@ -38,7 +38,7 @@ namespace CSPS.Manager
             }
         }
 
-        public static HiveUserInfo? CreateOrUpdateHiveProviderUser(string providerID, AbstractDataProvider provider)
+        public static async Task<HiveUserInfo?> CreateOrUpdateHiveProviderUser(string providerID, AbstractDataProvider provider)
         {
             if (GetHiveUserByProviderID(providerID, provider) == null)
             {
@@ -68,13 +68,13 @@ namespace CSPS.Manager
                     InsertTime = timestamp
                 };
 
-                provider.Insert("hive_users", newUserInfo, new[] { "player_id" });
+                await provider.Insert("hive_users", newUserInfo, new[] { "player_id" });
             }
             else
             {
                 // update timestamps on existing hive user
                 var timestamp = CSPSUtil.GetTimestamp();
-                provider.ExecuteQueryNoResult($"UPDATE hive_users SET update_time = {provider.Parameter} where provider_id = {provider.Parameter}",
+                await provider.ExecuteQueryNoResult($"UPDATE hive_users SET update_time = {provider.Parameter} where provider_id = {provider.Parameter}",
                 timestamp, providerID);
             }
 
