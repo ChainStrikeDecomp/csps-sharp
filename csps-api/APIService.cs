@@ -305,33 +305,44 @@ namespace CSPS
 
         public async ValueTask<IResponse?> HandleAsync(IRequest request)
         {
-            if (request.Target.GetRemaining().ToString().Split("/")[^1] == "health")
-                return request.Respond()
-                        .Content("OK")
-                        .Build();
-
-            var token = request.Headers["Authorization"].Replace("Bearer ", "");
-            if (!AuthManager.DecodeAdminToken(token))
+            try 
             {
+                if (request.Target.GetRemaining().ToString().Split("/")[^1] == "health")
+                    return request.Respond()
+                            .Content("OK")
+                            .Build();
+
+                var token = request.Headers["Authorization"].Replace("Bearer ", "");
+                if (!AuthManager.DecodeAdminToken(token))
+                {
+                    return request.Respond()
+                            .Status(ResponseStatus.Unauthorized)
+                            .Type(ContentType.ApplicationJson)
+                            .Build();
+                }
+
+                var endpoint = request.Target.GetRemaining().ToString().Split("/")[^1];
+                var param = request.Query;
+
+                var content = endpoint switch
+                {
+                    "GetProviderUser" => JsonConvert.SerializeObject(UserManager.CreateOrUpdateHiveProviderUser(param["userID"], ChainStrikeConfigManager.Provider), ChainStrikeConfigManager.Serializer),
+                    _ => "{}"
+                };
+
                 return request.Respond()
-                        .Status(ResponseStatus.Unauthorized)
-                        .Type(ContentType.ApplicationJson)
+                            .Content(content)
+                            .Type(ContentType.ApplicationJson)
+                            .Build();
+            } 
+            catch(Exception ex)
+            {
+                Console.WriteLine(ex);
+                return request.Respond()
+                        .Status(ResponseStatus.InternalServerError)
                         .Build();
             }
-
-            var endpoint = request.Target.GetRemaining().ToString().Split("/")[^1];
-            var param = request.Query;
-
-            var content = endpoint switch
-            {
-                "GetProviderUser" => JsonConvert.SerializeObject(UserManager.CreateOrUpdateHiveProviderUser(param["userID"], ChainStrikeConfigManager.Provider), ChainStrikeConfigManager.Serializer),
-                _ => "{}"
-            };
-
-            return request.Respond()
-                        .Content(content)
-                        .Type(ContentType.ApplicationJson)
-                        .Build();
+            
         }
 
         public ValueTask PrepareAsync() => ValueTask.CompletedTask;
