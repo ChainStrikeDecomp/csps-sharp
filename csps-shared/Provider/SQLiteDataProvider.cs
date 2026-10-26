@@ -5,6 +5,7 @@ public class SQLiteDataProvider : AbstractDataProvider
 {
     private SQLiteConnection _connection;
     private string _location;
+    private bool inTransaction = false;
 
     public override string Parameter { get => "?"; }
     public override string AutoIncrement { get => "INTEGER PRIMARY KEY AUTOINCREMENT"; }
@@ -101,6 +102,7 @@ public class SQLiteDataProvider : AbstractDataProvider
 
     public override async ValueTask DisposeAsync()
     {
+        _connection.Close();
         GC.SuppressFinalize(this);
     }
 }
