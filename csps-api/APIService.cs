@@ -326,7 +326,7 @@ namespace CSPS
 
                 var content = endpoint switch
                 {
-                    "GetProviderUser" => JsonConvert.SerializeObject(UserManager.CreateOrUpdateHiveProviderUser(param["userID"], ChainStrikeConfigManager.Provider), ChainStrikeConfigManager.Serializer),
+                    "GetProviderUser" => JsonConvert.SerializeObject(await UserManager.CreateOrUpdateHiveProviderUser(param["userID"], ChainStrikeConfigManager.Provider), ChainStrikeConfigManager.Serializer),
                     _ => "{}"
                 };
 
