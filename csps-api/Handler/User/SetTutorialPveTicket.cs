@@ -8,7 +8,7 @@ namespace CSPS.Handler
 {
     public class SetTutorialPveTicket : GenericHandler<SetTutorialPveTicketRequest, SetTutorialPveTicketResponse>
     {
-        public override AbstractResponse<SetTutorialPveTicketResponse> HandleRequest(AbstractRequest<SetTutorialPveTicketRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<SetTutorialPveTicketResponse>> HandleRequest(AbstractRequest<SetTutorialPveTicketRequest> request, AbstractDataProvider provider)
         {
             return new()
             {

@@ -10,12 +10,12 @@ namespace CSPS.Handler
 {
     public class SellCostume : GenericHandler<SellCostumeRequest, SellCostumeResponse>
     {
-        public override AbstractResponse<SellCostumeResponse> HandleRequest(AbstractRequest<SellCostumeRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<SellCostumeResponse>> HandleRequest(AbstractRequest<SellCostumeRequest> request, AbstractDataProvider provider)
         {
             var result = new SellCostumeResponse();
 
             var totalGold = 0;
-            var costumeData = UserManager.GetAllCostumes(request.Token.User_Id, provider);
+            var costumeData = await UserManager.GetAllCostumes(request.Token.User_Id, provider);
             foreach(var costume in request.Data.Params.CostumeUidList)
             {
                 var costumeDetail = costumeData.FirstOrDefault(x => x.UID == costume);
@@ -46,13 +46,13 @@ namespace CSPS.Handler
                     };
                 }
 
-                EquipmentManager.DeleteCostume(costume, provider);
+                await EquipmentManager.DeleteCostume(costume, provider);
                 totalGold += CSVManager.Costumes[costumeDetail.ID].sellValue;
             }
 
-            ItemManager.UpdateGoods(request.Token.User_Id, ItemConstants.GOODS_GOLD, totalGold, provider);
+            await ItemManager.UpdateGoods(request.Token.User_Id, ItemConstants.GOODS_GOLD, totalGold, provider);
 
-            result.CostumeList = CharacterCostumeObj.FromCostumeInfo(UserManager.GetAllCostumes(request.Token.User_Id, provider));
+            result.CostumeList = CharacterCostumeObj.FromCostumeInfo(await UserManager.GetAllCostumes(request.Token.User_Id, provider));
             return new()
             {
                 ErrorCode = (int) ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK,

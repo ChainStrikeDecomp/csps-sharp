@@ -9,11 +9,11 @@ namespace CSPS.Handler
 {
     public class SetChangeCostumeStatType : GenericHandler<SetChangeCostumeStatTypeRequest, SetChangeCostumeStatTypeResponse>
     {
-        public override AbstractResponse<SetChangeCostumeStatTypeResponse> HandleRequest(AbstractRequest<SetChangeCostumeStatTypeRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<SetChangeCostumeStatTypeResponse>> HandleRequest(AbstractRequest<SetChangeCostumeStatTypeRequest> request, AbstractDataProvider provider)
         {
             var result = new SetChangeCostumeStatTypeResponse();
 
-            var costumeData = EquipmentManager.GetCostumeByID(request.Data.Params.CostumeUid, provider);
+            var costumeData = await EquipmentManager.GetCostumeByID(request.Data.Params.CostumeUid, provider);
             if (costumeData == null || costumeData.OwnerID != request.Token.User_Id)
             {
                 return new()
@@ -35,7 +35,7 @@ namespace CSPS.Handler
             if (costumeData.ChangeCount != 0)
             {
                 var cost = CSVManager.GameData[(GameConstants.GAME_DATA_COSTUME_CHANGE_STAT_COST, 0)].value01;
-                var moonstoneCount = ItemManager.GetTotalElyonCount(request.Token.User_Id, provider);
+                var moonstoneCount = await ItemManager.GetTotalElyonCount(request.Token.User_Id, provider);
                 if (moonstoneCount < cost)
                 {
                     return new()
@@ -45,10 +45,10 @@ namespace CSPS.Handler
                     };
                 }
 
-                ItemManager.SubtractTotalElyon(request.Token.User_Id, cost, provider);
+                await ItemManager.SubtractTotalElyon(request.Token.User_Id, cost, provider);
             }
 
-            EquipmentManager.SetCostumeStatType(request.Data.Params.CostumeUid, request.Data.Params.ChangeStatType, provider);
+            await EquipmentManager.SetCostumeStatType(request.Data.Params.CostumeUid, request.Data.Params.ChangeStatType, provider);
             costumeData.StatType = request.Data.Params.ChangeStatType;
             result.CostumeObj = CharacterCostumeObj.FromCostumeInfo(costumeData);
 

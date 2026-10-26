@@ -9,15 +9,15 @@ namespace CSPS.Handler
 {
     public class ShopInfo : GenericHandler<ShopInfoRequest, ShopInfoResponse>
     {
-        public override AbstractResponse<ShopInfoResponse> HandleRequest(AbstractRequest<ShopInfoRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<ShopInfoResponse>> HandleRequest(AbstractRequest<ShopInfoRequest> request, AbstractDataProvider provider)
         {
             var result = new ShopInfoResponse();
 
-            UserManager.RefreshShopPurchaseLimits(request.Token.User_Id, provider);
+            await UserManager.RefreshShopPurchaseLimits(request.Token.User_Id, provider);
 
-            var magicShopData = UserManager.GetMagicShopData(request.Token.User_Id, provider);
+            var magicShopData = await UserManager.GetMagicShopData(request.Token.User_Id, provider);
 
-            result.ShopList = ShopObj.FromInfo(UserManager.GetShopPurchases(request.Token.User_Id, provider));
+            result.ShopList = ShopObj.FromInfo(await UserManager.GetShopPurchases(request.Token.User_Id, provider));
             result.MagicShop = new() { NextUpdateTime = magicShopData.UpdateTime, OpenSlotCount = magicShopData.SlotCount };
 
             return new()

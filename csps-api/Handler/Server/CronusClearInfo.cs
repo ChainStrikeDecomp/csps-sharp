@@ -9,11 +9,11 @@ namespace CSPS.Handler
 {
     public class CronusClearInfo : GenericHandler<CronusClearInfoRequest, CronusClearInfoResponse>
     {
-        public override AbstractResponse<CronusClearInfoResponse> HandleRequest(AbstractRequest<CronusClearInfoRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<CronusClearInfoResponse>> HandleRequest(AbstractRequest<CronusClearInfoRequest> request, AbstractDataProvider provider)
         {
             var result = new CronusClearInfoResponse();
 
-            var season = CronusManager.GetCurrentSeason(provider);
+            var season = await CronusManager.GetCurrentSeason(provider);
             if (season == null)
             {
                 return new()
@@ -23,7 +23,7 @@ namespace CSPS.Handler
                 };
             }
 
-            var ranking = CronusManager.GetStageRank(request.Data.Params.StageID, provider);
+            var ranking = await CronusManager.GetStageRank(request.Data.Params.StageID, provider);
             float totalCount = ranking.Sum(x => x.Count);
 
             result.CharacterRankList = new();
@@ -37,8 +37,8 @@ namespace CSPS.Handler
                 });
             }
 
-            var stageData = CronusManager.GetHiddenStageProgress(request.Token.User_Id, season.ID, provider);
-            result.CronusSeasonHiddenList = CronusSeasonHiddenObj.FromInfo(CronusManager.GetStageCredit(season.ID, request.Data.Params.StageID, provider), stageData);
+            var stageData = await CronusManager.GetHiddenStageProgress(request.Token.User_Id, season.ID, provider);
+            result.CronusSeasonHiddenList = CronusSeasonHiddenObj.FromInfo(await CronusManager.GetStageCredit(season.ID, request.Data.Params.StageID, provider), stageData);
 
             return new()
             {

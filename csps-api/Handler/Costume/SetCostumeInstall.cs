@@ -9,11 +9,11 @@ namespace CSPS.Handler
 {
     public class SetCostumeInstall : GenericHandler<SetCostumeInstallRequest, SetCostumeInstallResponse>
     {
-        public override AbstractResponse<SetCostumeInstallResponse> HandleRequest(AbstractRequest<SetCostumeInstallRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<SetCostumeInstallResponse>> HandleRequest(AbstractRequest<SetCostumeInstallRequest> request, AbstractDataProvider provider)
         {
             var result = new SetCostumeInstallResponse();
 
-            var characterData = CharacterManager.GetCharacterByID(request.Data.Params.CharUid, provider);
+            var characterData = await CharacterManager.GetCharacterByID(request.Data.Params.CharUid, provider);
             if (characterData == null || characterData.OwnerID != request.Token.User_Id)
             {
                 return new()
@@ -23,7 +23,7 @@ namespace CSPS.Handler
                 };
             }
 
-            var costumeData = EquipmentManager.GetCostumeByID(request.Data.Params.CostumeUid, provider);
+            var costumeData = await EquipmentManager.GetCostumeByID(request.Data.Params.CostumeUid, provider);
             if (costumeData == null || costumeData.OwnerID != request.Token.User_Id)
             {
                 return new()
@@ -34,7 +34,7 @@ namespace CSPS.Handler
             }
 
             // check for existing costume; must be removed first.
-            if (EquipmentManager.GetCharacterCostume(request.Data.Params.CharUid, provider) != null)
+            if (await EquipmentManager.GetCharacterCostume(request.Data.Params.CharUid, provider) != null)
             {
                 return new()
                 {
@@ -63,8 +63,8 @@ namespace CSPS.Handler
                 };
             }
 
-            EquipmentManager.InstallCharacterCostume(request.Data.Params.CharUid, request.Data.Params.CostumeUid, provider);
-            result.CostumeObj = CharacterCostumeObj.FromCostumeInfo(EquipmentManager.GetCostumeByID(request.Data.Params.CostumeUid, provider));
+            await EquipmentManager.InstallCharacterCostume(request.Data.Params.CharUid, request.Data.Params.CostumeUid, provider);
+            result.CostumeObj = CharacterCostumeObj.FromCostumeInfo(await EquipmentManager.GetCostumeByID(request.Data.Params.CostumeUid, provider));
 
             return new()
             {

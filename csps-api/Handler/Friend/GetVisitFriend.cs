@@ -9,12 +9,12 @@ namespace CSPS.Handler
 {
     public class GetVisitFriend : GenericHandler<GetVisitFriendRequest, GetVisitFriendResponse>
     {
-        public override AbstractResponse<GetVisitFriendResponse> HandleRequest(AbstractRequest<GetVisitFriendRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<GetVisitFriendResponse>> HandleRequest(AbstractRequest<GetVisitFriendRequest> request, AbstractDataProvider provider)
         {
             var result = new GetVisitFriendResponse();
             var friendId = request.Data.Params.VisitUserId;
 
-            if (!UserManager.AreUsersFriends(request.Token.User_Id, friendId, provider) && request.Token.User_Id != friendId)
+            if (!await UserManager.AreUsersFriends(request.Token.User_Id, friendId, provider) && request.Token.User_Id != friendId)
             {
                 return new()
                 {
@@ -22,24 +22,24 @@ namespace CSPS.Handler
                 };
             }
 
-            var gameUser = UserManager.GetGameUserByUserID(friendId, provider);
-            result.UserInfo = new CombinedUserInfo(UserManager.GetHiveUser(gameUser.HiveID, provider), gameUser);
-            result.CharList = RequestExtension.CharacterObjFromCharacterInfo(CharacterManager.GetCharacters(gameUser.UserID, provider));
+            var gameUser = await UserManager.GetGameUserByUserID(friendId, provider);
+            result.UserInfo = new CombinedUserInfo(await UserManager.GetHiveUser(gameUser.HiveID, provider), gameUser);
+            result.CharList = RequestExtension.CharacterObjFromCharacterInfo(await CharacterManager.GetCharacters(gameUser.UserID, provider));
 
-            var equipmentList = EquipmentManager.GetEquipmentByUserID(gameUser.UserID, provider);
+            var equipmentList = await EquipmentManager.GetEquipmentByUserID(gameUser.UserID, provider);
             foreach (var equipment in equipmentList)
             {
-                equipment.SetSubProperties(EquipmentManager.GetEquipmentSubPropertiesByEquipmentUID(equipment.UID, provider));
+                equipment.SetSubProperties(await EquipmentManager.GetEquipmentSubPropertiesByEquipmentUID(equipment.UID, provider));
             }
             result.TotalEquipmentList = equipmentList;
-            result.CharEquipmentList = CharacterManager.GetCharacterEquipmentByUserID(gameUser.UserID, provider);
+            result.CharEquipmentList = await CharacterManager.GetCharacterEquipmentByUserID(gameUser.UserID, provider);
 
-            result.CostumeList = CharacterCostumeObj.FromCostumeInfo(UserManager.GetAllCostumes(gameUser.UserID, provider));
+            result.CostumeList = CharacterCostumeObj.FromCostumeInfo(await UserManager.GetAllCostumes(gameUser.UserID, provider));
 
-            var nexus = NexusManager.GetNexusInfoByUserID(gameUser.UserID, provider);
-            result.Nexus = new CombinedNexusInfo(nexus, NexusManager.GetNexusBuffsByNexusUID(nexus.UID, provider));
+            var nexus = await NexusManager.GetNexusInfoByUserID(gameUser.UserID, provider);
+            result.Nexus = new CombinedNexusInfo(nexus, await NexusManager.GetNexusBuffsByNexusUID(nexus.UID, provider));
 
-            var collection = CharacterManager.GetCollectionInfo(gameUser.UserID, provider);
+            var collection = await CharacterManager.GetCollectionInfo(gameUser.UserID, provider);
             var collectionRange = new Dictionary<int, List<int>>();
             foreach(var coll in collection)
             {

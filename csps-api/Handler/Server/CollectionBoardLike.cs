@@ -9,17 +9,17 @@ namespace CSPS.Handler
 {
     public class CollectionBoardLike : GenericHandler<CollectionBoardLikeRequest, CollectionBoardLikeResponse>
     {
-        public override AbstractResponse<CollectionBoardLikeResponse> HandleRequest(AbstractRequest<CollectionBoardLikeRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<CollectionBoardLikeResponse>> HandleRequest(AbstractRequest<CollectionBoardLikeRequest> request, AbstractDataProvider provider)
         {
             var result = new CollectionBoardLikeResponse();
 
-            UserManager.UpdateCollectionBoardLike(request.Token.User_Id, request.Data.Params.BoardIdx, true, provider);
+            await UserManager.UpdateCollectionBoardLike(request.Token.User_Id, request.Data.Params.BoardIdx, true, provider);
 
-            var postings = UserManager.GetCollectionBoardPostings(request.Data.Params.CharGroup, request.Data.Params.AttackRangeID, request.Data.Params.SortType, 0, provider);
-            var likes = UserManager.GetCollectionBoardLikes(request.Token.User_Id, provider);
+            var postings = await UserManager.GetCollectionBoardPostings(request.Data.Params.CharGroup, request.Data.Params.AttackRangeID, request.Data.Params.SortType, 0, provider);
+            var likes = await UserManager.GetCollectionBoardLikes(request.Token.User_Id, provider);
             result.CollectionBoardList = CollectionBoardObj.FromInfo(postings, likes);
 
-            result.LikeCount = UserManager.GetCollectionBoardLikeCount(request.Data.Params.BoardIdx, provider);
+            result.LikeCount = await UserManager.GetCollectionBoardLikeCount(request.Data.Params.BoardIdx, provider);
 
             return new()
             {

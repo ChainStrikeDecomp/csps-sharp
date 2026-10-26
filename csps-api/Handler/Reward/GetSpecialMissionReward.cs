@@ -8,7 +8,7 @@ namespace CSPS.Handler
 {
     public class GetSpecialMissionReward : GenericHandler<GetSpecialMissionRewardRequest, GetSpecialMissionRewardResponse>
     {
-        public override AbstractResponse<GetSpecialMissionRewardResponse> HandleRequest(AbstractRequest<GetSpecialMissionRewardRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<GetSpecialMissionRewardResponse>> HandleRequest(AbstractRequest<GetSpecialMissionRewardRequest> request, AbstractDataProvider provider)
         {
             var result = new GetSpecialMissionRewardResponse();
 
@@ -22,7 +22,7 @@ namespace CSPS.Handler
                 };
             }
 
-            var completions = MissionManager.GetCompletedSpecialMissions(request.Token.User_Id, provider);
+            var completions = await MissionManager.GetCompletedSpecialMissions(request.Token.User_Id, provider);
             if (completions.Any(x => x.MissionId == request.Data.Params.MissionId && x.ClearValue == request.Data.Params.ClearValue))
             {
                 return new()
@@ -34,7 +34,7 @@ namespace CSPS.Handler
 
             // TODO: check they can claim! the info to check progress/completion is not encoded in tables.
             /*
-            var progress = MissionManager.GetRewardReadySpecialMissions(request.Token.User_Id, provider);
+            var progress = await MissionManager.GetRewardReadySpecialMissions(request.Token.User_Id, provider);
             if (!progress.Any(x => x.MissionId == request.Data.Params.MissionId && x.Progress == request.Data.Params.ClearValue))
             {
                 return new()
@@ -47,7 +47,7 @@ namespace CSPS.Handler
 
             var rewardDetail = CSVManager.Rewards.Where(x => x.id == missionDetail.rewardId).ToList();
             var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
-            var rewardData = UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
+            var rewardData = await UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
             if (rewardData == null)
             {
                 return new()
@@ -66,7 +66,7 @@ namespace CSPS.Handler
                 RewardItemObjList = rewardData
             });
 
-            MissionManager.CompleteSpecialMission(request.Token.User_Id, request.Data.Params.MissionId, request.Data.Params.ClearValue, provider);
+            await MissionManager.CompleteSpecialMission(request.Token.User_Id, request.Data.Params.MissionId, request.Data.Params.ClearValue, provider);
             result.SpecialMissionLogObj = new()
             {
                 MissionId = request.Data.Params.MissionId,

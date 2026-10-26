@@ -9,12 +9,12 @@ namespace CSPS.Handler
 {
     public class GetDailyQuestReward : GenericHandler<GetDailyQuestRewardRequest, GetDailyQuestRewardResponse>
     {
-        public override AbstractResponse<GetDailyQuestRewardResponse> HandleRequest(AbstractRequest<GetDailyQuestRewardRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<GetDailyQuestRewardResponse>> HandleRequest(AbstractRequest<GetDailyQuestRewardRequest> request, AbstractDataProvider provider)
         {
             var result = new GetDailyQuestRewardResponse();
 
             // check if the player has completed the quest.
-            var questProgress = QuestManager.GetDailyQuestProgress(request.Token.User_Id, request.Data.Params.DailyQuestId, provider);
+            var questProgress = await QuestManager.GetDailyQuestProgress(request.Token.User_Id, request.Data.Params.DailyQuestId, provider);
             if (questProgress == null)
             {
                 return new()
@@ -53,15 +53,15 @@ namespace CSPS.Handler
             }
 
             // complete quest
-            QuestManager.CompleteDailyQuest(request.Token.User_Id, request.Data.Params.DailyQuestId, provider);
-            QuestManager.AddQuestProgressWithType(
+            await QuestManager.CompleteDailyQuest(request.Token.User_Id, request.Data.Params.DailyQuestId, provider);
+            await QuestManager.AddQuestProgressWithType(
                 request.Token.User_Id, 1, provider,
                 conditionMode: QuestConstants.QUEST_CONDITION_COLLECT_DAILY_CHALLENGE_REWARD
             );
 
             var rewardDetail = CSVManager.Rewards.Where(x => x.id == questDetail.rewardId).ToList();
             var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
-            var rewardData = UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
+            var rewardData = await UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
             if (rewardData == null)
             {
                 return new()

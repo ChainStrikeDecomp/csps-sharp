@@ -8,11 +8,11 @@ namespace CSPS.Handler
 {
     public class FriendRequestAccept : GenericHandler<FriendRequestAcceptRequest, FriendRequestAcceptResponse>
     {
-        public override AbstractResponse<FriendRequestAcceptResponse> HandleRequest(AbstractRequest<FriendRequestAcceptRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<FriendRequestAcceptResponse>> HandleRequest(AbstractRequest<FriendRequestAcceptRequest> request, AbstractDataProvider provider)
         {
             var result = new FriendRequestAcceptResponse();
 
-            var friends = UserManager.GetFriends(request.Token.User_Id, provider);
+            var friends = await UserManager.GetFriends(request.Token.User_Id, provider);
             if (!friends.Any(x => x.SenderId == request.Data.Params.TargetUserId && x.ReceiverId == request.Token.User_Id && !x.IsAccepted))
             {
                 return new()
@@ -21,7 +21,7 @@ namespace CSPS.Handler
                 };
             }
 
-            UserManager.AcceptFriendRequest(request.Data.Params.TargetUserId, request.Token.User_Id, provider);
+            await UserManager.AcceptFriendRequest(request.Data.Params.TargetUserId, request.Token.User_Id, provider);
 
             return new()
             {

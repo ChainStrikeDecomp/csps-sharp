@@ -8,10 +8,10 @@ namespace CSPS.Handler
 {
     public class CollectionInfo : GenericHandler<CollectionInfoRequest, CollectionInfoResponse>
     {
-        public override AbstractResponse<CollectionInfoResponse> HandleRequest(AbstractRequest<CollectionInfoRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<CollectionInfoResponse>> HandleRequest(AbstractRequest<CollectionInfoRequest> request, AbstractDataProvider provider)
         {
             var targetUser = request.Data.Params.UserID == 0 ? request.Token.User_Id : request.Data.Params.UserID;
-            var collected = CharacterManager.GetCollectionInfo(targetUser, provider);
+            var collected = await CharacterManager.GetCollectionInfo(targetUser, provider);
 
             return new()
             {

@@ -9,11 +9,11 @@ namespace CSPS.Handler
 {
     public class SetCostumeReplace : GenericHandler<SetCostumeReplaceRequest, SetCostumeReplaceResponse>
     {
-        public override AbstractResponse<SetCostumeReplaceResponse> HandleRequest(AbstractRequest<SetCostumeReplaceRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<SetCostumeReplaceResponse>> HandleRequest(AbstractRequest<SetCostumeReplaceRequest> request, AbstractDataProvider provider)
         {
             var result = new SetCostumeReplaceResponse();
 
-            var characterData = CharacterManager.GetCharacterByID(request.Data.Params.CharUid, provider);
+            var characterData = await CharacterManager.GetCharacterByID(request.Data.Params.CharUid, provider);
             if (characterData == null || characterData.OwnerID != request.Token.User_Id)
             {
                 return new()
@@ -23,7 +23,7 @@ namespace CSPS.Handler
                 };
             }
 
-            var costumeData = EquipmentManager.GetCostumeByID(request.Data.Params.CostumeUid, provider);
+            var costumeData = await EquipmentManager.GetCostumeByID(request.Data.Params.CostumeUid, provider);
             if (costumeData == null || costumeData.OwnerID != request.Token.User_Id)
             {
                 return new()
@@ -34,13 +34,13 @@ namespace CSPS.Handler
             }
 
             // check for existing costume; must be removed first.
-            var currentCostume = EquipmentManager.GetCharacterCostume(request.Data.Params.CharUid, provider);
+            var currentCostume = await EquipmentManager.GetCharacterCostume(request.Data.Params.CharUid, provider);
             if (currentCostume != null)
             {
                 // do removal
-                var currentCostumeData = EquipmentManager.GetCostumeByID(currentCostume.CostumeId, provider);
+                var currentCostumeData = await EquipmentManager.GetCostumeByID(currentCostume.CostumeId, provider);
                 var currentCostumeCost = CSVManager.Costumes[currentCostumeData.ID].unequipCost;
-                if (ItemManager.GetTotalGoldCount(request.Token.User_Id, provider) < currentCostumeCost)
+                if (await ItemManager.GetTotalGoldCount(request.Token.User_Id, provider) < currentCostumeCost)
                 {
                     return new()
                     {
@@ -48,8 +48,8 @@ namespace CSPS.Handler
                         ErrorMessage = $"Not enough gold to unequip existing costume."
                     };
                 }
-                ItemManager.SubtractTotalGold(request.Token.User_Id, currentCostumeCost, provider);
-                EquipmentManager.UninstallCharacterCostume(currentCostume.CostumeId, provider);
+                await ItemManager.SubtractTotalGold(request.Token.User_Id, currentCostumeCost, provider);
+                await EquipmentManager.UninstallCharacterCostume(currentCostume.CostumeId, provider);
             }
 
             if (EquipmentManager.GetCostumeAssignmentInfo(request.Data.Params.CostumeUid, provider) != null)
@@ -72,8 +72,8 @@ namespace CSPS.Handler
                 };
             }
 
-            EquipmentManager.InstallCharacterCostume(request.Data.Params.CharUid, request.Data.Params.CostumeUid, provider);
-            result.CostumeObj = CharacterCostumeObj.FromCostumeInfo(EquipmentManager.GetCostumeByID(request.Data.Params.CostumeUid, provider));
+            await EquipmentManager.InstallCharacterCostume(request.Data.Params.CharUid, request.Data.Params.CostumeUid, provider);
+            result.CostumeObj = CharacterCostumeObj.FromCostumeInfo(await EquipmentManager.GetCostumeByID(request.Data.Params.CostumeUid, provider));
 
             return new()
             {

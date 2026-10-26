@@ -9,7 +9,7 @@ namespace CSPS.Handler
 {
     public class SetCharLevelUp : GenericHandler<SetCharLevelUpRequest, SetCharLevelUpResponse>
     {
-        public override AbstractResponse<SetCharLevelUpResponse> HandleRequest(AbstractRequest<SetCharLevelUpRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<SetCharLevelUpResponse>> HandleRequest(AbstractRequest<SetCharLevelUpRequest> request, AbstractDataProvider provider)
         {
             var result = new SetCharLevelUpResponse();
 
@@ -17,7 +17,7 @@ namespace CSPS.Handler
             var itemCounts = request.Data.Params.ItemList.GroupBy(x => x).ToDictionary(x => x.Key, x => x.Count());
 
             // check the character is owned
-            var character = CharacterManager.GetCharacterByID(request.Data.Params.Uid, provider);
+            var character = await CharacterManager.GetCharacterByID(request.Data.Params.Uid, provider);
             if (character == null || character.OwnerID != request.Token.User_Id)
             {
                 return new()
@@ -28,7 +28,7 @@ namespace CSPS.Handler
             }
 
             // claim input items
-            var items = ItemManager.GetItemsByUserID(request.Token.User_Id, provider);
+            var items = await ItemManager.GetItemsByUserID(request.Token.User_Id, provider);
             var totalGold = 0;
             var totalExp = 0;
             foreach(var item in itemCounts)
@@ -42,7 +42,7 @@ namespace CSPS.Handler
                         ErrorMessage = $"You do not own enough items to level up this character ({(ownedCount != null ? ownedCount.Count : 0)} / {item.Value})."
                     };
                 }
-                ItemManager.UpdateItem(request.Token.User_Id, item.Key, -item.Value, provider);
+                await ItemManager.UpdateItem(request.Token.User_Id, item.Key, -item.Value, provider);
 
                 if (!CSVManager.LevelUpItems.TryGetValue(item.Key, out var itemData))
                 {
@@ -58,7 +58,7 @@ namespace CSPS.Handler
             }
 
             // claim gold
-            var goldOwned = ItemManager.GetTotalGoldCount(request.Token.User_Id, provider);
+            var goldOwned = await ItemManager.GetTotalGoldCount(request.Token.User_Id, provider);
             if (goldOwned < totalGold)
             {
                 return new()
@@ -67,12 +67,12 @@ namespace CSPS.Handler
                     ErrorMessage = $"You do not own enough gold to level up this character ({goldOwned} / {totalGold})."
                 };
             }
-            ItemManager.SubtractTotalGold(request.Token.User_Id, totalGold, provider);
+            await ItemManager.SubtractTotalGold(request.Token.User_Id, totalGold, provider);
 
             // grant experience/levels
-            result.Char = CSPSUtil.GrantCharacterExperience(request.Data.Params.Uid, totalExp, false, provider);
+            result.Char = await CSPSUtil.GrantCharacterExperience(request.Data.Params.Uid, totalExp, false, provider);
 
-            QuestManager.AddQuestProgressWithType(
+            await QuestManager.AddQuestProgressWithType(
                 request.Token.User_Id, itemCounts.Sum(x => x.Value), provider,
                 conditionMode: QuestConstants.QUEST_CONDITION_GUARDIAN_EXP_POTION_LEVEL_UP, includeEmptyType: true
             );

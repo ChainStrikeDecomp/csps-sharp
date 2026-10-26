@@ -8,7 +8,7 @@ namespace CSPS.Handler
 {
     public class DungeonContinue : GenericHandler<DungeonContinueRequest, DungeonContinueResponse>
     {
-        public override AbstractResponse<DungeonContinueResponse> HandleRequest(AbstractRequest<DungeonContinueRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<DungeonContinueResponse>> HandleRequest(AbstractRequest<DungeonContinueRequest> request, AbstractDataProvider provider)
         {
             var result = new DungeonContinueResponse();
 
@@ -21,7 +21,7 @@ namespace CSPS.Handler
                 };
             }
 
-            var dungeonDetails = DungeonManager.GetStageProgressInfo(request.Data.Params.DungeonUniqueKey, provider);
+            var dungeonDetails = await DungeonManager.GetStageProgressInfo(request.Data.Params.DungeonUniqueKey, provider);
             // check this dungeon exists and is not ended.
             if (dungeonDetails.DungeonUniqueKey != request.Data.Params.DungeonUniqueKey || dungeonDetails.EndTime != 0 || dungeonDetails.StageID != request.Data.Params.DungeonStageID)
             {
@@ -44,7 +44,7 @@ namespace CSPS.Handler
                 };
             }
 
-            var totalMoonstones = ItemManager.GetTotalElyonCount(request.Token.User_Id, provider);
+            var totalMoonstones = await ItemManager.GetTotalElyonCount(request.Token.User_Id, provider);
             if (totalMoonstones < chapterDetails.continuePrice)
             {
                 return new()
@@ -53,9 +53,9 @@ namespace CSPS.Handler
                     ErrorMessage = $"Not enough moonstones for dungeon continue ({totalMoonstones} / {chapterDetails.continuePrice})."
                 };
             }
-            ItemManager.SubtractTotalElyon(request.Token.User_Id, chapterDetails.continuePrice, provider);
+            await ItemManager.SubtractTotalElyon(request.Token.User_Id, chapterDetails.continuePrice, provider);
 
-            DungeonManager.IncreaseDungeonContinueCount(request.Data.Params.DungeonUniqueKey, provider);
+            await DungeonManager.IncreaseDungeonContinueCount(request.Data.Params.DungeonUniqueKey, provider);
 
             result.DungeonContinueCount = dungeonDetails.ContinueCount + 1;
 

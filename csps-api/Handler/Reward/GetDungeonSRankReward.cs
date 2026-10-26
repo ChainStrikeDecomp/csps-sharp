@@ -8,7 +8,7 @@ namespace CSPS.Handler
 {
     public class GetDungeonSRankReward : GenericHandler<GetDungeonSRankRewardRequest, GetDungeonSRankRewardResponse>
     {
-        public override AbstractResponse<GetDungeonSRankRewardResponse> HandleRequest(AbstractRequest<GetDungeonSRankRewardRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<GetDungeonSRankRewardResponse>> HandleRequest(AbstractRequest<GetDungeonSRankRewardRequest> request, AbstractDataProvider provider)
         {
             var result = new GetDungeonSRankRewardResponse();
             result.RewardItemList = new();
@@ -16,7 +16,7 @@ namespace CSPS.Handler
             var rewardData = CSVManager.SRankRewards[request.Data.Params.Mode];
 
             // check if the user meets the requirement of S ranks
-            var allCleared = DungeonManager.GetStageClearListByUserID(request.Token.User_Id, provider)
+            var allCleared = (await DungeonManager.GetStageClearListByUserID(request.Token.User_Id, provider))
                 .Where(x => x.ClearRank == GameConstants.STAGE_RANK_S)
                 // 1 == NormalBattle
                 .Count(x => CSVManager.DungeonChapters[CSVManager.DungeonStages[x.StageID].chapterId].type == 1 && CSVManager.DungeonChapters[CSVManager.DungeonStages[x.StageID].chapterId].grade == request.Data.Params.Mode);
@@ -31,7 +31,7 @@ namespace CSPS.Handler
             }
 
             // check if already granted
-            var ownedRewards = DungeonManager.GetAcquiredDifficultyRewards(request.Token.User_Id, provider);
+            var ownedRewards = await DungeonManager.GetAcquiredDifficultyRewards(request.Token.User_Id, provider);
             if (ownedRewards.Contains(request.Data.Params.Mode))
             {
                 return new()
@@ -46,7 +46,7 @@ namespace CSPS.Handler
             var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
             if (nextReward.value != 0)
             {
-                var insertedReward = UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
+                var insertedReward = await UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
                 if (insertedReward != null)
                     result.RewardItemList.Add(new()
                     {
@@ -58,7 +58,7 @@ namespace CSPS.Handler
                     });
             }
 
-            DungeonManager.AddDifficultyReward(request.Token.User_Id, request.Data.Params.Mode, provider);
+            await DungeonManager.AddDifficultyReward(request.Token.User_Id, request.Data.Params.Mode, provider);
 
             return new()
             {

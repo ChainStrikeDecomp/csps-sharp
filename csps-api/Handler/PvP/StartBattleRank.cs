@@ -8,16 +8,16 @@ namespace CSPS.Handler
 {
     public class StartBattleRank : GenericHandler<StartBattleRankRequest, StartBattleRankResponse>
     {
-        public override AbstractResponse<StartBattleRankResponse> HandleRequest(AbstractRequest<StartBattleRankRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<StartBattleRankResponse>> HandleRequest(AbstractRequest<StartBattleRankRequest> request, AbstractDataProvider provider)
         {
             var result = new StartBattleRankResponse();
 
-            var season = BattleManager.GetActiveBattleSeasons(provider).First(x => x.ID == 2);
-            BattleManager.EnsurePlayerBattleData(request.Token.User_Id, season.Idx, provider);
-            BattleManager.EnsurePlayerBattleData(request.Data.Params.DefenseID, season.Idx, provider);
+            var season = (await BattleManager.GetActiveBattleSeasons(provider)).First(x => x.ID == 2);
+            await BattleManager.EnsurePlayerBattleData(request.Token.User_Id, season.Idx, provider);
+            await BattleManager.EnsurePlayerBattleData(request.Data.Params.DefenseID, season.Idx, provider);
 
             // check character ownership
-            var playerCharacters = CharacterManager.GetCharacters(request.Token.User_Id, provider);
+            var playerCharacters = await CharacterManager.GetCharacters(request.Token.User_Id, provider);
             if (request.Data.Params.CharUidList.Any(x => !playerCharacters.Exists(y => y.UID == x)))
             {
                 return new()
@@ -28,7 +28,7 @@ namespace CSPS.Handler
             }
 
             // get starting stats
-            var offenseStats = BattleManager.GetBattleRankProgressInfo(request.Token.User_Id, season.Idx, provider);
+            var offenseStats = await BattleManager.GetBattleRankProgressInfo(request.Token.User_Id, season.Idx, provider);
             if (offenseStats == null)
             {
                 return new()
@@ -38,7 +38,7 @@ namespace CSPS.Handler
                 };
             }
 
-            var defenseStats = BattleManager.GetBattleRankProgressInfo(request.Data.Params.DefenseID, season.Idx, provider);
+            var defenseStats = await BattleManager.GetBattleRankProgressInfo(request.Data.Params.DefenseID, season.Idx, provider);
             if (defenseStats == null)
             {
                 return new()
@@ -52,10 +52,10 @@ namespace CSPS.Handler
             result.DefenseCharEquipmentList = new();
             foreach(var character in request.Data.Params.DefenseCharUidList)
             {
-                result.DefenseCharEquipmentList[character] = EquipmentManager.GetEquipmentByCharacterID(character, provider);
+                result.DefenseCharEquipmentList[character] = await EquipmentManager.GetEquipmentByCharacterID(character, provider);
                 foreach(var equip in result.DefenseCharEquipmentList[character])
                 {
-                    equip.SetSubProperties(EquipmentManager.GetEquipmentSubPropertiesByEquipmentUID(equip.UID, provider));
+                    equip.SetSubProperties(await EquipmentManager.GetEquipmentSubPropertiesByEquipmentUID(equip.UID, provider));
                 }
             }
 
@@ -80,7 +80,7 @@ namespace CSPS.Handler
                 };
             }
 
-            var ticketCount = ItemManager.GetGoodsCountByType(request.Token.User_Id, pvpStage.ticketType, provider);
+            var ticketCount = await ItemManager.GetGoodsCountByType(request.Token.User_Id, pvpStage.ticketType, provider);
             if (ticketCount < pvpStage.ticketValue)
             {
                 return new()
@@ -89,10 +89,10 @@ namespace CSPS.Handler
                     ErrorMessage = $"You do not have enough tickets to fight in the Promotional Battle ({ticketCount} / {pvpStage.ticketValue})."
                 };
             }
-            ItemManager.UpdateGoods(request.Token.User_Id, pvpStage.ticketType, -pvpStage.ticketValue, provider);
+            await ItemManager.UpdateGoods(request.Token.User_Id, pvpStage.ticketType, -pvpStage.ticketValue, provider);
 
             // create defense log for revenge. this is done here because the EndBattleRank call doesn't pass any character lists.
-            BattleManager.CreateDefenseLog(
+            await BattleManager.CreateDefenseLog(
                 season.Idx, request.Token.User_Id, request.Data.Params.DefenseID, offenseStats.Score, defenseStats.Score, 
                 request.Data.Params.CharUidList, request.Data.Params.DefenseCharUidList, provider
             );

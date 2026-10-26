@@ -8,11 +8,11 @@ namespace CSPS.Handler
 {
     public class SetCharSlotExtend : GenericHandler<SetCharSlotExtendRequest, SetCharSlotExtendResponse>
     {
-        public override AbstractResponse<SetCharSlotExtendResponse> HandleRequest(AbstractRequest<SetCharSlotExtendRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<SetCharSlotExtendResponse>> HandleRequest(AbstractRequest<SetCharSlotExtendRequest> request, AbstractDataProvider provider)
         {
             var result = new SetCharSlotExtendResponse();
 
-            var playerData = UserManager.GetGameUserByUserID(request.Token.User_Id, provider);
+            var playerData = await UserManager.GetGameUserByUserID(request.Token.User_Id, provider);
 
             var extendData = CSVManager.GameData[(GameConstants.GAME_DATA_CHAR_SLOT_COST, request.Data.Params.GoodsType)];
             var totalCost = extendData.value02 * request.Data.Params.NumExtend;
@@ -30,7 +30,7 @@ namespace CSPS.Handler
             switch (request.Data.Params.GoodsType)
             {
                 case ItemConstants.GOODS_ELYON:
-                    var totalMoonstones = ItemManager.GetTotalElyonCount(request.Token.User_Id, provider);
+                    var totalMoonstones = await ItemManager.GetTotalElyonCount(request.Token.User_Id, provider);
                     if (totalMoonstones < totalCost)
                     {
                         return new()
@@ -39,10 +39,10 @@ namespace CSPS.Handler
                             ErrorMessage = $"Not enough moonstones for slot extend ({totalMoonstones} / {totalCost})."
                         };
                     }
-                    ItemManager.SubtractTotalElyon(request.Token.User_Id, totalCost, provider);
+                    await ItemManager.SubtractTotalElyon(request.Token.User_Id, totalCost, provider);
                     break;
                 case ItemConstants.GOODS_GOLD:
-                    var totalGold = ItemManager.GetTotalGoldCount(request.Token.User_Id, provider);
+                    var totalGold = await ItemManager.GetTotalGoldCount(request.Token.User_Id, provider);
                     if (totalGold < totalCost)
                     {
                         return new()
@@ -51,7 +51,7 @@ namespace CSPS.Handler
                             ErrorMessage = $"Not enough gold for slot extend ({totalGold} / {totalCost})."
                         };
                     }
-                    ItemManager.SubtractTotalGold(request.Token.User_Id, totalCost, provider);
+                    await ItemManager.SubtractTotalGold(request.Token.User_Id, totalCost, provider);
                     break;
                 default:
                     return new()
@@ -61,7 +61,7 @@ namespace CSPS.Handler
                     };
             }
 
-            UserManager.AddSlots(request.Token.User_Id, "char", totalSlots, provider);
+            await UserManager.AddSlots(request.Token.User_Id, "char", totalSlots, provider);
 
             return new()
             {

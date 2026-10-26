@@ -9,11 +9,11 @@ namespace CSPS.Handler
 {
     public class SetCostumeLock : GenericHandler<SetCostumeLockRequest, SetCostumeLockResponse>
     {
-        public override AbstractResponse<SetCostumeLockResponse> HandleRequest(AbstractRequest<SetCostumeLockRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<SetCostumeLockResponse>> HandleRequest(AbstractRequest<SetCostumeLockRequest> request, AbstractDataProvider provider)
         {
             var result = new SetCostumeLockResponse();
 
-            var costumeData = EquipmentManager.GetCostumeByID(request.Data.Params.CostumeUid, provider);
+            var costumeData = await EquipmentManager.GetCostumeByID(request.Data.Params.CostumeUid, provider);
             if (costumeData == null || costumeData.OwnerID != request.Token.User_Id)
             {
                 return new()
@@ -24,7 +24,7 @@ namespace CSPS.Handler
             }
 
             var targetLock = !costumeData.Locked;
-            EquipmentManager.SetCostumeLockStatus(request.Data.Params.CostumeUid, targetLock, provider);
+            await EquipmentManager.SetCostumeLockStatus(request.Data.Params.CostumeUid, targetLock, provider);
             costumeData.Locked = targetLock;
             result.CostumeObj = CharacterCostumeObj.FromCostumeInfo(costumeData);
 

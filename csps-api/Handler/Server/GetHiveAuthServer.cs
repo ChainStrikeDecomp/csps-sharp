@@ -10,9 +10,9 @@ namespace CSPS.Handler
 {
     public class GetHiveAuthServer : GenericHandler<GetHiveAuthServerRequest, GetHiveAuthServerResponse>
     {
-        public override AbstractResponse<GetHiveAuthServerResponse> HandleRequest(AbstractRequest<GetHiveAuthServerRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<GetHiveAuthServerResponse>> HandleRequest(AbstractRequest<GetHiveAuthServerRequest> request, AbstractDataProvider provider)
         {
-            var serverAuth = provider.ExecuteQuery<ServerConfigItem>("SELECT * FROM server_config WHERE config_name = 'auth_url';");
+            var serverAuth = await provider.ExecuteQuery<ServerConfigItem>("SELECT * FROM server_config WHERE config_name = 'auth_url';");
 
             return new()
             {

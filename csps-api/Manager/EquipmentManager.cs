@@ -17,7 +17,7 @@ ON equipment.uid = character_equipment.equipment_id
 WHERE owner_id = {provider.Parameter}", userID);
         }
 
-        public static async Task<EquipmentInfo?> GetEquipmentByID(int equipmentID, AbstractDataProvider provider)
+        public static async Task<EquipmentInfo> GetEquipmentByID(int equipmentID, AbstractDataProvider provider)
         {
             var result = await provider.ExecuteQuery<EquipmentInfo>($@"
 SELECT equipment.*, COALESCE(character_equipment.character_id, 0) AS use_char_uid 

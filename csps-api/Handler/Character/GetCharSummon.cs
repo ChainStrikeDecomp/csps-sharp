@@ -9,7 +9,7 @@ namespace CSPS.Handler
 {
     public class GetCharSummon : GenericHandler<GetCharSummonRequest, GetCharSummonResponse>
     {
-        public override AbstractResponse<GetCharSummonResponse> HandleRequest(AbstractRequest<GetCharSummonRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<GetCharSummonResponse>> HandleRequest(AbstractRequest<GetCharSummonRequest> request, AbstractDataProvider provider)
         {
             var result = new GetCharSummonResponse();
 
@@ -31,10 +31,10 @@ namespace CSPS.Handler
             // check if this summon type qualifies for a free summon
             if (ItemConstants.FREE_SUMMON_IDS.Contains(request.Data.Params.SummonId))
             {
-                var freeSummonDetail = ItemManager.GetFreeSummonDetails(request.Token.User_Id, request.Data.Params.SummonId, provider);
+                var freeSummonDetail = await ItemManager.GetFreeSummonDetails(request.Token.User_Id, request.Data.Params.SummonId, provider);
                 if (freeSummonDetail.NextFreeSummonTime < CSPSUtil.GetTimestamp())
                 {
-                    var timestamp = ItemManager.UpdateFreeSummonTime(request.Token.User_Id, request.Data.Params.SummonId, provider);
+                    var timestamp = await ItemManager.UpdateFreeSummonTime(request.Token.User_Id, request.Data.Params.SummonId, provider);
                     result.FreeSummonCheck = 1;
                     result.FreeSummonTime = timestamp;
                 }
@@ -43,7 +43,7 @@ namespace CSPS.Handler
             // check the result to see if enough tickets and gold are owned
             if (result.FreeSummonCheck == 0)
             {
-                var gold = ItemManager.GetTotalGoldCount(request.Token.User_Id, provider);
+                var gold = await ItemManager.GetTotalGoldCount(request.Token.User_Id, provider);
                 if (gold < selectedSummonData.goldPrice)
                 {
                     return new()
@@ -53,8 +53,8 @@ namespace CSPS.Handler
                     };
                 }
 
-                var totalTicket = ItemManager.GetGoodsCountByType(request.Token.User_Id, selectedSummonData.tokenType, provider);
-                if (selectedSummonData.tokenType == ItemConstants.GOODS_ELYON) totalTicket = ItemManager.GetTotalElyonCount(request.Token.User_Id, provider);
+                var totalTicket = await ItemManager.GetGoodsCountByType(request.Token.User_Id, selectedSummonData.tokenType, provider);
+                if (selectedSummonData.tokenType == ItemConstants.GOODS_ELYON) totalTicket = await ItemManager.GetTotalElyonCount(request.Token.User_Id, provider);
                 if (totalTicket < selectedSummonData.tokenPrice)
                 {
                     return new()
@@ -67,17 +67,17 @@ namespace CSPS.Handler
                 // claim goods from the user
                 if (selectedSummonData.tokenType == ItemConstants.GOODS_ELYON)
                 {
-                    ItemManager.SubtractTotalElyon(request.Token.User_Id, selectedSummonData.tokenPrice, provider);
+                    await ItemManager.SubtractTotalElyon(request.Token.User_Id, selectedSummonData.tokenPrice, provider);
                 }
                 else
                 {
-                    ItemManager.UpdateGoods(request.Token.User_Id, selectedSummonData.tokenType, -selectedSummonData.tokenPrice, provider);
+                    await ItemManager.UpdateGoods(request.Token.User_Id, selectedSummonData.tokenType, -selectedSummonData.tokenPrice, provider);
                 }
-                ItemManager.SubtractTotalGold(request.Token.User_Id, selectedSummonData.goldPrice, provider);
+                await ItemManager.SubtractTotalGold(request.Token.User_Id, selectedSummonData.goldPrice, provider);
             }
 
             // grant summon points
-            UserManager.AddSummonPoints(request.Token.User_Id, selectedSummonData.gainPoints, provider);
+            await UserManager.AddSummonPoints(request.Token.User_Id, selectedSummonData.gainPoints, provider);
 
             result.RewardList = new();
             var totalCount = selectedSummonData.repeatCount;
@@ -92,7 +92,7 @@ namespace CSPS.Handler
                     selectedReward = possibleRewards.First(x => x.output == request.Data.Params.RewardId);
                 }
 
-                var rewardData = UserManager.GrantReward(request.Token.User_Id, selectedReward, provider);
+                var rewardData = await UserManager.GrantReward(request.Token.User_Id, selectedReward, provider);
                 if (rewardData == null)
                 {
                     return new()
@@ -112,18 +112,18 @@ namespace CSPS.Handler
                 var characterDetail = CSVManager.Characters[selectedReward.output];
                 if (characterDetail.naturalGrade == 5)
                 {
-                    QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
+                    await QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
                         conditionMode: QuestConstants.QUEST_CONDITION_SUMMON_5_STAR_GUARDIAN
                     );
                 }
             }
 
-            var summonPoints = UserManager.GetSummonPointsByUserID(request.Token.User_Id, provider);
+            var summonPoints = await UserManager.GetSummonPointsByUserID(request.Token.User_Id, provider);
             result.SummonPoint = summonPoints.SummonPoint;
 
-            result.StoryRemainReward = UserManager.GetPendingCollectionRewardCount(request.Token.User_Id, provider);
+            result.StoryRemainReward = await UserManager.GetPendingCollectionRewardCount(request.Token.User_Id, provider);
 
-            QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
+            await QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
                 conditionMode: QuestConstants.QUEST_CONDITION_SUMMON_GUARDIAN, conditionType: request.Data.Params.SummonId, includeEmptyType: true
             );
 

@@ -1081,8 +1081,7 @@ VALUES
                 query = $@"
                     CREATE TABLE collection_posts
                     (post_id {_provider.AutoIncrement}, user_id INTEGER, character_id INTEGER, group_id INTEGER, range_id INTEGER, comment TEXT, insert_time INTEGER,
-                    {_provider.ForeignKey("collection_posts", "user_id", "game_users", "user_id")},
-                    {_provider.ForeignKey("collection_posts", "character_id", "characters", "uid")});
+                    {_provider.ForeignKey("collection_posts", "user_id", "game_users", "user_id")});
                 ",
                 args = new object[] { }
             }

@@ -8,11 +8,11 @@ namespace CSPS.Handler
 {
     public class CollectionBoardDelete : GenericHandler<CollectionBoardDeleteRequest, CollectionBoardDeleteResponse>
     {
-        public override AbstractResponse<CollectionBoardDeleteResponse> HandleRequest(AbstractRequest<CollectionBoardDeleteRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<CollectionBoardDeleteResponse>> HandleRequest(AbstractRequest<CollectionBoardDeleteRequest> request, AbstractDataProvider provider)
         {
             var result = new CollectionBoardDeleteResponse();
 
-            var posting = UserManager.GetCollectionBoardPosting(request.Data.Params.BoardIdx, provider);
+            var posting = await UserManager.GetCollectionBoardPosting(request.Data.Params.BoardIdx, provider);
             if (posting == null || posting.UserID != request.Token.User_Id)
             {
                 return new()
@@ -22,7 +22,7 @@ namespace CSPS.Handler
                 };
             }
 
-            UserManager.DeleteCollectionBoardPosting(request.Data.Params.BoardIdx, provider);
+            await UserManager.DeleteCollectionBoardPosting(request.Data.Params.BoardIdx, provider);
 
             return new()
             {

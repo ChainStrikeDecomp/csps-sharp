@@ -8,18 +8,18 @@ namespace CSPS.Handler
 {
     public class SetManagedDeck : GenericHandler<SetManagedDeckRequest, SetManagedDeckResponse>
     {
-        public override AbstractResponse<SetManagedDeckResponse> HandleRequest(AbstractRequest<SetManagedDeckRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<SetManagedDeckResponse>> HandleRequest(AbstractRequest<SetManagedDeckRequest> request, AbstractDataProvider provider)
         {
             var result = new SetManagedDeckResponse();
 
-            BattleManager.ResetChapterBattleDeck(request.Token.User_Id, request.Data.Params.ChapterID, provider);
+            await BattleManager.ResetChapterBattleDeck(request.Token.User_Id, request.Data.Params.ChapterID, provider);
 
             foreach(var deck in request.Data.Params.DeckList)
             {
-                var deckID = BattleManager.AddChapterBattleDeck(request.Token.User_Id, request.Data.Params.ChapterID, provider);
+                var deckID = await BattleManager.AddChapterBattleDeck(request.Token.User_Id, request.Data.Params.ChapterID, provider);
                 foreach (var placement in deck)
                 {
-                    BattleManager.AddDeckPlacement(request.Token.User_Id, new BattleDeckPlacementInfo()
+                    await BattleManager.AddDeckPlacement(request.Token.User_Id, new BattleDeckPlacementInfo()
                     {
                         DeckID = deckID,
                         CharacterID = placement.UID,

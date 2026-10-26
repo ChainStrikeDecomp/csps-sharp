@@ -12,7 +12,7 @@ namespace CSPS.Handler
 {
     public class Login : GenericHandler<LoginRequest, LoginResponse>
     {
-        public override AbstractResponse<LoginResponse> HandleRequest(AbstractRequest<LoginRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<LoginResponse>> HandleRequest(AbstractRequest<LoginRequest> request, AbstractDataProvider provider)
         {
             // handle authentication/token-exchange
             // this new game token will be sent back to the client as the new access token.
@@ -25,52 +25,52 @@ namespace CSPS.Handler
             }
 
             // create or update Hive and Game users
-            UserManager.CreateOrUpdateHiveUser(RequestExtension.HiveUserFromLoginRequest(request.Data.Params), provider);
-            var isNewUser = UserManager.CreateOrUpdateGameUser(RequestExtension.HiveUserFromLoginRequest(request.Data.Params), provider);
+            await UserManager.CreateOrUpdateHiveUser(RequestExtension.HiveUserFromLoginRequest(request.Data.Params), provider);
+            var isNewUser = await UserManager.CreateOrUpdateGameUser(RequestExtension.HiveUserFromLoginRequest(request.Data.Params), provider);
 
-            var gameUser = UserManager.GetGameUserByHiveID(request.Data.Params.PlayerID, provider);
+            var gameUser = await UserManager.GetGameUserByHiveID(request.Data.Params.PlayerID, provider);
             var gameToken = AuthManager.DoAuthExchange(request.Data.Params.AccessToken, gameUser);
 
             if (string.IsNullOrEmpty(gameUser.Nickname)) isNewUser = true;
 
-            var userInfo = new CombinedUserInfo(UserManager.GetHiveUser(request.Data.Params.PlayerID, provider), gameUser);
-            var guildInfo = new GuildUserInfo(userInfo, GuildManager.GetGuildInfoByUserID(gameUser.UserID, provider));
-            var characters = CharacterManager.GetCharacters(gameUser.UserID, provider);
-            var dungeonLimits = DungeonManager.GetDungeonLimitsByUserID(gameUser.UserID, provider);
-            var nexus = NexusManager.GetNexusInfoByUserID(gameUser.UserID, provider);
-            var nexusInfo = new CombinedNexusInfo(nexus, NexusManager.GetNexusBuffsByNexusUID(nexus.UID, provider));
-            var objectBuffs = ObjectBuffInfo.FromList(BattleManager.GetObjectBuffsByUserID(gameUser.UserID, provider));
-            var itemInventory = ItemManager.GetItemsByUserID(gameUser.UserID, provider);
+            var userInfo = new CombinedUserInfo(await UserManager.GetHiveUser(request.Data.Params.PlayerID, provider), gameUser);
+            var guildInfo = new GuildUserInfo(userInfo, await GuildManager.GetGuildInfoByUserID(gameUser.UserID, provider));
+            var characters = await CharacterManager.GetCharacters(gameUser.UserID, provider);
+            var dungeonLimits = await DungeonManager.GetDungeonLimitsByUserID(gameUser.UserID, provider);
+            var nexus = await NexusManager.GetNexusInfoByUserID(gameUser.UserID, provider);
+            var nexusInfo = new CombinedNexusInfo(nexus, await NexusManager.GetNexusBuffsByNexusUID(nexus.UID, provider));
+            var objectBuffs = ObjectBuffInfo.FromList(await BattleManager.GetObjectBuffsByUserID(gameUser.UserID, provider));
+            var itemInventory = await ItemManager.GetItemsByUserID(gameUser.UserID, provider);
 
-            var equipmentList = EquipmentManager.GetEquipmentByUserID(gameUser.UserID, provider);
+            var equipmentList = await EquipmentManager.GetEquipmentByUserID(gameUser.UserID, provider);
             foreach(var equipment in equipmentList)
             {
-                equipment.SetSubProperties(EquipmentManager.GetEquipmentSubPropertiesByEquipmentUID(equipment.UID, provider));
+                equipment.SetSubProperties(await EquipmentManager.GetEquipmentSubPropertiesByEquipmentUID(equipment.UID, provider));
             }
 
-            var characterEquipment = CharacterManager.GetCharacterEquipmentByUserID(gameUser.UserID, provider);
-            var tutorials = QuestManager.GetCompletedTutorialsByUserID(gameUser.UserID, provider);
-            var quests = QuestManager.GetQuestProgressByUserID(gameUser.UserID, provider);
-            var summonPoints = UserManager.GetSummonPointsByUserID(gameUser.UserID, provider);
+            var characterEquipment = await CharacterManager.GetCharacterEquipmentByUserID(gameUser.UserID, provider);
+            var tutorials = await QuestManager.GetCompletedTutorialsByUserID(gameUser.UserID, provider);
+            var quests = await QuestManager.GetQuestProgressByUserID(gameUser.UserID, provider);
+            var summonPoints = await UserManager.GetSummonPointsByUserID(gameUser.UserID, provider);
 
-            var chapterRewards = DungeonManager.GetChapterStarRewards(gameUser.UserID, provider);
+            var chapterRewards = await DungeonManager.GetChapterStarRewards(gameUser.UserID, provider);
 
-            var seasonList = BattleManager.GetActiveBattleSeasons(provider);
+            var seasonList = await BattleManager.GetActiveBattleSeasons(provider);
 
-            var guildMemberInfo = GuildManager.GetGuildMemberInfo(gameUser.UserID, provider);
+            var guildMemberInfo = await GuildManager.GetGuildMemberInfo(gameUser.UserID, provider);
 
-            var costumes = UserManager.GetAllCostumes(gameUser.UserID, provider);
+            var costumes = await UserManager.GetAllCostumes(gameUser.UserID, provider);
 
-            var difficultyRewardList = DungeonManager.GetAcquiredDifficultyRewards(gameUser.UserID, provider);
+            var difficultyRewardList = await DungeonManager.GetAcquiredDifficultyRewards(gameUser.UserID, provider);
 
-            var freeSummonData = ItemManager.GetFreeSummonList(gameUser.UserID, provider);
+            var freeSummonData = await ItemManager.GetFreeSummonList(gameUser.UserID, provider);
             var freeSummonLog = new List<FreeSummonLog>();
             foreach(var summon in freeSummonData)
             {
                 freeSummonLog.Add(new() { Id = summon.SummonId, FreeSummonTime = summon.NextFreeSummonTime });
             }
 
-            var specialMissionCompletions = MissionManager.GetCompletedSpecialMissions(gameUser.UserID, provider);
+            var specialMissionCompletions = await MissionManager.GetCompletedSpecialMissions(gameUser.UserID, provider);
             var specialMissionLog = new List<SpecialMissionLogObj>();
             foreach (var mission in specialMissionCompletions)
             {
@@ -83,7 +83,7 @@ namespace CSPS.Handler
                 });
             }
 
-            var specialMissionProgress = MissionManager.GetRewardReadySpecialMissions(gameUser.UserID, provider);
+            var specialMissionProgress = await MissionManager.GetRewardReadySpecialMissions(gameUser.UserID, provider);
             foreach (var mission in specialMissionProgress)
             {
                 specialMissionLog.Add(new()
@@ -94,12 +94,12 @@ namespace CSPS.Handler
                 });
             }
 
-            var backgrounds = UserManager.GetAllBackgrounds(gameUser.UserID, provider);
+            var backgrounds = await UserManager.GetAllBackgrounds(gameUser.UserID, provider);
 
             // update LOGIN quest before re-fetching daily quests
-            QuestManager.SetQuestProgressWithType(gameUser.UserID, 1, provider, conditionMode: QuestConstants.QUEST_CONDITION_DAILY_LOGIN);
+            await QuestManager.SetQuestProgressWithType(gameUser.UserID, 1, provider, conditionMode: QuestConstants.QUEST_CONDITION_DAILY_LOGIN);
 
-            var dailyQuests = QuestManager.GetAllDailyQuests(gameUser.UserID, provider);
+            var dailyQuests = await QuestManager.GetAllDailyQuests(gameUser.UserID, provider);
 
             return new()
             {
@@ -136,7 +136,7 @@ namespace CSPS.Handler
                     SpecialMissionLogList = specialMissionLog,
                     BackgroundList = backgrounds,
                     DailyQuestList = dailyQuests,
-                    StoryRemainReward = UserManager.GetPendingCollectionRewardCount(gameUser.UserID, provider)
+                    StoryRemainReward = await UserManager.GetPendingCollectionRewardCount(gameUser.UserID, provider)
                 }
             };
         }

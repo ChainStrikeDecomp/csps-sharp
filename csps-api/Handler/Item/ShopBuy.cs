@@ -10,17 +10,17 @@ namespace CSPS.Handler
 {
     public class ShopBuy : GenericHandler<ShopBuyRequest, ShopBuyResponse>
     {
-        public override AbstractResponse<ShopBuyResponse> HandleRequest(AbstractRequest<ShopBuyRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<ShopBuyResponse>> HandleRequest(AbstractRequest<ShopBuyRequest> request, AbstractDataProvider provider)
         {
             var result = new ShopBuyResponse();
 
-            UserManager.RefreshShopPurchaseLimits(request.Token.User_Id, provider);
+            await UserManager.RefreshShopPurchaseLimits(request.Token.User_Id, provider);
 
             // look up the shop
             var shopDetail = CSVManager.ShopDetails[request.Data.Params.ShopID];
 
             // check player purchase limits
-            var purchaseLimits = UserManager.GetShopPurchaseInfo(request.Token.User_Id, request.Data.Params.ShopID, provider);
+            var purchaseLimits = await UserManager.GetShopPurchaseInfo(request.Token.User_Id, request.Data.Params.ShopID, provider);
             if (purchaseLimits == null)
             {
                 purchaseLimits = new() { PurchaseCount = 0 };
@@ -36,7 +36,7 @@ namespace CSPS.Handler
             }
 
             // update purchase limit
-            UserManager.AddShopPurchaseLimitCount(request.Token.User_Id, shopDetail, provider);
+            await UserManager.AddShopPurchaseLimitCount(request.Token.User_Id, shopDetail, provider);
 
             // claim cost
             if (shopDetail.priceType == 0)
@@ -52,7 +52,7 @@ namespace CSPS.Handler
             switch (shopDetail.priceType)
             {
                 case ItemConstants.GOODS_ELYON:
-                    var totalMoonstones = ItemManager.GetTotalElyonCount(request.Token.User_Id, provider);
+                    var totalMoonstones = await ItemManager.GetTotalElyonCount(request.Token.User_Id, provider);
                     if (totalMoonstones < goodsCost)
                     {
                         return new()
@@ -61,10 +61,10 @@ namespace CSPS.Handler
                             ErrorMessage = $"Not enough moonstones for shop purchase ({totalMoonstones} / {goodsCost})."
                         };
                     }
-                    ItemManager.SubtractTotalElyon(request.Token.User_Id, goodsCost, provider);
+                    await ItemManager.SubtractTotalElyon(request.Token.User_Id, goodsCost, provider);
                     break;
                 case ItemConstants.GOODS_GOLD:
-                    var totalGold = ItemManager.GetTotalGoldCount(request.Token.User_Id, provider);
+                    var totalGold = await ItemManager.GetTotalGoldCount(request.Token.User_Id, provider);
                     if (totalGold < goodsCost)
                     {
                         return new()
@@ -73,10 +73,10 @@ namespace CSPS.Handler
                             ErrorMessage = $"Not enough gold for shop purchase ({totalGold} / {goodsCost})."
                         };
                     }
-                    ItemManager.SubtractTotalGold(request.Token.User_Id, goodsCost, provider);
+                    await ItemManager.SubtractTotalGold(request.Token.User_Id, goodsCost, provider);
                     break;
                 default:
-                    var totalItems = ItemManager.GetGoodsCountByType(request.Token.User_Id, shopDetail.priceType, provider);
+                    var totalItems = await ItemManager.GetGoodsCountByType(request.Token.User_Id, shopDetail.priceType, provider);
                     if (totalItems < goodsCost)
                     {
                         return new()
@@ -85,7 +85,7 @@ namespace CSPS.Handler
                             ErrorMessage = $"Not enough items for shop purchase ({totalItems} / {goodsCost})."
                         };
                     }
-                    ItemManager.UpdateGoods(request.Token.User_Id, shopDetail.priceType, -goodsCost, provider);
+                    await ItemManager.UpdateGoods(request.Token.User_Id, shopDetail.priceType, -goodsCost, provider);
                     break;
             }
 
@@ -101,7 +101,7 @@ namespace CSPS.Handler
                 {
                     if (shopDetail.sendMail)
                     {
-                        UserManager.AddRewardToMailbox(
+                        await UserManager.AddRewardToMailbox(
                             request.Token.User_Id, nextReward, ItemConstants.MAIL_TYPE_SHOP, provider, 
                             limit: CSPSUtil.ToShortTimestamp(CSPSUtil.GetFourthWeekTimestamp()), shop: shopDetail.id, description: "letter_package_001"
                         );
@@ -124,7 +124,7 @@ namespace CSPS.Handler
                 }
             }
 
-            result.ShopList = ShopObj.FromInfo(UserManager.GetShopPurchases(request.Token.User_Id, provider));
+            result.ShopList = ShopObj.FromInfo(await UserManager.GetShopPurchases(request.Token.User_Id, provider));
 
             return new()
             {

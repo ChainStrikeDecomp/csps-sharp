@@ -8,11 +8,11 @@ namespace CSPS.Handler
 {
     public class SetEquipmentDisassemble : GenericHandler<SetEquipmentDisassembleRequest, SetEquipmentDisassembleResponse>
     {
-        public override AbstractResponse<SetEquipmentDisassembleResponse> HandleRequest(AbstractRequest<SetEquipmentDisassembleRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<SetEquipmentDisassembleResponse>> HandleRequest(AbstractRequest<SetEquipmentDisassembleRequest> request, AbstractDataProvider provider)
         {
             var result = new SetEquipmentDisassembleResponse();
 
-            var equipmentData = EquipmentManager.GetEquipmentByUserID(request.Token.User_Id, provider);
+            var equipmentData = await EquipmentManager.GetEquipmentByUserID(request.Token.User_Id, provider);
             var rewardAmounts = new Dictionary<int, int>();
 
             var totalGold = 0;
@@ -50,29 +50,29 @@ namespace CSPS.Handler
                 var disassembleType = CSVManager.Equipment[equipmentDetail.ID].disassemble;
                 var gradeData = CSVManager.EquipmentGrades[(equipmentDetail.Grade, equipmentDetail.Level)];
 
-                var substatCount = EquipmentManager.GetEquipmentSubPropertiesByEquipmentUID(equipmentDetail.UID, provider).Count;
+                var substatCount = (await EquipmentManager.GetEquipmentSubPropertiesByEquipmentUID(equipmentDetail.UID, provider)).Count;
                 totalGold += gradeData.disassembleCost[substatCount];
 
                 rewardAmounts.TryAdd(disassembleType, 0);
                 rewardAmounts[disassembleType] += gradeData.disassembleValue[substatCount];
 
-                EquipmentManager.DeleteEquipment(equipment, provider);
+                await EquipmentManager.DeleteEquipment(equipment, provider);
             }
 
-            ItemManager.SubtractTotalGold(request.Token.User_Id, totalGold, provider);
+            await ItemManager.SubtractTotalGold(request.Token.User_Id, totalGold, provider);
 
-            var equipmentList = EquipmentManager.GetEquipmentByUserID(request.Token.User_Id, provider);
+            var equipmentList = await EquipmentManager.GetEquipmentByUserID(request.Token.User_Id, provider);
             foreach (var equipment in equipmentList)
             {
-                equipment.SetSubProperties(EquipmentManager.GetEquipmentSubPropertiesByEquipmentUID(equipment.UID, provider));
+                equipment.SetSubProperties(await EquipmentManager.GetEquipmentSubPropertiesByEquipmentUID(equipment.UID, provider));
             }
             result.EquipmentList = equipmentList;
 
-            var playerItems = ItemManager.GetItemsByUserID(request.Token.User_Id, provider);
+            var playerItems = await ItemManager.GetItemsByUserID(request.Token.User_Id, provider);
             result.RewardItem = new();
             foreach(var disassembleType in rewardAmounts.Keys)
             {
-                var reward = UserManager.GrantReward(request.Token.User_Id, new() { type = ItemConstants.GOODS_ITEM, output = disassembleType, value = rewardAmounts[disassembleType] }, provider);
+                var reward = await UserManager.GrantReward(request.Token.User_Id, new() { type = ItemConstants.GOODS_ITEM, output = disassembleType, value = rewardAmounts[disassembleType] }, provider);
                 if (reward != null)
                 {
                     var original = playerItems.FirstOrDefault(x => x.ItemId == disassembleType)?.Count ?? 0;
@@ -80,7 +80,7 @@ namespace CSPS.Handler
                 }
             }
 
-            QuestManager.AddQuestProgressWithType(request.Token.User_Id, request.Data.Params.EquipmentUidList.Count, provider,
+            await QuestManager.AddQuestProgressWithType(request.Token.User_Id, request.Data.Params.EquipmentUidList.Count, provider,
                 conditionMode: QuestConstants.QUEST_CONDITION_DISASSEMBLE_EQUIPMENT
             );
 

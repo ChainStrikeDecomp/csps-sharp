@@ -8,11 +8,11 @@ namespace CSPS.Handler
 {
     public class SellEquipment : GenericHandler<SellEquipmentRequest, SellEquipmentResponse>
     {
-        public override AbstractResponse<SellEquipmentResponse> HandleRequest(AbstractRequest<SellEquipmentRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<SellEquipmentResponse>> HandleRequest(AbstractRequest<SellEquipmentRequest> request, AbstractDataProvider provider)
         {
             var result = new SellEquipmentResponse();
 
-            var equipmentData = EquipmentManager.GetEquipmentByUserID(request.Token.User_Id, provider);
+            var equipmentData = await EquipmentManager.GetEquipmentByUserID(request.Token.User_Id, provider);
 
             var totalGold = 0;
             foreach(var equipment in request.Data.Params.EquipmentUidList)
@@ -55,15 +55,15 @@ namespace CSPS.Handler
                     };
                 }
 
-                EquipmentManager.DeleteEquipment(equipment, provider);
+                await EquipmentManager.DeleteEquipment(equipment, provider);
             }
 
-            ItemManager.UpdateGoods(request.Token.User_Id, ItemConstants.GOODS_GOLD, totalGold, provider);
+            await ItemManager.UpdateGoods(request.Token.User_Id, ItemConstants.GOODS_GOLD, totalGold, provider);
 
-            var equipmentList = EquipmentManager.GetEquipmentByUserID(request.Token.User_Id, provider);
+            var equipmentList = await EquipmentManager.GetEquipmentByUserID(request.Token.User_Id, provider);
             foreach (var equipment in equipmentList)
             {
-                equipment.SetSubProperties(EquipmentManager.GetEquipmentSubPropertiesByEquipmentUID(equipment.UID, provider));
+                equipment.SetSubProperties(await EquipmentManager.GetEquipmentSubPropertiesByEquipmentUID(equipment.UID, provider));
             }
             result.EquipmentList = equipmentList;
 

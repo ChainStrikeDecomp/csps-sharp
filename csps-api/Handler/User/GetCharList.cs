@@ -9,11 +9,11 @@ namespace CSPS.Handler
 {
     public class GetCharList : GenericHandler<GetCharListRequest, GetCharListResponse>
     {
-        public override AbstractResponse<GetCharListResponse> HandleRequest(AbstractRequest<GetCharListRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<GetCharListResponse>> HandleRequest(AbstractRequest<GetCharListRequest> request, AbstractDataProvider provider)
         {
             var result = new GetCharListResponse();
 
-            result.CharList = RequestExtension.CharacterObjFromCharacterInfo(CharacterManager.GetCharacters(request.Token.User_Id, provider));
+            result.CharList = RequestExtension.CharacterObjFromCharacterInfo(await CharacterManager.GetCharacters(request.Token.User_Id, provider));
 
             return new()
             {

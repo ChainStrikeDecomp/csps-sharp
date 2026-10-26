@@ -9,11 +9,11 @@ namespace CSPS.Handler
 {
     public class SetEquipmentLock : GenericHandler<SetEquipmentLockRequest, SetEquipmentLockResponse>
     {
-        public override AbstractResponse<SetEquipmentLockResponse> HandleRequest(AbstractRequest<SetEquipmentLockRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<SetEquipmentLockResponse>> HandleRequest(AbstractRequest<SetEquipmentLockRequest> request, AbstractDataProvider provider)
         {
             var result = new SetEquipmentLockResponse();
 
-            var equipmentDetail = EquipmentManager.GetEquipmentByID(request.Data.Params.EquipmentUid, provider);
+            var equipmentDetail = await EquipmentManager.GetEquipmentByID(request.Data.Params.EquipmentUid, provider);
             if (equipmentDetail.OwnerID != request.Token.User_Id)
             {
                 return new()
@@ -24,10 +24,10 @@ namespace CSPS.Handler
             }
 
             var locked = 1 - equipmentDetail.Locked;
-            EquipmentManager.LockEquipment(request.Data.Params.EquipmentUid, locked, provider);
+            await EquipmentManager.LockEquipment(request.Data.Params.EquipmentUid, locked, provider);
 
-            var equipmentData = EquipmentManager.GetEquipmentByID(request.Data.Params.EquipmentUid, provider);
-            equipmentData.SetSubProperties(EquipmentManager.GetEquipmentSubPropertiesByEquipmentUID(request.Data.Params.EquipmentUid, provider));
+            var equipmentData = await EquipmentManager.GetEquipmentByID(request.Data.Params.EquipmentUid, provider);
+            equipmentData.SetSubProperties(await EquipmentManager.GetEquipmentSubPropertiesByEquipmentUID(request.Data.Params.EquipmentUid, provider));
             result.Equipment = equipmentData;
 
             return new()

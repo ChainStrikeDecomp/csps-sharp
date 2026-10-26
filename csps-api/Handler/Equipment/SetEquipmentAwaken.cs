@@ -9,11 +9,11 @@ namespace CSPS.Handler
 {
     public class SetEquipmentAwaken : GenericHandler<SetEquipmentAwakenRequest, SetEquipmentAwakenResponse>
     {
-        public override AbstractResponse<SetEquipmentAwakenResponse> HandleRequest(AbstractRequest<SetEquipmentAwakenRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<SetEquipmentAwakenResponse>> HandleRequest(AbstractRequest<SetEquipmentAwakenRequest> request, AbstractDataProvider provider)
         {
             var result = new SetEquipmentAwakenResponse();
 
-            var equipmentData = EquipmentManager.GetEquipmentByID(request.Data.Params.EquipmentUid, provider);
+            var equipmentData = await EquipmentManager.GetEquipmentByID(request.Data.Params.EquipmentUid, provider);
             var equipmentDetail = CSVManager.Equipment[equipmentData.ID];
             if (equipmentData.OwnerID != request.Token.User_Id)
             {
@@ -34,7 +34,7 @@ namespace CSPS.Handler
                 };
             }
 
-            var ownedGold = ItemManager.GetTotalGoldCount(request.Token.User_Id, provider);
+            var ownedGold = await ItemManager.GetTotalGoldCount(request.Token.User_Id, provider);
             if (ownedGold < equipmentGradeData.awakenCost.materialValue)
             {
                 return new()
@@ -43,7 +43,7 @@ namespace CSPS.Handler
                     ErrorMessage = $"You do not own enough gold to awaken this equipment ({ownedGold} / {equipmentGradeData.awakenCost.materialValue})."
                 };
             }
-            ItemManager.SubtractTotalGold(request.Token.User_Id, equipmentGradeData.enchantCost, provider);
+            await ItemManager.SubtractTotalGold(request.Token.User_Id, equipmentGradeData.enchantCost, provider);
 
             // check if upgrade is successful.
             var upgradeChance = equipmentGradeData.upgradeChance + equipmentData.EnchantCorrection;
@@ -51,24 +51,24 @@ namespace CSPS.Handler
             {
                 var targetLevel = equipmentData.Level + 1;
                 var mainStatBoost = equipmentDetail.AwakenOptions.FirstOrDefault(x => x.target == equipmentData.MainOptType);
-                EquipmentManager.SetEquipmentLevel(request.Data.Params.EquipmentUid, targetLevel, mainStatBoost.max, provider);
+                await EquipmentManager.SetEquipmentLevel(request.Data.Params.EquipmentUid, targetLevel, mainStatBoost.max, provider);
             }
             else
             {
-                EquipmentManager.AddUpgradeBoostChance(request.Data.Params.EquipmentUid, equipmentGradeData.upgradeBoost, provider);
+                await EquipmentManager.AddUpgradeBoostChance(request.Data.Params.EquipmentUid, equipmentGradeData.upgradeBoost, provider);
             }
 
-            equipmentData = EquipmentManager.GetEquipmentByID(request.Data.Params.EquipmentUid, provider);
-            equipmentData.SetSubProperties(EquipmentManager.GetEquipmentSubPropertiesByEquipmentUID(request.Data.Params.EquipmentUid, provider));
+            equipmentData = await EquipmentManager.GetEquipmentByID(request.Data.Params.EquipmentUid, provider);
+            equipmentData.SetSubProperties(await EquipmentManager.GetEquipmentSubPropertiesByEquipmentUID(request.Data.Params.EquipmentUid, provider));
             result.Equipment = equipmentData;
 
-            QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
+            await QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
                 conditionMode: QuestConstants.QUEST_CONDITION_ACQUIRE_ULTIMATE_EQUIPMENT
             );
 
             if (result.Equipment.Level == 16)
             {
-                CSPSUtil.MakeAcquire(request.Token.User_Id, CHAT_ACQUIRE_TYPE.EquipAwaken, result.Equipment);
+                await CSPSUtil.MakeAcquire(request.Token.User_Id, CHAT_ACQUIRE_TYPE.EquipAwaken, result.Equipment);
             }
 
             return new()

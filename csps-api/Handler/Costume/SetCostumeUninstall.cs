@@ -9,11 +9,11 @@ namespace CSPS.Handler
 {
     public class SetCostumeUninstall : GenericHandler<SetCostumeUninstallRequest, SetCostumeUninstallResponse>
     {
-        public override AbstractResponse<SetCostumeUninstallResponse> HandleRequest(AbstractRequest<SetCostumeUninstallRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<SetCostumeUninstallResponse>> HandleRequest(AbstractRequest<SetCostumeUninstallRequest> request, AbstractDataProvider provider)
         {
             var result = new SetCostumeUninstallResponse();
 
-            var costumeData = EquipmentManager.GetCostumeByID(request.Data.Params.CostumeUid, provider);
+            var costumeData = await EquipmentManager.GetCostumeByID(request.Data.Params.CostumeUid, provider);
             if (costumeData == null || costumeData.OwnerID != request.Token.User_Id)
             {
                 return new()
@@ -33,7 +33,7 @@ namespace CSPS.Handler
             }
 
             var goldCost = CSVManager.Costumes[costumeData.ID].unequipCost;
-            if (ItemManager.GetTotalGoldCount(request.Token.User_Id, provider) < goldCost)
+            if (await ItemManager.GetTotalGoldCount(request.Token.User_Id, provider) < goldCost)
             {
                 return new()
                 {
@@ -41,10 +41,10 @@ namespace CSPS.Handler
                     ErrorMessage = $"Not enough gold to unequip costume."
                 };
             }
-            ItemManager.SubtractTotalGold(request.Token.User_Id, goldCost, provider);
+            await ItemManager.SubtractTotalGold(request.Token.User_Id, goldCost, provider);
 
-            EquipmentManager.UninstallCharacterCostume(request.Data.Params.CostumeUid, provider);
-            result.CostumeObj = CharacterCostumeObj.FromCostumeInfo(EquipmentManager.GetCostumeByID(request.Data.Params.CostumeUid, provider));
+            await EquipmentManager.UninstallCharacterCostume(request.Data.Params.CostumeUid, provider);
+            result.CostumeObj = CharacterCostumeObj.FromCostumeInfo(await EquipmentManager.GetCostumeByID(request.Data.Params.CostumeUid, provider));
 
             return new()
             {

@@ -9,7 +9,7 @@ namespace CSPS.Handler
 {
     public class GmsNoticeFix : GenericHandler<GmsNoticeFixRequest, GmsNoticeFixResponse>
     {
-        public override AbstractResponse<GmsNoticeFixResponse> HandleRequest(AbstractRequest<GmsNoticeFixRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<GmsNoticeFixResponse>> HandleRequest(AbstractRequest<GmsNoticeFixRequest> request, AbstractDataProvider provider)
         {
             return new()
             {

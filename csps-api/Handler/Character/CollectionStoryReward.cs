@@ -9,11 +9,11 @@ namespace CSPS.Handler
 {
     public class CollectionStoryReward : GenericHandler<CollectionStoryRewardRequest, CollectionStoryRewardResponse>
     {
-        public override AbstractResponse<CollectionStoryRewardResponse> HandleRequest(AbstractRequest<CollectionStoryRewardRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<CollectionStoryRewardResponse>> HandleRequest(AbstractRequest<CollectionStoryRewardRequest> request, AbstractDataProvider provider)
         {
             var result = new CollectionStoryRewardResponse();
 
-            var pendingRewards = UserManager.GetPendingCollectionRewards(request.Token.User_Id, provider);
+            var pendingRewards = await UserManager.GetPendingCollectionRewards(request.Token.User_Id, provider);
             if (!pendingRewards.Any(x => x.CollectionID == request.Data.Params.CollectionStoryId))
             {
                 return new()
@@ -38,7 +38,7 @@ namespace CSPS.Handler
             var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
             if (nextReward.value != 0)
             {
-                var rewardData = UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
+                var rewardData = await UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
                 if (rewardData != null)
                     result.RewardItem = new()
                     {
@@ -50,14 +50,14 @@ namespace CSPS.Handler
                     };
             }
 
-            UserManager.SetReceivedCollectionReward(request.Token.User_Id, request.Data.Params.CollectionStoryId, provider);
+            await UserManager.SetReceivedCollectionReward(request.Token.User_Id, request.Data.Params.CollectionStoryId, provider);
             result.CharCollectionStory = new()
             {
                 ID = request.Data.Params.CollectionStoryId,
                 State = 1
             };
 
-            QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
+            await QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
                 conditionMode: QuestConstants.QUEST_CONDITION_GUARDIAN_STORY
             );
 

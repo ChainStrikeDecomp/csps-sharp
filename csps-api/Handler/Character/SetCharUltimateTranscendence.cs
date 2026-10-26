@@ -10,15 +10,15 @@ namespace CSPS.Handler
 {
     public class SetCharUltimateTranscendence : GenericHandler<SetCharUltimateTranscendenceRequest, SetCharUltimateTranscendenceResponse>
     {
-        public override AbstractResponse<SetCharUltimateTranscendenceResponse> HandleRequest(AbstractRequest<SetCharUltimateTranscendenceRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<SetCharUltimateTranscendenceResponse>> HandleRequest(AbstractRequest<SetCharUltimateTranscendenceRequest> request, AbstractDataProvider provider)
         {
             var result = new SetCharUltimateTranscendenceResponse();
 
-            var playerData = UserManager.GetGameUserByUserID(request.Token.User_Id, provider);
-            var allCharacters = CharacterManager.GetCharacters(request.Token.User_Id, provider);
+            var playerData = await UserManager.GetGameUserByUserID(request.Token.User_Id, provider);
+            var allCharacters = await CharacterManager.GetCharacters(request.Token.User_Id, provider);
 
             // check the character is owned
-            var character = CharacterManager.GetCharacterByID(request.Data.Params.CharUID, provider);
+            var character = await CharacterManager.GetCharacterByID(request.Data.Params.CharUID, provider);
             if (character == null || character.OwnerID != request.Token.User_Id)
             {
                 return new()
@@ -120,8 +120,8 @@ namespace CSPS.Handler
                     };
                 }
 
-                EquipmentManager.UnequipEquipment(request.Token.User_Id, targetCharacter.UID, provider);
-                CharacterManager.UnequipCharacterCostumes(request.Token.User_Id, targetCharacter.UID, provider);
+                await EquipmentManager.UnequipEquipment(request.Token.User_Id, targetCharacter.UID, provider);
+                await CharacterManager.UnequipCharacterCostumes(request.Token.User_Id, targetCharacter.UID, provider);
 
                 // input characters must be EITHER Moria or a matching 6-star guardian.
                 // (for Legend characters we need Legend Moria or matching Legend guardian?)
@@ -138,11 +138,11 @@ namespace CSPS.Handler
                     }
                 }
 
-                CharacterManager.RemoveCharacter(request.Token.User_Id, targetCharacter.UID, provider);
+                await CharacterManager.RemoveCharacter(request.Token.User_Id, targetCharacter.UID, provider);
             }
 
             // claim input items
-            var items = ItemManager.GetItemsByUserID(request.Token.User_Id, provider);
+            var items = await ItemManager.GetItemsByUserID(request.Token.User_Id, provider);
             if (transcendenceData.mainMaterial.materialType != 0)
             {
                 var ownedCount = items.Find(x => x.ItemId == transcendenceData.mainMaterial.materialType);
@@ -154,7 +154,7 @@ namespace CSPS.Handler
                         ErrorMessage = $"You do not own enough items to transcend this character ({(ownedCount != null ? ownedCount.Count : 0)} / {transcendenceData.mainMaterial.materialValue})."
                     };
                 }
-                ItemManager.UpdateItem(request.Token.User_Id, transcendenceData.mainMaterial.materialType, -transcendenceData.mainMaterial.materialValue, provider);
+                await ItemManager.UpdateItem(request.Token.User_Id, transcendenceData.mainMaterial.materialType, -transcendenceData.mainMaterial.materialValue, provider);
             }
             if (transcendenceData.directionMaterial[characterData.attackRange].materialType != 0)
             {
@@ -167,11 +167,11 @@ namespace CSPS.Handler
                         ErrorMessage = $"You do not own enough items to transcend this character ({(ownedCount != null ? ownedCount.Count : 0)} / {transcendenceData.directionMaterial[characterData.attackRange].materialValue})."
                     };
                 }
-                ItemManager.UpdateItem(request.Token.User_Id, transcendenceData.directionMaterial[characterData.attackRange].materialType, -transcendenceData.directionMaterial[characterData.attackRange].materialValue, provider);
+                await ItemManager.UpdateItem(request.Token.User_Id, transcendenceData.directionMaterial[characterData.attackRange].materialType, -transcendenceData.directionMaterial[characterData.attackRange].materialValue, provider);
             }
 
             // claim gold
-            var goldOwned = ItemManager.GetTotalGoldCount(request.Token.User_Id, provider);
+            var goldOwned = await ItemManager.GetTotalGoldCount(request.Token.User_Id, provider);
             if (goldOwned < transcendenceData.goldCost)
             {
                 return new()
@@ -180,12 +180,12 @@ namespace CSPS.Handler
                     ErrorMessage = $"You do not own enough gold to transcend this character ({goldOwned} / {transcendenceData.goldCost})."
                 };
             }
-            ItemManager.SubtractTotalGold(request.Token.User_Id, transcendenceData.goldCost, provider);
+            await ItemManager.SubtractTotalGold(request.Token.User_Id, transcendenceData.goldCost, provider);
 
             // update character awakening state
-            CharacterManager.AddCharacterUltimateTranscendence(request.Data.Params.CharUID, provider);
+            await CharacterManager.AddCharacterUltimateTranscendence(request.Data.Params.CharUID, provider);
 
-            character = CharacterManager.GetCharacterByID(request.Data.Params.CharUID, provider);
+            character = await CharacterManager.GetCharacterByID(request.Data.Params.CharUID, provider);
             if (character == null || character.OwnerID != request.Token.User_Id)
             {
                 return new()
@@ -197,7 +197,7 @@ namespace CSPS.Handler
 
             result.CharObj = RequestExtension.CharacterObjFromCharacterInfo(character);
 
-            CSPSUtil.MakeAcquire(request.Token.User_Id, CHAT_ACQUIRE_TYPE.charUltimateTranscendence, result.CharObj);
+            await CSPSUtil.MakeAcquire(request.Token.User_Id, CHAT_ACQUIRE_TYPE.charUltimateTranscendence, result.CharObj);
 
             return new()
             {

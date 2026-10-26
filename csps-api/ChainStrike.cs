@@ -459,7 +459,7 @@ namespace CSPS
             AbstractResponse<T2> response;
             try
             {
-                response = handler.HandleRequest(request, provider);
+                response = await handler.HandleRequest(request, provider);
                 if (response.ErrorCode != ResultConstants.RESULT_SUCCESS)
                 {
                     await provider.Rollback();
@@ -469,10 +469,10 @@ namespace CSPS
                     if (authenticated)
                     {
                         response.QuestAchievementUpdateList = QuestProgressObj.FromQuestInfo(
-                            QuestManager.GetQuestProgressByUserID(request.Token.User_Id, provider).Where(x => provider.questDataChanges.Contains(x.ID)).ToList()
+                            (await QuestManager.GetQuestProgressByUserID(request.Token.User_Id, provider)).Where(x => provider.questDataChanges.Contains(x.ID)).ToList()
                         );
                         response.DailyQuestUpdateList = QuestProgressObj.FromQuestInfo(
-                            QuestManager.GetAllDailyQuestProgress(request.Token.User_Id, provider).Where(x => provider.dailyDataChanges.Contains(x.QuestID)).ToList()
+                            (await QuestManager.GetAllDailyQuestProgress(request.Token.User_Id, provider)).Where(x => provider.dailyDataChanges.Contains(x.QuestID)).ToList()
                         );
                     }
                     await provider.Commit();
@@ -505,19 +505,19 @@ namespace CSPS
             if (userID != 0)
             {
                 // try to update any goods which are updated by time (e.g. tickets)
-                ItemManager.CheckUpdateGoodsByTimestamp(userID, ChainStrikeConfigManager.Provider);
-                response.Goods = ItemManager.GetGoodsByUserID(userID, ChainStrikeConfigManager.Provider);
+                await ItemManager.CheckUpdateGoodsByTimestamp(userID, ChainStrikeConfigManager.Provider);
+                response.Goods = await ItemManager.GetGoodsByUserID(userID, ChainStrikeConfigManager.Provider);
             }
 
             return (response.ErrorCode, JsonConvert.SerializeObject(response, ChainStrikeConfigManager.Serializer));
         }
 
-        public string HandleRequestInternal<T>(AbstractResponse<T> response) where T : GenericResponseParams, new()
+        public async Task<string> HandleRequestInternal<T>(AbstractResponse<T> response) where T : GenericResponseParams, new()
         {
             // apply user-specific response elements if the user exists
             if (response.UserID != 0)
             {
-                response.Goods = ItemManager.GetGoodsByUserID(response.UserID, ChainStrikeConfigManager.Provider);
+                response.Goods = await ItemManager.GetGoodsByUserID(response.UserID, ChainStrikeConfigManager.Provider);
             }
 
             return JsonConvert.SerializeObject(response, ChainStrikeConfigManager.Serializer);
@@ -541,8 +541,8 @@ namespace CSPS
             // such as creating new Cronus seasons, or Arena tally.
             while(true)
             {
-                CronusManager.CreateNewSeason(ChainStrikeConfigManager.Provider);
-                BattleManager.CreateNewSeason(ChainStrikeConfigManager.Provider);
+                await CronusManager.CreateNewSeason(ChainStrikeConfigManager.Provider);
+                await BattleManager.CreateNewSeason(ChainStrikeConfigManager.Provider);
                 await Task.Delay(1000 * 60);
             }
         }

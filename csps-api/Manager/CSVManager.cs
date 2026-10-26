@@ -1370,7 +1370,7 @@ namespace CSPS.Manager
         {
             var result = new List<List<string>>();
 
-            var content = File.ReadAllLinesAsync(filename);
+            var content = File.ReadAllLines(filename);
             foreach(var line in content)
             {
                 result.Add([.. line.Split(',')]);

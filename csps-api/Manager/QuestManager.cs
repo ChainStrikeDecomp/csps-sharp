@@ -65,7 +65,7 @@ namespace CSPS.Manager
         {
             foreach (var quest in quests)
             {
-                if (quest.IsOpen(userID, provider))
+                if (await quest.IsOpen(userID, provider))
                     await SetDailyQuestProgress(userID, quest, progress, provider);
                 else
                     Console.WriteLine($"Quests :: Skipping update for quest with ID {quest.id} because unlock condition is not met: {quest.unlockType}, {quest.unlockRequirement}");
@@ -106,7 +106,7 @@ namespace CSPS.Manager
         {
             foreach (var quest in quests)
             {
-                if (quest.IsOpen(userID, provider))
+                if (await quest.IsOpen(userID, provider))
                     await AddDailyQuestProgress(userID, quest, progress, provider);
                 else
                     Console.WriteLine($"Quests :: Skipping update for quest with ID {quest.id} because unlock condition is not met: {quest.unlockType}, {quest.unlockRequirement}");
@@ -165,7 +165,7 @@ namespace CSPS.Manager
         {
             foreach (var quest in quests)
             {
-                if (quest.IsOpen(userID, provider))
+                if (await quest.IsOpen(userID, provider))
                     await SetQuestProgress(userID, quest, progress, provider);
                 else
                     Console.WriteLine($"Quests :: Skipping update for quest with ID {quest.id} because unlock condition is not met: {quest.unlockType}, {quest.unlockRequirement}");
@@ -219,7 +219,7 @@ namespace CSPS.Manager
         {
             foreach (var quest in quests)
             {
-                if (quest.IsOpen(userID, provider))
+                if (await quest.IsOpen(userID, provider))
                     await AddQuestProgress(userID, quest, progress, provider);
                 else
                     Console.WriteLine($"Quests :: Skipping update for quest with ID {quest.id} because unlock condition is not met: {quest.unlockType}, {quest.unlockRequirement}");
@@ -285,7 +285,7 @@ namespace CSPS.Manager
             var dailyQuests = QuestProgressObj.FromQuestInfo(dailyProgress);
             foreach (var quest in CSVManager.DailyQuests)
             {
-                if (!dailyQuests.Any(x => x.ID == quest.id) && quest.IsOpen(userID, provider))
+                if (!dailyQuests.Any(x => x.ID == quest.id) && await quest.IsOpen(userID, provider))
                 {
                     dailyQuests.Add(new()
                     {

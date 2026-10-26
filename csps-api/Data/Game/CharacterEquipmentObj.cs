@@ -30,9 +30,9 @@ public class CharacterEquipmentObj
     [JsonProperty(PropertyName = "equipment_awaken_2")]
     public int EquipmentAwaken2 { get; set; }
 
-    public static CharacterEquipmentObj FromEquipmentList(int characterID, AbstractDataProvider provider)
+    public static async Task<CharacterEquipmentObj> FromEquipmentList(int characterID, AbstractDataProvider provider)
     {
-        return FromEquipmentList(characterID, CharacterManager.GetCharacterEquipment(characterID, provider));
+        return FromEquipmentList(characterID, await CharacterManager.GetCharacterEquipment(characterID, provider));
     }
 
     public static CharacterEquipmentObj FromEquipmentList(int characterID, List<CharacterEquipmentInfo> equipmentList)

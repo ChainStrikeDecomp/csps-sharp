@@ -9,12 +9,12 @@ namespace CSPS.Handler
 {
     public class FriendList : GenericHandler<FriendListRequest, FriendListResponse>
     {
-        public override AbstractResponse<FriendListResponse> HandleRequest(AbstractRequest<FriendListRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<FriendListResponse>> HandleRequest(AbstractRequest<FriendListRequest> request, AbstractDataProvider provider)
         {
             var result = new FriendListResponse();
 
-            var friendDetails = UserManager.GetFriends(request.Token.User_Id, provider);
-            result.FriendRequestReceiveCount = UserManager.GetReceivedFriendRequestCount(request.Token.User_Id, provider);
+            var friendDetails = await UserManager.GetFriends(request.Token.User_Id, provider);
+            result.FriendRequestReceiveCount = await UserManager.GetReceivedFriendRequestCount(request.Token.User_Id, provider);
 
             result.FriendList = new();
 
@@ -38,12 +38,12 @@ namespace CSPS.Handler
             foreach(var friend in friendDetails)
             {
                 var friendUserId = request.Token.User_Id == friend.SenderId ? friend.ReceiverId : friend.SenderId;
-                var userDetails = UserManager.GetGameUserByUserID(friendUserId, provider);
-                var hiveDetails = UserManager.GetHiveUser(userDetails.HiveID, provider);
-                var guildDetails = GuildManager.GetGuildInfoByUserID(friendUserId, provider);
+                var userDetails = await UserManager.GetGameUserByUserID(friendUserId, provider);
+                var hiveDetails = await UserManager.GetHiveUser(userDetails.HiveID, provider);
+                var guildDetails = await GuildManager.GetGuildInfoByUserID(friendUserId, provider);
 
                 var friendObj = FriendObj.FromUser(new(hiveDetails, userDetails), guildDetails);
-                var friendData = UserManager.GetFriendConnection(request.Token.User_Id, friendUserId, provider);
+                var friendData = await UserManager.GetFriendConnection(request.Token.User_Id, friendUserId, provider);
                 friendObj.FpLastSendTime = friendData == null ? 0 : friendData.LastSendTime;
 
                 result.FriendList.Add(friendObj);

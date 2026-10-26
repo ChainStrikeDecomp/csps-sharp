@@ -9,7 +9,7 @@ namespace CSPS.Handler
 {
     public class GetItemMaking : GenericHandler<GetItemMakingRequest, GetItemMakingResponse>
     {
-        public override AbstractResponse<GetItemMakingResponse> HandleRequest(AbstractRequest<GetItemMakingRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<GetItemMakingResponse>> HandleRequest(AbstractRequest<GetItemMakingRequest> request, AbstractDataProvider provider)
         {
             var result = new GetItemMakingResponse();
 
@@ -27,7 +27,7 @@ namespace CSPS.Handler
             }
 
             // claim input items
-            var items = ItemManager.GetItemsByUserID(request.Token.User_Id, provider);
+            var items = await ItemManager.GetItemsByUserID(request.Token.User_Id, provider);
 
             if (craftData.baseMaterial.materialId != 0)
             {
@@ -50,7 +50,7 @@ namespace CSPS.Handler
                         ErrorMessage = $"You do not own enough items to craft this item ({(ownedCount != null ? ownedCount.Count : 0)} / {materialCost})."
                     };
                 }
-                ItemManager.UpdateItem(request.Token.User_Id, craftData.baseMaterial.materialId, -materialCost, provider);
+                await ItemManager.UpdateItem(request.Token.User_Id, craftData.baseMaterial.materialId, -materialCost, provider);
             }
 
             if (craftData.additionalMaterial.materialId != 0)
@@ -74,10 +74,10 @@ namespace CSPS.Handler
                         ErrorMessage = $"You do not own enough items to craft this item ({(ownedCount != null ? ownedCount.Count : 0)} / {materialCost})."
                     };
                 }
-                ItemManager.UpdateItem(request.Token.User_Id, craftData.additionalMaterial.materialId, -materialCost, provider);
+                await ItemManager.UpdateItem(request.Token.User_Id, craftData.additionalMaterial.materialId, -materialCost, provider);
             }
 
-            var goldCount = ItemManager.GetTotalGoldCount(request.Token.User_Id, provider);
+            var goldCount = await ItemManager.GetTotalGoldCount(request.Token.User_Id, provider);
             var goldCost = craftData.goldCost * count;
             if (goldCount < goldCost)
             {
@@ -87,7 +87,7 @@ namespace CSPS.Handler
                     ErrorMessage = $"You do not own enough gold to craft this item ({goldCount} / {goldCost})."
                 };
             }
-            ItemManager.SubtractTotalGold(request.Token.User_Id, goldCost, provider);
+            await ItemManager.SubtractTotalGold(request.Token.User_Id, goldCost, provider);
 
             // grant
             var rewardDetail = CSVManager.Rewards.Where(x => x.id == craftData.rewardId).ToList();
@@ -95,7 +95,7 @@ namespace CSPS.Handler
             if (nextReward.value != 0)
             {
                 var tempReward = new RewardData() { id = nextReward.id, value = nextReward.value * count, output = nextReward.output, type = nextReward.type, weight = nextReward.weight };
-                var rewardData = UserManager.GrantReward(request.Token.User_Id, tempReward, provider);
+                var rewardData = await UserManager.GrantReward(request.Token.User_Id, tempReward, provider);
                 if (rewardData != null)
                     result.RewardItemObj = new()
                     {
@@ -108,7 +108,7 @@ namespace CSPS.Handler
             }
 
             // refresh items
-            items = ItemManager.GetItemsByUserID(request.Token.User_Id, provider);
+            items = await ItemManager.GetItemsByUserID(request.Token.User_Id, provider);
             result.UseItemList = new();
             if (craftData.baseMaterial.materialId != 0)
             {
@@ -127,11 +127,11 @@ namespace CSPS.Handler
                 });
             }
 
-            QuestManager.AddQuestProgressWithType(
+            await QuestManager.AddQuestProgressWithType(
                 request.Token.User_Id, request.Data.Params.Count, provider,
                 conditionMode: QuestConstants.QUEST_CONDITION_CRAFT_DIRECTION_STONE, conditionType: request.Data.Params.MakingItemId, includeEmptyType: true
             );
-            QuestManager.AddQuestProgressWithType(
+            await QuestManager.AddQuestProgressWithType(
                 request.Token.User_Id, request.Data.Params.Count, provider,
                 conditionMode: QuestConstants.QUEST_CONDITION_CRAFT_STONE
             );

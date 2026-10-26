@@ -166,7 +166,7 @@ namespace CSPS.Manager
         public static async Task CheckUpdateGoodsByTimestamp(long userID, AbstractDataProvider provider)
         {
             var userGoods = await GetGoodsByUserID(userID, provider);
-            var userInfo = UserManager.GetGameUserByUserID(userID, provider);
+            var userInfo = await UserManager.GetGameUserByUserID(userID, provider);
             var userLevel = CSVManager.UserLevels[userInfo.Level];
 
             var pveTicketInterval = CSVManager.GameData[(GameConstants.GAME_DATA_PVE_TICKET_INTERVAL, 0)].value01;

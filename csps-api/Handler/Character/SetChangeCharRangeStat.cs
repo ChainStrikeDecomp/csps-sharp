@@ -9,11 +9,11 @@ namespace CSPS.Handler
 {
     public class SetChangeCharRangeStat : GenericHandler<SetChangeCharRangeStatRequest, SetChangeCharRangeStatResponse>
     {
-        public override AbstractResponse<SetChangeCharRangeStatResponse> HandleRequest(AbstractRequest<SetChangeCharRangeStatRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<SetChangeCharRangeStatResponse>> HandleRequest(AbstractRequest<SetChangeCharRangeStatRequest> request, AbstractDataProvider provider)
         {
             var result = new SetChangeCharRangeStatResponse();
 
-            var character = CharacterManager.GetCharacterByID(request.Data.Params.CharUid, provider);
+            var character = await CharacterManager.GetCharacterByID(request.Data.Params.CharUid, provider);
             if (character == null || character.OwnerID != request.Token.User_Id)
             {
                 return new()
@@ -26,7 +26,7 @@ namespace CSPS.Handler
             if (character.StatType != 0)
             {
                 var cost = CSVManager.GameData[(GameConstants.GAME_DATA_CHANGE_STAT_COST, 0)].value01;
-                var moonstoneCount = ItemManager.GetTotalElyonCount(request.Token.User_Id, provider);
+                var moonstoneCount = await ItemManager.GetTotalElyonCount(request.Token.User_Id, provider);
                 if (moonstoneCount < cost)
                 {
                     return new()
@@ -36,10 +36,10 @@ namespace CSPS.Handler
                     };
                 }
 
-                ItemManager.SubtractTotalElyon(request.Token.User_Id, cost, provider);
+                await ItemManager.SubtractTotalElyon(request.Token.User_Id, cost, provider);
             }
 
-            CharacterManager.SetCharacterStatType(request.Data.Params.CharUid, request.Data.Params.ChangeStatId, provider);
+            await CharacterManager.SetCharacterStatType(request.Data.Params.CharUid, request.Data.Params.ChangeStatId, provider);
             character.StatType = request.Data.Params.ChangeStatId;
             result.CharObj = RequestExtension.CharacterObjFromCharacterInfo(character);
 

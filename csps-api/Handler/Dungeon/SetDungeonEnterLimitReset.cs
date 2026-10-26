@@ -9,14 +9,14 @@ namespace CSPS.Handler
 {
     public class SetDungeonEnterLimitReset : GenericHandler<SetDungeonEnterLimitResetRequest, SetDungeonEnterLimitResetResponse>
     {
-        public override AbstractResponse<SetDungeonEnterLimitResetResponse> HandleRequest(AbstractRequest<SetDungeonEnterLimitResetRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<SetDungeonEnterLimitResetResponse>> HandleRequest(AbstractRequest<SetDungeonEnterLimitResetRequest> request, AbstractDataProvider provider)
         {
             var result = new SetDungeonEnterLimitResetResponse();
 
             var stageDetails = CSVManager.DungeonStages[request.Data.Params.StageID];
             var chapterDetails = CSVManager.DungeonChapters[stageDetails.chapterId];
 
-            var limitDetail = DungeonManager.GetDungeonLimit(request.Token.User_Id, chapterDetails.limitId, provider);
+            var limitDetail = await DungeonManager.GetDungeonLimit(request.Token.User_Id, chapterDetails.limitId, provider);
             if (limitDetail == null)
             {
                 limitDetail = new()
@@ -38,7 +38,7 @@ namespace CSPS.Handler
             switch (limit.price.materialType)
             {
                 case ItemConstants.GOODS_ELYON:
-                    var totalMoonstones = ItemManager.GetTotalElyonCount(request.Token.User_Id, provider);
+                    var totalMoonstones = await ItemManager.GetTotalElyonCount(request.Token.User_Id, provider);
                     if (totalMoonstones < limit.price.materialValue)
                     {
                         return new()
@@ -47,10 +47,10 @@ namespace CSPS.Handler
                             ErrorMessage = $"Not enough moonstones for limit refresh ({totalMoonstones} / {limit.price.materialValue})."
                         };
                     }
-                    ItemManager.SubtractTotalElyon(request.Token.User_Id, limit.price.materialValue, provider);
+                    await ItemManager.SubtractTotalElyon(request.Token.User_Id, limit.price.materialValue, provider);
                     break;
                 case ItemConstants.GOODS_GOLD:
-                    var totalGold = ItemManager.GetTotalGoldCount(request.Token.User_Id, provider);
+                    var totalGold = await ItemManager.GetTotalGoldCount(request.Token.User_Id, provider);
                     if (totalGold < limit.price.materialValue)
                     {
                         return new()
@@ -59,10 +59,10 @@ namespace CSPS.Handler
                             ErrorMessage = $"Not enough gold for limit refresh ({totalGold} / {limit.price.materialValue})."
                         };
                     }
-                    ItemManager.SubtractTotalGold(request.Token.User_Id, limit.price.materialValue, provider);
+                    await ItemManager.SubtractTotalGold(request.Token.User_Id, limit.price.materialValue, provider);
                     break;
                 default:
-                    var totalItems = ItemManager.GetGoodsCountByType(request.Token.User_Id, limit.price.materialType, provider);
+                    var totalItems = await ItemManager.GetGoodsCountByType(request.Token.User_Id, limit.price.materialType, provider);
                     if (totalItems < limit.price.materialValue)
                     {
                         return new()
@@ -71,11 +71,11 @@ namespace CSPS.Handler
                             ErrorMessage = $"Not enough items for limit refresh ({totalItems} / {limit.price.materialValue})."
                         };
                     }
-                    ItemManager.UpdateGoods(request.Token.User_Id, limit.price.materialType, -limit.price.materialValue, provider);
+                    await ItemManager.UpdateGoods(request.Token.User_Id, limit.price.materialType, -limit.price.materialValue, provider);
                     break;
             }
 
-            DungeonManager.AddLimitPurchase(request.Token.User_Id, limit.id, provider);
+            await DungeonManager.AddLimitPurchase(request.Token.User_Id, limit.id, provider);
 
             limitDetail.PurchaseCount += 1;
             limitDetail.EntryCount = 0;

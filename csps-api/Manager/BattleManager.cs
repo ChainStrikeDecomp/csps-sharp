@@ -455,11 +455,11 @@ AND season_id = {provider.Parameter}",
             var index = 0;
             foreach (var character in offenseCharacters)
             {
-                var characterDetail = CharacterManager.GetCharacterByID(character, provider);
+                var characterDetail = await CharacterManager.GetCharacterByID(character, provider);
                 if (characterDetail == null) continue;
 
-                var costume = EquipmentManager.GetCharacterCostume(character, provider);
-                var costumeID = costume != null ? EquipmentManager.GetCostumeByID(costume.CostumeId, provider).ID : 0;
+                var costume = await EquipmentManager.GetCharacterCostume(character, provider);
+                var costumeID = costume != null ? (await EquipmentManager.GetCostumeByID(costume.CostumeId, provider)).ID : 0;
                 await provider.Insert("pvp_battle_character_log", new PvPBattleLogCharacter()
                 {
                     LogID = log.LogID,
@@ -474,11 +474,11 @@ AND season_id = {provider.Parameter}",
             index = 0;
             foreach (var character in defenseCharacters)
             {
-                var characterDetail = CharacterManager.GetCharacterByID(character, provider);
+                var characterDetail = await CharacterManager.GetCharacterByID(character, provider);
                 if (characterDetail == null) continue;
 
-                var costume = EquipmentManager.GetCharacterCostume(character, provider);
-                var costumeID = costume != null ? EquipmentManager.GetCostumeByID(costume.CostumeId, provider).ID : 0;
+                var costume = await EquipmentManager.GetCharacterCostume(character, provider);
+                var costumeID = costume != null ? (await EquipmentManager.GetCostumeByID(costume.CostumeId, provider)).ID : 0;
                 await provider.Insert("pvp_battle_character_log", new PvPBattleLogCharacter()
                 {
                     LogID = log.LogID,

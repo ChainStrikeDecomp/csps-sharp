@@ -9,16 +9,16 @@ namespace CSPS.Handler
 {
     public class EndBattleRank : GenericHandler<EndBattleRankRequest, EndBattleRankResponse>
     {
-        public override AbstractResponse<EndBattleRankResponse> HandleRequest(AbstractRequest<EndBattleRankRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<EndBattleRankResponse>> HandleRequest(AbstractRequest<EndBattleRankRequest> request, AbstractDataProvider provider)
         {
             var result = new EndBattleRankResponse();
 
-            var season = BattleManager.GetActiveBattleSeasons(provider).First(x => x.ID == 2);
-            BattleManager.EnsurePlayerBattleData(request.Token.User_Id, season.Idx, provider);
-            BattleManager.EnsurePlayerBattleData(request.Data.Params.DefenseID, season.Idx, provider);
+            var season = (await BattleManager.GetActiveBattleSeasons(provider)).First(x => x.ID == 2);
+            await BattleManager.EnsurePlayerBattleData(request.Token.User_Id, season.Idx, provider);
+            await BattleManager.EnsurePlayerBattleData(request.Data.Params.DefenseID, season.Idx, provider);
 
             // get starting stats
-            var offenseStats = BattleManager.GetBattleRankProgressInfo(request.Token.User_Id, season.Idx, provider);
+            var offenseStats = await BattleManager.GetBattleRankProgressInfo(request.Token.User_Id, season.Idx, provider);
             if (offenseStats == null)
             {
                 return new()
@@ -28,7 +28,7 @@ namespace CSPS.Handler
                 };
             }
 
-            var defenseStats = BattleManager.GetBattleRankProgressInfo(request.Data.Params.DefenseID, season.Idx, provider);
+            var defenseStats = await BattleManager.GetBattleRankProgressInfo(request.Data.Params.DefenseID, season.Idx, provider);
             if (defenseStats == null)
             {
                 return new()
@@ -51,8 +51,8 @@ namespace CSPS.Handler
             }
 
             // update scores
-            BattleManager.UpdatePlayerScore(request.Token.User_Id, season.Idx, offenseScoreChange, provider);
-            BattleManager.UpdatePlayerScore(request.Data.Params.DefenseID, season.Idx, defenseScoreChange, provider);
+            await BattleManager.UpdatePlayerScore(request.Token.User_Id, season.Idx, offenseScoreChange, provider);
+            await BattleManager.UpdatePlayerScore(request.Data.Params.DefenseID, season.Idx, defenseScoreChange, provider);
 
             var offenseWinner = request.Data.Params.WinnerID == request.Token.User_Id;
 
@@ -70,13 +70,13 @@ namespace CSPS.Handler
 
             if (offenseWinner)
             {
-                ItemManager.UpdateGoods(request.Token.User_Id, ItemConstants.GOODS_HONOR_POINT, defenseGrade.honorPoint, provider);
-                ItemManager.UpdateGoods(request.Data.Params.DefenseID, ItemConstants.GOODS_HONOR_POINT, offenseGrade.losePoint, provider);
+                await ItemManager.UpdateGoods(request.Token.User_Id, ItemConstants.GOODS_HONOR_POINT, defenseGrade.honorPoint, provider);
+                await ItemManager.UpdateGoods(request.Data.Params.DefenseID, ItemConstants.GOODS_HONOR_POINT, offenseGrade.losePoint, provider);
             }
             else
             {
-                ItemManager.UpdateGoods(request.Token.User_Id, ItemConstants.GOODS_HONOR_POINT, defenseGrade.losePoint, provider);
-                ItemManager.UpdateGoods(request.Data.Params.DefenseID, ItemConstants.GOODS_HONOR_POINT, offenseGrade.honorPoint, provider);
+                await ItemManager.UpdateGoods(request.Token.User_Id, ItemConstants.GOODS_HONOR_POINT, defenseGrade.losePoint, provider);
+                await ItemManager.UpdateGoods(request.Data.Params.DefenseID, ItemConstants.GOODS_HONOR_POINT, offenseGrade.honorPoint, provider);
             }
 
             // determine stats updates
@@ -95,7 +95,7 @@ namespace CSPS.Handler
                 HonorGained = offenseWinner ? defenseGrade.honorPoint : defenseGrade.losePoint,
                 ScoreGained = offenseScoreChange
             };
-            BattleManager.PutUpdatedStats(request.Token.User_Id, season.Idx, offenseStatsChange, provider);
+            await BattleManager.PutUpdatedStats(request.Token.User_Id, season.Idx, offenseStatsChange, provider);
 
             var defenseStatsChange = new PvPBattleStatsInfo()
             {
@@ -112,24 +112,24 @@ namespace CSPS.Handler
                 HonorGained = !offenseWinner ? offenseGrade.losePoint : offenseGrade.honorPoint,
                 ScoreGained = defenseScoreChange
             };
-            BattleManager.PutUpdatedStats(request.Data.Params.DefenseID, season.Idx, defenseStatsChange, provider);
+            await BattleManager.PutUpdatedStats(request.Data.Params.DefenseID, season.Idx, defenseStatsChange, provider);
 
             // update winstreak
             if (offenseWinner)
-                BattleManager.UpdateWinStreak(request.Token.User_Id, season.Idx, offenseStats.ConsecutiveWins + 1, provider);
+                await BattleManager.UpdateWinStreak(request.Token.User_Id, season.Idx, offenseStats.ConsecutiveWins + 1, provider);
             else
-                BattleManager.UpdateWinStreak(request.Token.User_Id, season.Idx, 0, provider);
+                await BattleManager.UpdateWinStreak(request.Token.User_Id, season.Idx, 0, provider);
 
             // update daily wins
             if (offenseWinner)
-                BattleManager.AddDailyWin(request.Token.User_Id, season.Idx, provider);
+                await BattleManager.AddDailyWin(request.Token.User_Id, season.Idx, provider);
 
             // finalize revenge log
-            BattleManager.UpdateBattleLogWinner(request.Token.User_Id, request.Data.Params.DefenseID, request.Data.Params.WinnerID, season.Idx, defenseStatsChange.HonorGained, provider);
+            await BattleManager.UpdateBattleLogWinner(request.Token.User_Id, request.Data.Params.DefenseID, request.Data.Params.WinnerID, season.Idx, defenseStatsChange.HonorGained, provider);
 
             // re-fetch
-            var offenseProgress = BattleManager.GetBattleRankProgress(request.Token.User_Id, season.Idx, provider);
-            var defenseProgress = BattleManager.GetBattleRankProgress(request.Data.Params.DefenseID, season.Idx, provider);
+            var offenseProgress = await BattleManager.GetBattleRankProgress(request.Token.User_Id, season.Idx, provider);
+            var defenseProgress = await BattleManager.GetBattleRankProgress(request.Data.Params.DefenseID, season.Idx, provider);
             result.MyScore = offenseProgress.Score;
             result.BattleUserScore = defenseProgress.Score;
             result.MyRank = offenseProgress.Rank;
@@ -164,7 +164,7 @@ namespace CSPS.Handler
                         var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
                         if (nextReward.value != 0)
                         {
-                            var rewardData = UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
+                            var rewardData = await UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
                             if (rewardData == null)
                             {
                                 return new()
@@ -189,7 +189,7 @@ namespace CSPS.Handler
                         var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
                         if (nextReward.value != 0)
                         {
-                            var rewardData = UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
+                            var rewardData = await UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
                             if (rewardData == null)
                             {
                                 return new()

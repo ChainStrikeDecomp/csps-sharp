@@ -10,14 +10,14 @@ namespace CSPS.Handler
 {
     public class SetCharEnchant : GenericHandler<SetCharEnchantRequest, SetCharEnchantResponse>
     {
-        public override AbstractResponse<SetCharEnchantResponse> HandleRequest(AbstractRequest<SetCharEnchantRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<SetCharEnchantResponse>> HandleRequest(AbstractRequest<SetCharEnchantRequest> request, AbstractDataProvider provider)
         {
             var result = new SetCharEnchantResponse();
 
-            var playerData = UserManager.GetGameUserByUserID(request.Token.User_Id, provider);
-            var allCharacters = CharacterManager.GetCharacters(request.Token.User_Id, provider);
+            var playerData = await UserManager.GetGameUserByUserID(request.Token.User_Id, provider);
+            var allCharacters = await CharacterManager.GetCharacters(request.Token.User_Id, provider);
 
-            var character = CharacterManager.GetCharacterByID(request.Data.Params.Uid, provider);
+            var character = await CharacterManager.GetCharacterByID(request.Data.Params.Uid, provider);
             if (character == null || character.OwnerID != request.Token.User_Id)
             {
                 return new()
@@ -83,8 +83,8 @@ namespace CSPS.Handler
                     };
                 }
 
-                EquipmentManager.UnequipEquipment(request.Token.User_Id, targetCharacter.UID, provider);
-                CharacterManager.UnequipCharacterCostumes(request.Token.User_Id, targetCharacter.UID, provider);
+                await EquipmentManager.UnequipEquipment(request.Token.User_Id, targetCharacter.UID, provider);
+                await CharacterManager.UnequipCharacterCostumes(request.Token.User_Id, targetCharacter.UID, provider);
 
                 var targetData = CSVManager.Characters[targetCharacter.ID];
                 
@@ -123,18 +123,18 @@ namespace CSPS.Handler
                     if (availableSkills.Count > 0)
                     {
                         var selectedSkill = CSPSUtil.GetRandomItem(availableSkills, x => 1);
-                        CharacterManager.IncreaseSkillLevel(request.Data.Params.Uid, selectedSkill, provider);
+                        await CharacterManager.IncreaseSkillLevel(request.Data.Params.Uid, selectedSkill, provider);
 
-                        QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
+                        await QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
                             conditionMode: QuestConstants.QUEST_CONDITION_LEVEL_UP_GUARDIAN_SKILL
                         );
                     }
                 }
 
-                CharacterManager.RemoveCharacter(request.Token.User_Id, targetCharacter.UID, provider);
+                await CharacterManager.RemoveCharacter(request.Token.User_Id, targetCharacter.UID, provider);
             }
 
-            var ownedGold = ItemManager.GetTotalGoldCount(request.Token.User_Id, provider);
+            var ownedGold = await ItemManager.GetTotalGoldCount(request.Token.User_Id, provider);
             if (ownedGold < totalGold)
             {
                 return new()
@@ -144,7 +144,7 @@ namespace CSPS.Handler
                 };
             }
 
-            ItemManager.SubtractTotalGold(request.Token.User_Id, totalGold, provider);
+            await ItemManager.SubtractTotalGold(request.Token.User_Id, totalGold, provider);
 
             // determine enchant level by exp
             var totalEnchantExperience = totalExp + (character.EnchantLevel * characterGradeData.enchantExpRequired) + character.EnchantExperience;
@@ -152,19 +152,19 @@ namespace CSPS.Handler
             totalEnchantExperience -= (totalEnchantLevel * characterGradeData.enchantExpRequired);
             if (totalEnchantLevel == 5) totalEnchantExperience = 0;
 
-            CharacterManager.SetCharacterPowerUpExperience(request.Data.Params.Uid, totalEnchantLevel, totalEnchantExperience, provider);
-            QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
+            await CharacterManager.SetCharacterPowerUpExperience(request.Data.Params.Uid, totalEnchantLevel, totalEnchantExperience, provider);
+            await QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
                 conditionMode: QuestConstants.QUEST_CONDITION_ENCHANT_GUARDIAN
             );
 
             if (characterData.currentGrade == 6 && totalEnchantLevel == 5)
             {
-                QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
+                await QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
                     conditionMode: QuestConstants.QUEST_CONDITION_OPEN_RELIC
                 );
             }
 
-            character = CharacterManager.GetCharacterByID(request.Data.Params.Uid, provider);
+            character = await CharacterManager.GetCharacterByID(request.Data.Params.Uid, provider);
             if (character == null || character.OwnerID != request.Token.User_Id)
             {
                 return new()

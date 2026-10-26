@@ -8,7 +8,7 @@ namespace CSPS.Handler
 {
     public class CronusDungeonStart : GenericHandler<CronusDungeonStartRequest, CronusDungeonStartResponse>
     {
-        public override AbstractResponse<CronusDungeonStartResponse> HandleRequest(AbstractRequest<CronusDungeonStartRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<CronusDungeonStartResponse>> HandleRequest(AbstractRequest<CronusDungeonStartRequest> request, AbstractDataProvider provider)
         {
             if (!CSVManager.DungeonStages.ContainsKey(request.Data.Params.StageId))
             {
@@ -20,7 +20,7 @@ namespace CSPS.Handler
             }
 
             // check character ownership
-            var playerCharacters = CharacterManager.GetCharacters(request.Token.User_Id, provider);
+            var playerCharacters = await CharacterManager.GetCharacters(request.Token.User_Id, provider);
             if (request.Data.Params.CharUidList.Any(x => !playerCharacters.Exists(y => y.UID == x)))
             {
                 return new()
@@ -41,7 +41,7 @@ namespace CSPS.Handler
                 };
             }
 
-            var cronusSeason = CronusManager.GetCurrentSeason(provider);
+            var cronusSeason = await CronusManager.GetCurrentSeason(provider);
             if (cronusSeason == null)
             {
                 return new()
@@ -51,7 +51,7 @@ namespace CSPS.Handler
                 };
             }
 
-            var cronusProgress = CronusManager.GetProgress(request.Token.User_Id, cronusSeason.ID, cronusStage.grade, provider);
+            var cronusProgress = await CronusManager.GetProgress(request.Token.User_Id, cronusSeason.ID, cronusStage.grade, provider);
             var bestFloor = (cronusProgress?.BestFloor ?? 0) + 1;
             if (cronusStage.floor > bestFloor)
             {
@@ -65,7 +65,7 @@ namespace CSPS.Handler
             // remove tickets to enter the dungeon.
             var stageDetails = CSVManager.DungeonStages[request.Data.Params.StageId];
             var chapterDetails = CSVManager.DungeonChapters[stageDetails.chapterId];
-            var ticketCount = ItemManager.GetGoodsCountByType(request.Token.User_Id, stageDetails.ticketType, provider);
+            var ticketCount = await ItemManager.GetGoodsCountByType(request.Token.User_Id, stageDetails.ticketType, provider);
 
             if (ticketCount < stageDetails.ticketValue)
             {
@@ -75,11 +75,11 @@ namespace CSPS.Handler
                     ErrorMessage = $"You do not have enough tickets to access this dungeon ({ticketCount} / {stageDetails.ticketValue})."
                 };
             }
-            ItemManager.UpdateGoods(request.Token.User_Id, stageDetails.ticketType, -stageDetails.ticketValue, provider);
+            await ItemManager.UpdateGoods(request.Token.User_Id, stageDetails.ticketType, -stageDetails.ticketValue, provider);
 
             // get the best clear stats for this dungeon.
-            var clearDetails = DungeonManager.CreateNewDungeonAttempt(request.Token.User_Id, request.Data.Params.StageId, false, provider);
-            var progressDetails = DungeonManager.GetStageProgressInfo(clearDetails.DungeonUniqueKey, provider);
+            var clearDetails = await DungeonManager.CreateNewDungeonAttempt(request.Token.User_Id, request.Data.Params.StageId, false, provider);
+            var progressDetails = await DungeonManager.GetStageProgressInfo(clearDetails.DungeonUniqueKey, provider);
 
             var result = new CronusDungeonStartResponse()
             {
@@ -97,7 +97,7 @@ namespace CSPS.Handler
                 }
             };
 
-            QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
+            await QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
                 conditionMode: QuestConstants.QUEST_CONDITION_ENTER_STAGE, conditionType: request.Data.Params.StageId
             );
 

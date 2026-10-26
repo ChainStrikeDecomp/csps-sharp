@@ -8,11 +8,11 @@ namespace CSPS.Handler
 {
     public class NexusEvolution : GenericHandler<NexusEvolutionRequest, NexusEvolutionResponse>
     {
-        public override AbstractResponse<NexusEvolutionResponse> HandleRequest(AbstractRequest<NexusEvolutionRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<NexusEvolutionResponse>> HandleRequest(AbstractRequest<NexusEvolutionRequest> request, AbstractDataProvider provider)
         {
             var result = new NexusEvolutionResponse();
 
-            var nexus = NexusManager.GetNexusInfoByUserID(request.Token.User_Id, provider);
+            var nexus = await NexusManager.GetNexusInfoByUserID(request.Token.User_Id, provider);
             if (nexus.UID != request.Data.Params.NexusUID)
             {
                 return new()
@@ -57,7 +57,7 @@ namespace CSPS.Handler
             }
 
             // claim honor points
-            var pointsOwned = ItemManager.GetGoodsCountByType(request.Token.User_Id, ItemConstants.GOODS_HONOR_POINT, provider);
+            var pointsOwned = await ItemManager.GetGoodsCountByType(request.Token.User_Id, ItemConstants.GOODS_HONOR_POINT, provider);
             if (pointsOwned < statUpgrade.evolvePrice)
             {
                 return new()
@@ -66,14 +66,14 @@ namespace CSPS.Handler
                     ErrorMessage = $"You do not own enough gold to level up this stat ({pointsOwned} / {statUpgrade.evolvePrice})."
                 };
             }
-            ItemManager.UpdateGoods(request.Token.User_Id, ItemConstants.GOODS_HONOR_POINT, -(statUpgrade.evolvePrice), provider);
+            await ItemManager.UpdateGoods(request.Token.User_Id, ItemConstants.GOODS_HONOR_POINT, -(statUpgrade.evolvePrice), provider);
 
             // update buff
-            NexusManager.EvolveNexus(nexus.UID, targetUpgrade, provider);
+            await NexusManager.EvolveNexus(nexus.UID, targetUpgrade, provider);
 
             // re-fetch nexus after leveling
-            nexus = NexusManager.GetNexusInfoByUserID(request.Token.User_Id, provider);
-            result.Nexus = new CombinedNexusInfo(nexus, NexusManager.GetNexusBuffsByNexusUID(nexus.UID, provider));
+            nexus = await NexusManager.GetNexusInfoByUserID(request.Token.User_Id, provider);
+            result.Nexus = new CombinedNexusInfo(nexus, await NexusManager.GetNexusBuffsByNexusUID(nexus.UID, provider));
 
             return new()
             {

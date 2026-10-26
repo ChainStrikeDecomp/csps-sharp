@@ -23,18 +23,18 @@ public class BattleData
     public List<BattleCharacter> BattleCharInfoList { get; set; }
     public BattleNexus BattleNexusInfo { get; set; }
 
-    public static Dictionary<int, BattleData> FromInfo(List<PvPBattleUserLog> info, AbstractDataProvider provider)
+    public static async Task<Dictionary<int, BattleData>> FromInfo(List<PvPBattleUserLog> info, AbstractDataProvider provider)
     {
         var index = 0;
         var result = new Dictionary<int, BattleData>();
 
         foreach(var log in info)
         {
-            var characters = BattleManager.GetBattleLogCharacterList(log.LogID, provider);
+            var characters = await BattleManager.GetBattleLogCharacterList(log.LogID, provider);
             var offense = characters.Where(x => x.UserID == log.OffenseID);
             var defense = characters.Where(x => x.UserID == log.DefenseID);
 
-            var defenseStats = BattleManager.GetBattleRankUser(log.DefenseID, log.SeasonID, provider);
+            var defenseStats = await BattleManager.GetBattleRankUser(log.DefenseID, log.SeasonID, provider);
 
             var opponent = new BattleData()
             {
@@ -50,7 +50,7 @@ public class BattleData
                 BattleNexusInfo = null
             };
 
-            var collection = CharacterManager.GetCollectionInfo(log.DefenseID, provider);
+            var collection = await CharacterManager.GetCollectionInfo(log.DefenseID, provider);
             var collectionRange = new Dictionary<int, List<int>>();
             foreach (var coll in collection)
             {
@@ -70,15 +70,15 @@ public class BattleData
                 });
             }
 
-            var defenseDeck = BattleManager.GetDefenseBattleDeck(log.DefenseID, provider);
+            var defenseDeck = await BattleManager.GetDefenseBattleDeck(log.DefenseID, provider);
             if (defenseDeck == null) continue;
-            var placements = BattleManager.GetBattlePlacements(log.DefenseID, defenseDeck.DeckID, provider);
+            var placements = await BattleManager.GetBattlePlacements(log.DefenseID, defenseDeck.DeckID, provider);
 
             var nexus = placements.FirstOrDefault(x => x.CharacterType == EPvPCharacterType.NEXUS);
             if (nexus != null)
             {
-                var nexusDetail = NexusManager.GetNexusInfoByUserID(log.DefenseID, provider);
-                var nexusInfo = new CombinedNexusInfo(nexusDetail, NexusManager.GetNexusBuffsByNexusUID(nexusDetail.UID, provider));
+                var nexusDetail = await NexusManager.GetNexusInfoByUserID(log.DefenseID, provider);
+                var nexusInfo = new CombinedNexusInfo(nexusDetail, await NexusManager.GetNexusBuffsByNexusUID(nexusDetail.UID, provider));
 
                 opponent.BattleNexusInfo = new()
                 {
@@ -89,13 +89,13 @@ public class BattleData
 
             foreach (var placement in placements.Where(x => x.CharacterType == EPvPCharacterType.CHARACTER))
             {
-                var character = CharacterManager.GetCharacterByID(placement.CharacterID, provider);
+                var character = await CharacterManager.GetCharacterByID(placement.CharacterID, provider);
                 if (character == null) continue;
-                var costume = EquipmentManager.GetCharacterCostume(placement.CharacterID, provider);
-                var equipment = EquipmentManager.GetEquipmentByCharacterID(placement.CharacterID, provider);
+                var costume = await EquipmentManager.GetCharacterCostume(placement.CharacterID, provider);
+                var equipment = await EquipmentManager.GetEquipmentByCharacterID(placement.CharacterID, provider);
                 foreach (var equip in equipment)
                 {
-                    equip.SetSubProperties(EquipmentManager.GetEquipmentSubPropertiesByEquipmentUID(equip.UID, provider));
+                    equip.SetSubProperties(await EquipmentManager.GetEquipmentSubPropertiesByEquipmentUID(equip.UID, provider));
                 }
 
                 opponent.BattleCharInfoList.Add(new()
@@ -103,7 +103,7 @@ public class BattleData
                     DeckLocation = BattleDeckObj.FromInfo(placement),
                     Char = RequestExtension.CharacterObjFromCharacterInfo(character),
                     Equipment = equipment,
-                    CostumeList = costume != null ? new() { CharacterCostumeObj.FromCostumeInfo(EquipmentManager.GetCostumeByID(costume.CostumeId, provider)) } : new()
+                    CostumeList = costume != null ? new() { CharacterCostumeObj.FromCostumeInfo(await EquipmentManager.GetCostumeByID(costume.CostumeId, provider)) } : new()
                 });
             }
 

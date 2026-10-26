@@ -8,11 +8,11 @@ namespace CSPS.Handler
 {
     public class GetSummonPointReward : GenericHandler<GetSummonPointRewardRequest, GetSummonPointRewardResponse>
     {
-        public override AbstractResponse<GetSummonPointRewardResponse> HandleRequest(AbstractRequest<GetSummonPointRewardRequest> request, AbstractDataProvider provider)
+        public override async Task<AbstractResponse<GetSummonPointRewardResponse>> HandleRequest(AbstractRequest<GetSummonPointRewardRequest> request, AbstractDataProvider provider)
         {
             var result = new GetSummonPointRewardResponse();
 
-            var summonPoints = UserManager.GetSummonPointsByUserID(request.Token.User_Id, provider).SummonPoint;
+            var summonPoints = (await UserManager.GetSummonPointsByUserID(request.Token.User_Id, provider)).SummonPoint;
             var maxPoints = CSVManager.GameData[(GameConstants.GAME_DATA_SUMMON_POINT_TOTAL, 0)].value01;
             if (summonPoints < maxPoints)
             {
@@ -26,7 +26,7 @@ namespace CSPS.Handler
             var pointsReward = CSVManager.GameData[(GameConstants.GAME_DATA_SUMMON_POINT_REWARD, 0)].value01;
             var rewardDetail = CSVManager.Rewards.Where(x => x.id == pointsReward).ToList();
             var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
-            var rewardData = UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
+            var rewardData = await UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
             if (rewardData == null)
             {
                 return new()
@@ -44,7 +44,7 @@ namespace CSPS.Handler
                 RewardItemObjList = rewardData
             };
 
-            UserManager.SetSummonPoints(request.Token.User_Id, 0, provider);
+            await UserManager.SetSummonPoints(request.Token.User_Id, 0, provider);
 
             return new()
             {
