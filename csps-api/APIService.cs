@@ -326,7 +326,7 @@ namespace CSPS
 
                 var content = endpoint switch
                 {
-                    "GetProviderUser" => JsonConvert.SerializeObject(await UserManager.CreateOrUpdateHiveProviderUser(param["userID"], ChainStrikeConfigManager.Provider), ChainStrikeConfigManager.Serializer),
+                    "GetProviderUser" => await GetProviderHiveUser(param["userID"]),
                     _ => "{}"
                 };
 
@@ -343,6 +343,14 @@ namespace CSPS
                         .Build();
             }
             
+        }
+
+        private static async Task<string> GetProviderHiveUser(string providerID)
+        {
+            await using var transaction = await ChainStrikeConfigManager.Provider.StartTransaction();
+            var result = await UserManager.CreateOrUpdateHiveProviderUser(providerID, transaction);
+            await transaction.Commit();
+            return JsonConvert.SerializeObject(result, ChainStrikeConfigManager.Serializer);
         }
 
         public ValueTask PrepareAsync() => ValueTask.CompletedTask;
