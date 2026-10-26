@@ -99,10 +99,10 @@ namespace CSPS
             return goodsName;
         }
 
-        public static List<MailBoxObj> GetMailList(long userID, AbstractDataProvider provider)
+        public static async Task<List<MailBoxObj>> GetMailList(long userID, AbstractDataProvider provider)
         {
             var result = new List<MailBoxObj>();
-            var playerMail = UserManager.GetMail(userID, provider);
+            var playerMail = await UserManager.GetMail(userID, provider);
             foreach (var mail in playerMail)
             {
                 var representativeId = 0;
@@ -111,7 +111,7 @@ namespace CSPS
 
                 if (mail.SenderId != 0)
                 {
-                    var sender = UserManager.GetGameUserByUserID(mail.SenderId, provider);
+                    var sender = await UserManager.GetGameUserByUserID(mail.SenderId, provider);
                     representativeId = sender.RepresentativeId;
                     costumeId = sender.RepresentativeCostumeId;
                     senderNickname = sender.Nickname;
@@ -139,10 +139,10 @@ namespace CSPS
             return result;
         }
 
-        public static List<UserBoosterObj> GetBoosterList(long userID, AbstractDataProvider provider)
+        public static async Task<List<UserBoosterObj>> GetBoosterList(long userID, AbstractDataProvider provider)
         {
             var result = new List<UserBoosterObj>();
-            var boosterData = UserManager.GetActiveBoosts(userID, provider);
+            var boosterData = await UserManager.GetActiveBoosts(userID, provider);
             foreach (var booster in boosterData)
             {
                 result.Add(new()
@@ -160,9 +160,9 @@ namespace CSPS
             return timestamp / TimeSpan.TicksPerSecond;
         }
 
-        public static CharacterObj GrantCharacterExperience(int characterID, int experience, bool boosted, AbstractDataProvider provider)
+        public static async Task<CharacterObj> GrantCharacterExperience(int characterID, int experience, bool boosted, AbstractDataProvider provider)
         {
-            var character = CharacterManager.GetCharacterByID(characterID, provider);
+            var character = await CharacterManager.GetCharacterByID(characterID, provider);
             var characterDetails = CSVManager.Characters[character.ID];
             var characterGrade = characterDetails.currentGrade;
             if (characterDetails.legendType != 0)
@@ -198,13 +198,13 @@ namespace CSPS
             {
                 character.Level = maxLevel;
                 character.Experience = 0;
-                QuestManager.AddQuestProgressWithType(character.OwnerID, 1, provider,
+                await QuestManager.AddQuestProgressWithType(character.OwnerID, 1, provider,
                     conditionMode: QuestConstants.QUEST_CONDITION_GUARDIAN_MAX_LEVEL, conditionType: characterGrade, includeEmptyType: true
                 );
             }
 
             // update
-            CharacterManager.SetCharacterExperience(characterID, character.Level, character.Experience, provider);
+            await CharacterManager.SetCharacterExperience(characterID, character.Level, character.Experience, provider);
             return RequestExtension.CharacterObjFromCharacterInfo(character);
         }
 
@@ -235,7 +235,7 @@ namespace CSPS
             };
         }
 
-        public static float GetLuckBonus(long userID, AbstractDataProvider provider)
+        public static async Task<float> GetLuckBonus(long userID, AbstractDataProvider provider)
         {
             if (!ChainStrikeConfigManager.Instance.LuckSystemEnabled) return 1.0f;
 
@@ -243,18 +243,18 @@ namespace CSPS
 
             var bonusLuck = 0.0f;
 
-            var clearedStages = DungeonManager.GetStageClearListByUserID(userID, provider)
+            var clearedStages = (await DungeonManager.GetStageClearListByUserID(userID, provider))
                 .Where(x => CSVManager.DungeonChapters[CSVManager.DungeonStages[x.StageID].chapterId].type == GameConstants.CHAPTER_TYPE_NORMAL_BATTLE)
                 .Count(x => x.ClearRank == GameConstants.STAGE_RANK_S);
             bonusLuck += (clearedStages * GameConstants.LUCK_BONUS_PER_S_RANK) / 100.0f;
 
-            var clearedDungeons = DungeonManager.GetStageClearListByUserID(userID, provider)
+            var clearedDungeons = (await DungeonManager.GetStageClearListByUserID(userID, provider))
                 .Where(x => GameConstants.CHAPTER_TYPE_DUNGEON.Contains(CSVManager.DungeonChapters[CSVManager.DungeonStages[x.StageID].chapterId].type))
                 .Count(x => x.ClearRank != 0);
             bonusLuck += (clearedDungeons * GameConstants.LUCK_BONUS_PER_DUNGEON_CLEAR) / 100.0f;
 
-            var normalCronus = CronusManager.GetBestProgress(userID, 1, provider);
-            var hardCronus = CronusManager.GetBestProgress(userID, 1, provider);
+            var normalCronus = await CronusManager.GetBestProgress(userID, 1, provider);
+            var hardCronus = await CronusManager.GetBestProgress(userID, 1, provider);
             if (normalCronus?.BestFloor == 60) bonusLuck += GameConstants.LUCK_BONUS_PER_CRONUS_CLEAR / 100.0f;
             if (hardCronus?.BestFloor == 60) bonusLuck += GameConstants.LUCK_BONUS_PER_CRONUS_CLEAR / 100.0f;
 
@@ -273,12 +273,12 @@ namespace CSPS
             return ((int)ratingGain, (int)ratingLoss);
         }
 
-        public static void MakeAcquire(long userID, CHAT_ACQUIRE_TYPE acquireType, CharacterObj character)
+        public static async Task MakeAcquire(long userID, CHAT_ACQUIRE_TYPE acquireType, CharacterObj character)
         {
             var characterData = CSVManager.Characters[character.ID];
             if (characterData.materialType != 0) return;
 
-            APIService.SendAcquire(new()
+            await APIService.SendAcquire(new()
             {
                 Message = "alarm",
                 ChatType = CHAT_TYPE.ACQUIRE,
@@ -289,9 +289,9 @@ namespace CSPS
             });
         }
 
-        public static void MakeAcquire(long userID, CHAT_ACQUIRE_TYPE acquireType, EquipmentInfo equipment)
+        public static async Task MakeAcquire(long userID, CHAT_ACQUIRE_TYPE acquireType, EquipmentInfo equipment)
         {
-            APIService.SendAcquire(new()
+            await APIService.SendAcquire(new()
             {
                 Message = "alarm",
                 ChatType = CHAT_TYPE.ACQUIRE,

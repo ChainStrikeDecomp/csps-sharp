@@ -108,7 +108,7 @@ namespace CSPS.Handler
                     }
                     else
                     {
-                        var insertedReward = UserManager.GrantRewardPackageAware(request.Token.User_Id, nextReward, provider, out var rewardID, out var rewardType);
+                        var (insertedReward, rewardID, rewardType) = await UserManager.GrantRewardPackageAware(request.Token.User_Id, nextReward, provider);
                         if (insertedReward != null)
                         {
                             result.RewardItemList.Add(new()

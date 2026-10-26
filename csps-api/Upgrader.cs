@@ -1,118 +1,116 @@
 using CSPS.Data.DBO;
-using System.Collections.Generic;
-using System;
 
 namespace CSPS
 {
     public class Upgrader
     {
-        public static void UpgradeDatabase(AbstractDataProvider _provider)
+        public static async Task UpgradeDatabase(AbstractDataProvider _provider)
         {
-            DoSingleUpgrade(_provider, "AddServerPatchTable", AddServerPatchTable(_provider));
-            DoSingleUpgrade(_provider, "AddServerConfigTable", AddServerConfigTable(_provider));
+            await DoSingleUpgrade(_provider, "AddServerPatchTable", AddServerPatchTable(_provider));
+            await DoSingleUpgrade(_provider, "AddServerConfigTable", AddServerConfigTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddHiveUsersTable", AddHiveUsersTable(_provider));
-            DoSingleUpgrade(_provider, "AddGameUsersTable", AddGameUsersTable(_provider));
+            await DoSingleUpgrade(_provider, "AddHiveUsersTable", AddHiveUsersTable(_provider));
+            await DoSingleUpgrade(_provider, "AddGameUsersTable", AddGameUsersTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddGuildTable", AddGuildTable(_provider));
-            DoSingleUpgrade(_provider, "AddGuildUserTable", AddGuildUserTable(_provider));
+            await DoSingleUpgrade(_provider, "AddGuildTable", AddGuildTable(_provider));
+            await DoSingleUpgrade(_provider, "AddGuildUserTable", AddGuildUserTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddCharacterTable", AddCharacterTable(_provider));
+            await DoSingleUpgrade(_provider, "AddCharacterTable", AddCharacterTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddDungeonLimitTable", AddDungeonLimitTable(_provider));
-            DoSingleUpgrade(_provider, "AddDailyDungeonTable", AddDailyDungeonTable(_provider));
+            await DoSingleUpgrade(_provider, "AddDungeonLimitTable", AddDungeonLimitTable(_provider));
+            await DoSingleUpgrade(_provider, "AddDailyDungeonTable", AddDailyDungeonTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddNexusTable", AddNexusTable(_provider));
-            DoSingleUpgrade(_provider, "AddNexusBuffsTable", AddNexusBuffsTable(_provider));
+            await DoSingleUpgrade(_provider, "AddNexusTable", AddNexusTable(_provider));
+            await DoSingleUpgrade(_provider, "AddNexusBuffsTable", AddNexusBuffsTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddObjectBuffsTable", AddObjectBuffsTable(_provider));
+            await DoSingleUpgrade(_provider, "AddObjectBuffsTable", AddObjectBuffsTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddItemsTable", AddItemsTable(_provider));
+            await DoSingleUpgrade(_provider, "AddItemsTable", AddItemsTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddEquipmentTable", AddEquipmentTable(_provider));
-            DoSingleUpgrade(_provider, "AddEquipmentSubsTable", AddEquipmentSubsTable(_provider));
-            DoSingleUpgrade(_provider, "AddCharacterEquipmentTable", AddCharacterEquipmentTable(_provider));
+            await DoSingleUpgrade(_provider, "AddEquipmentTable", AddEquipmentTable(_provider));
+            await DoSingleUpgrade(_provider, "AddEquipmentSubsTable", AddEquipmentSubsTable(_provider));
+            await DoSingleUpgrade(_provider, "AddCharacterEquipmentTable", AddCharacterEquipmentTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddCostumesTable", AddCostumesTable(_provider));
-            DoSingleUpgrade(_provider, "AddCharacterCostumesTable", AddCharacterCostumesTable(_provider));
+            await DoSingleUpgrade(_provider, "AddCostumesTable", AddCostumesTable(_provider));
+            await DoSingleUpgrade(_provider, "AddCharacterCostumesTable", AddCharacterCostumesTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddBackgroundsTable", AddBackgroundsTable(_provider));
+            await DoSingleUpgrade(_provider, "AddBackgroundsTable", AddBackgroundsTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddTutorialTable", AddTutorialTable(_provider));
-            DoSingleUpgrade(_provider, "AddQuestTable", AddQuestTable(_provider));
+            await DoSingleUpgrade(_provider, "AddTutorialTable", AddTutorialTable(_provider));
+            await DoSingleUpgrade(_provider, "AddQuestTable", AddQuestTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddSummonDataTable", AddSummonDataTable(_provider));
-            DoSingleUpgrade(_provider, "AddFreeSummonTable", AddFreeSummonTable(_provider));
+            await DoSingleUpgrade(_provider, "AddSummonDataTable", AddSummonDataTable(_provider));
+            await DoSingleUpgrade(_provider, "AddFreeSummonTable", AddFreeSummonTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddChapterRewardTable", AddChapterRewardTable(_provider));
-            DoSingleUpgrade(_provider, "AddDifficultyRewardTable", AddDifficultyRewardTable(_provider));
+            await DoSingleUpgrade(_provider, "AddChapterRewardTable", AddChapterRewardTable(_provider));
+            await DoSingleUpgrade(_provider, "AddDifficultyRewardTable", AddDifficultyRewardTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddBattleSeasonTable", AddBattleSeasonTable(_provider));
+            await DoSingleUpgrade(_provider, "AddBattleSeasonTable", AddBattleSeasonTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddGoodsTable", AddGoodsTable(_provider));
+            await DoSingleUpgrade(_provider, "AddGoodsTable", AddGoodsTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddStageProgressTable", AddStageProgressTable(_provider));
-            DoSingleUpgrade(_provider, "AddStageClearTable", AddStageClearTable(_provider));
+            await DoSingleUpgrade(_provider, "AddStageProgressTable", AddStageProgressTable(_provider));
+            await DoSingleUpgrade(_provider, "AddStageClearTable", AddStageClearTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddChatServerTable", AddChatServerTable(_provider));
+            await DoSingleUpgrade(_provider, "AddChatServerTable", AddChatServerTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddCharacterCollectionTable", AddCharacterCollectionTable(_provider));
-            DoSingleUpgrade(_provider, "AddCollectionRewardTable", AddCollectionRewardTable(_provider));
+            await DoSingleUpgrade(_provider, "AddCharacterCollectionTable", AddCharacterCollectionTable(_provider));
+            await DoSingleUpgrade(_provider, "AddCollectionRewardTable", AddCollectionRewardTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddBattleDeckTable", AddBattleDeckTable(_provider));
-            DoSingleUpgrade(_provider, "AddBattleDeckLocationsTable", AddBattleDeckPlacementsTable(_provider));
+            await DoSingleUpgrade(_provider, "AddBattleDeckTable", AddBattleDeckTable(_provider));
+            await DoSingleUpgrade(_provider, "AddBattleDeckLocationsTable", AddBattleDeckPlacementsTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddPlayerGuardianMissionTable", AddPlayerGuardianMissionTable(_provider));
-            DoSingleUpgrade(_provider, "AddPlayerGuardianMissionCompletionTable", AddPlayerGuardianMissionCompletionTable(_provider));
-            DoSingleUpgrade(_provider, "AddPlayerSpecialMissionCompletionTable", AddPlayerSpecialMissionCompletionTable(_provider));
-            DoSingleUpgrade(_provider, "AddPlayerSpecialMissionProgressTable", AddPlayerSpecialMissionProgressTable(_provider));
-            DoSingleUpgrade(_provider, "AddPlayerDailyQuestCompletionTable", AddPlayerDailyQuestCompletionTable(_provider));
+            await DoSingleUpgrade(_provider, "AddPlayerGuardianMissionTable", AddPlayerGuardianMissionTable(_provider));
+            await DoSingleUpgrade(_provider, "AddPlayerGuardianMissionCompletionTable", AddPlayerGuardianMissionCompletionTable(_provider));
+            await DoSingleUpgrade(_provider, "AddPlayerSpecialMissionCompletionTable", AddPlayerSpecialMissionCompletionTable(_provider));
+            await DoSingleUpgrade(_provider, "AddPlayerSpecialMissionProgressTable", AddPlayerSpecialMissionProgressTable(_provider));
+            await DoSingleUpgrade(_provider, "AddPlayerDailyQuestCompletionTable", AddPlayerDailyQuestCompletionTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddFriendRequestsTable", AddFriendRequestsTable(_provider));
-            DoSingleUpgrade(_provider, "AddFriendDataTable", AddFriendDataTable(_provider));
+            await DoSingleUpgrade(_provider, "AddFriendRequestsTable", AddFriendRequestsTable(_provider));
+            await DoSingleUpgrade(_provider, "AddFriendDataTable", AddFriendDataTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddPlayerSpecialAttendanceTable", AddPlayerSpecialAttendanceTable(_provider));
-            DoSingleUpgrade(_provider, "AddPlayerAttendanceTable", AddPlayerAttendanceTable(_provider));
+            await DoSingleUpgrade(_provider, "AddPlayerSpecialAttendanceTable", AddPlayerSpecialAttendanceTable(_provider));
+            await DoSingleUpgrade(_provider, "AddPlayerAttendanceTable", AddPlayerAttendanceTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddPlayerMagicShopTable", AddPlayerMagicShopTable(_provider));
-            DoSingleUpgrade(_provider, "AddPlayerMagicShopSlotsTable", AddPlayerMagicShopSlotsTable(_provider));
-            DoSingleUpgrade(_provider, "AddPlayerMagicShopEquipmentTable", AddPlayerMagicShopEquipmentTable(_provider));
-            DoSingleUpgrade(_provider, "AddPlayerBoostsTable", AddPlayerBoostsTable(_provider));
+            await DoSingleUpgrade(_provider, "AddPlayerMagicShopTable", AddPlayerMagicShopTable(_provider));
+            await DoSingleUpgrade(_provider, "AddPlayerMagicShopSlotsTable", AddPlayerMagicShopSlotsTable(_provider));
+            await DoSingleUpgrade(_provider, "AddPlayerMagicShopEquipmentTable", AddPlayerMagicShopEquipmentTable(_provider));
+            await DoSingleUpgrade(_provider, "AddPlayerBoostsTable", AddPlayerBoostsTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddPlayerShopPurchaseTable", AddPlayerShopPurchaseTable(_provider));
+            await DoSingleUpgrade(_provider, "AddPlayerShopPurchaseTable", AddPlayerShopPurchaseTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddServerHotTimeEventTable", AddServerHotTimeEventTable(_provider));
-            DoSingleUpgrade(_provider, "AddWorldBossSeasonTable", AddWorldBossSeasonTable(_provider));
-            DoSingleUpgrade(_provider, "AddWorldBossBansTable", AddWorldBossBansTable(_provider));
+            await DoSingleUpgrade(_provider, "AddServerHotTimeEventTable", AddServerHotTimeEventTable(_provider));
+            await DoSingleUpgrade(_provider, "AddWorldBossSeasonTable", AddWorldBossSeasonTable(_provider));
+            await DoSingleUpgrade(_provider, "AddWorldBossBansTable", AddWorldBossBansTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddPlayerMailTable", AddPlayerMailTable(_provider));
+            await DoSingleUpgrade(_provider, "AddPlayerMailTable", AddPlayerMailTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddCronusSeasonTable", AddCronusSeasonTable(_provider));
-            DoSingleUpgrade(_provider, "AddCronusProgressTable", AddCronusProgressTable(_provider));
-            DoSingleUpgrade(_provider, "AddCronusHiddenStageTable", AddCronusHiddenStageTable(_provider));
-            DoSingleUpgrade(_provider, "AddCronusCreditTable", AddCronusCreditTable(_provider));
-            DoSingleUpgrade(_provider, "AddCronusTrackingTable", AddCronusTrackingTable(_provider));
-            DoSingleUpgrade(_provider, "AddCronusHiddenTrackingTable", AddCronusHiddenTrackingTable(_provider));
+            await DoSingleUpgrade(_provider, "AddCronusSeasonTable", AddCronusSeasonTable(_provider));
+            await DoSingleUpgrade(_provider, "AddCronusProgressTable", AddCronusProgressTable(_provider));
+            await DoSingleUpgrade(_provider, "AddCronusHiddenStageTable", AddCronusHiddenStageTable(_provider));
+            await DoSingleUpgrade(_provider, "AddCronusCreditTable", AddCronusCreditTable(_provider));
+            await DoSingleUpgrade(_provider, "AddCronusTrackingTable", AddCronusTrackingTable(_provider));
+            await DoSingleUpgrade(_provider, "AddCronusHiddenTrackingTable", AddCronusHiddenTrackingTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddDungeonTrackingTable", AddDungeonTrackingTable(_provider));
+            await DoSingleUpgrade(_provider, "AddDungeonTrackingTable", AddDungeonTrackingTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddPvPBattleProgressTable", AddPvPBattleProgressTable(_provider));
-            DoSingleUpgrade(_provider, "AddPvPBattleLogTable", AddPvPBattleLogTable(_provider));
-            DoSingleUpgrade(_provider, "AddPvPBattleCharacterLogTable", AddPvPBattleCharacterLogTable(_provider));
-            DoSingleUpgrade(_provider, "AddPvPBattleStatsTable", AddPvPBattleStatsTable(_provider));
+            await DoSingleUpgrade(_provider, "AddPvPBattleProgressTable", AddPvPBattleProgressTable(_provider));
+            await DoSingleUpgrade(_provider, "AddPvPBattleLogTable", AddPvPBattleLogTable(_provider));
+            await DoSingleUpgrade(_provider, "AddPvPBattleCharacterLogTable", AddPvPBattleCharacterLogTable(_provider));
+            await DoSingleUpgrade(_provider, "AddPvPBattleStatsTable", AddPvPBattleStatsTable(_provider));
 
-            DoSingleUpgrade(_provider, "AddPvPBattleRankView", AddPvPBattleRankView(_provider));
+            await DoSingleUpgrade(_provider, "AddPvPBattleRankView", AddPvPBattleRankView(_provider));
 
-            DoSingleUpgrade(_provider, "AddCollectionPostsTable", AddCollectionPostsTable(_provider));
-            DoSingleUpgrade(_provider, "AddCollectionLikesTable", AddCollectionLikesTable(_provider));
-            DoSingleUpgrade(_provider, "AddCollectionGradesTable", AddCollectionGradesTable(_provider));
-            DoSingleUpgrade(_provider, "AddCollectionPostsLikesView", AddCollectionPostsLikesView(_provider));
-            DoSingleUpgrade(_provider, "AddCollectionPostsRanksView", AddCollectionPostsRanksView(_provider));
+            await DoSingleUpgrade(_provider, "AddCollectionPostsTable", AddCollectionPostsTable(_provider));
+            await DoSingleUpgrade(_provider, "AddCollectionLikesTable", AddCollectionLikesTable(_provider));
+            await DoSingleUpgrade(_provider, "AddCollectionGradesTable", AddCollectionGradesTable(_provider));
+            await DoSingleUpgrade(_provider, "AddCollectionPostsLikesView", AddCollectionPostsLikesView(_provider));
+            await DoSingleUpgrade(_provider, "AddCollectionPostsRanksView", AddCollectionPostsRanksView(_provider));
         }
 
-        private static void DoSingleUpgrade(AbstractDataProvider _provider, string upgradeName, List<AbstractDataProvider.DataQuery> queries)
+        private static async Task DoSingleUpgrade(AbstractDataProvider _provider, string upgradeName, List<AbstractDataProvider.DataQuery> queries)
         {
-            var upgradeState = _provider.ExecuteQuery<UpgradeState>($"SELECT * FROM upgrades WHERE upgrade_name = {_provider.Parameter};", upgradeName);
+            var upgradeState = await _provider.ExecuteQuery<UpgradeState>($"SELECT * FROM upgrades WHERE upgrade_name = {_provider.Parameter};", upgradeName);
             if (upgradeState.Count != 0)
             {
                 Console.WriteLine($"Skipping upgrade {upgradeName} as it has already been applied.");
@@ -124,7 +122,7 @@ namespace CSPS
                 query = $"INSERT INTO upgrades VALUES ({_provider.Parameter});",
                 args = new object[] { upgradeName }
             });
-            _provider.ExecuteQueryBatch(queries);
+            await _provider.ExecuteQueryBatch(queries);
         }
 
         #region Upgrades

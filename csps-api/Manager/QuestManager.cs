@@ -10,32 +10,32 @@ namespace CSPS.Manager
 {
     public class QuestManager
     {
-        public static List<TutorialInfo> GetCompletedTutorialsByUserID(long userID, AbstractDataProvider provider)
+        public static async Task<List<TutorialInfo>> GetCompletedTutorialsByUserID(long userID, AbstractDataProvider provider)
         {
-            return provider.ExecuteQuery<TutorialInfo>($"SELECT * FROM tutorials WHERE user_id = {provider.Parameter}", userID);
+            return await provider.ExecuteQuery<TutorialInfo>($"SELECT * FROM tutorials WHERE user_id = {provider.Parameter}", userID);
         }
 
-        public static void CompleteTutorial(long userID, int tutorialID, int orderID, AbstractDataProvider provider)
+        public static async Task CompleteTutorial(long userID, int tutorialID, int orderID, AbstractDataProvider provider)
         {
-            provider.ExecuteQueryNoResult($"INSERT INTO tutorials (user_id, tutorial_id, order_id) VALUES ({provider.Parameter}, {provider.Parameter}, {provider.Parameter})", userID, tutorialID, orderID);
+            await provider.ExecuteQueryNoResult($"INSERT INTO tutorials (user_id, tutorial_id, order_id) VALUES ({provider.Parameter}, {provider.Parameter}, {provider.Parameter})", userID, tutorialID, orderID);
         }
 
-        public static List<QuestInfo> GetQuestProgressByUserID(long userID, AbstractDataProvider provider)
+        public static async Task<List<QuestInfo>> GetQuestProgressByUserID(long userID, AbstractDataProvider provider)
         {
-            return provider.ExecuteQuery<QuestInfo>($"SELECT * FROM quests WHERE user_id = {provider.Parameter}", userID);
+            return await provider.ExecuteQuery<QuestInfo>($"SELECT * FROM quests WHERE user_id = {provider.Parameter}", userID);
         }
 
-        public static QuestInfo? GetQuestProgress(long userID, int questID, AbstractDataProvider provider)
+        public static async Task<QuestInfo?> GetQuestProgress(long userID, int questID, AbstractDataProvider provider)
         {
-            var results = provider.ExecuteQuery<QuestInfo>($"SELECT * FROM quests WHERE user_id = {provider.Parameter} AND id = {provider.Parameter}", userID, questID);
+            var results = await provider.ExecuteQuery<QuestInfo>($"SELECT * FROM quests WHERE user_id = {provider.Parameter} AND id = {provider.Parameter}", userID, questID);
             if (results.Count == 0) return null;
             return results[0];
         }
 
-        public static DailyQuestCompletionInfo? GetDailyQuestProgress(long userID, int questID, AbstractDataProvider provider)
+        public static async Task<DailyQuestCompletionInfo?> GetDailyQuestProgress(long userID, int questID, AbstractDataProvider provider)
         {
             var timestamp = CSPSUtil.GetMidnightTimestamp();
-            var results = provider.ExecuteQuery<DailyQuestCompletionInfo>($"SELECT * FROM daily_quest_completion WHERE user_id = {provider.Parameter} AND quest_id = {provider.Parameter} AND insert_time >= {provider.Parameter}", userID, questID, timestamp);
+            var results = await provider.ExecuteQuery<DailyQuestCompletionInfo>($"SELECT * FROM daily_quest_completion WHERE user_id = {provider.Parameter} AND quest_id = {provider.Parameter} AND insert_time >= {provider.Parameter}", userID, questID, timestamp);
             if (results.Count == 0) return null;
             return results[0];
         }
@@ -52,31 +52,31 @@ namespace CSPS.Manager
             return allQuests.ToList();
         }
 
-        public static void SetDailyQuestProgressWithType(long userID, int progress, AbstractDataProvider provider, int questID = 0, int conditionMode = 0, int conditionType = 0, bool includeEmptyType = false)
+        public static async Task SetDailyQuestProgressWithType(long userID, int progress, AbstractDataProvider provider, int questID = 0, int conditionMode = 0, int conditionType = 0, bool includeEmptyType = false)
         {
             if (questID == 0 && conditionMode == 0 && conditionType == 0)
             {
                 throw new Exception("Requested quest update would target all quests!!");
             }
-            SetDailyQuestProgress(userID, GetDailyQuests(questID, conditionMode, conditionType, includeEmptyType), progress, provider);
+            await SetDailyQuestProgress(userID, GetDailyQuests(questID, conditionMode, conditionType, includeEmptyType), progress, provider);
         }
 
-        public static void SetDailyQuestProgress(long userID, List<QuestData> quests, int progress, AbstractDataProvider provider)
+        public static async Task SetDailyQuestProgress(long userID, List<QuestData> quests, int progress, AbstractDataProvider provider)
         {
             foreach (var quest in quests)
             {
                 if (quest.IsOpen(userID, provider))
-                    SetDailyQuestProgress(userID, quest, progress, provider);
+                    await SetDailyQuestProgress(userID, quest, progress, provider);
                 else
                     Console.WriteLine($"Quests :: Skipping update for quest with ID {quest.id} because unlock condition is not met: {quest.unlockType}, {quest.unlockRequirement}");
             }
         }
 
-        public static void SetDailyQuestProgress(long userID, QuestData quest, int progress, AbstractDataProvider provider)
+        public static async Task SetDailyQuestProgress(long userID, QuestData quest, int progress, AbstractDataProvider provider)
         {
-            if (GetDailyQuestProgress(userID, quest.id, provider) == null)
+            if (await GetDailyQuestProgress(userID, quest.id, provider) == null)
             {
-                provider.Insert("daily_quest_completion", new DailyQuestCompletionInfo()
+                await provider.Insert("daily_quest_completion", new DailyQuestCompletionInfo()
                 {
                     UserID = userID,
                     QuestID = quest.id,
@@ -87,37 +87,37 @@ namespace CSPS.Manager
             }
             else
             {
-                provider.ExecuteQueryNoResult($"UPDATE daily_quest_completion SET progress = {provider.Parameter} WHERE user_id = {provider.Parameter} AND quest_id = {provider.Parameter}", progress, userID, quest.id);
+                await provider.ExecuteQueryNoResult($"UPDATE daily_quest_completion SET progress = {provider.Parameter} WHERE user_id = {provider.Parameter} AND quest_id = {provider.Parameter}", progress, userID, quest.id);
             }
 
             provider.dailyDataChanges.Add(quest.id);
         }
 
-        public static void AddDailyQuestProgressWithType(long userID, int progress, AbstractDataProvider provider, int questID = 0, int conditionMode = 0, int conditionType = 0, bool includeEmptyType = false)
+        public static async Task AddDailyQuestProgressWithType(long userID, int progress, AbstractDataProvider provider, int questID = 0, int conditionMode = 0, int conditionType = 0, bool includeEmptyType = false)
         {
             if (questID == 0 && conditionMode == 0 && conditionType == 0)
             {
                 throw new Exception("Requested quest update would target all quests!!");
             }
-            AddDailyQuestProgress(userID, GetDailyQuests(questID, conditionMode, conditionType, includeEmptyType), progress, provider);
+            await AddDailyQuestProgress(userID, GetDailyQuests(questID, conditionMode, conditionType, includeEmptyType), progress, provider);
         }
 
-        public static void AddDailyQuestProgress(long userID, List<QuestData> quests, int progress, AbstractDataProvider provider)
+        public static async Task AddDailyQuestProgress(long userID, List<QuestData> quests, int progress, AbstractDataProvider provider)
         {
             foreach (var quest in quests)
             {
                 if (quest.IsOpen(userID, provider))
-                    AddDailyQuestProgress(userID, quest, progress, provider);
+                    await AddDailyQuestProgress(userID, quest, progress, provider);
                 else
                     Console.WriteLine($"Quests :: Skipping update for quest with ID {quest.id} because unlock condition is not met: {quest.unlockType}, {quest.unlockRequirement}");
             }
         }
 
-        public static void AddDailyQuestProgress(long userID, QuestData quest, int progress, AbstractDataProvider provider)
+        public static async Task AddDailyQuestProgress(long userID, QuestData quest, int progress, AbstractDataProvider provider)
         {
-            if (GetDailyQuestProgress(userID, quest.id, provider) == null)
+            if (await GetDailyQuestProgress(userID, quest.id, provider) == null)
             {
-                provider.Insert("daily_quest_completion", new DailyQuestCompletionInfo()
+                await provider.Insert("daily_quest_completion", new DailyQuestCompletionInfo()
                 {
                     UserID = userID,
                     QuestID = quest.id,
@@ -128,7 +128,7 @@ namespace CSPS.Manager
             }
             else
             {
-                provider.ExecuteQueryNoResult($"UPDATE daily_quest_completion SET progress = progress + {provider.Parameter} WHERE user_id = {provider.Parameter} AND quest_id = {provider.Parameter}", progress, userID, quest.id);
+                await provider.ExecuteQueryNoResult($"UPDATE daily_quest_completion SET progress = progress + {provider.Parameter} WHERE user_id = {provider.Parameter} AND quest_id = {provider.Parameter}", progress, userID, quest.id);
             }
 
             provider.dailyDataChanges.Add(quest.id);
@@ -149,34 +149,34 @@ namespace CSPS.Manager
             return allQuests.ToList();
         }
 
-        public static void SetQuestProgressWithType(long userID, int progress, AbstractDataProvider provider, int questID = 0, int conditionMode = 0, int conditionType = 0, bool includeEmptyType = false)
+        public static async Task SetQuestProgressWithType(long userID, int progress, AbstractDataProvider provider, int questID = 0, int conditionMode = 0, int conditionType = 0, bool includeEmptyType = false)
         {
             if (questID == 0 && conditionMode == 0 && conditionType == 0)
             {
                 throw new Exception("Requested quest update would target all quests!!");
             }
 
-            MissionManager.SetGuardianMissionProgressWithType(userID, progress, provider, questID, conditionMode, conditionType, includeEmptyType);
-            SetDailyQuestProgressWithType(userID, progress, provider, questID, conditionMode, conditionType, includeEmptyType);
-            SetQuestProgress(userID, GetQuests(questID, conditionMode, conditionType, includeEmptyType: includeEmptyType), progress, provider);
+            await MissionManager.SetGuardianMissionProgressWithType(userID, progress, provider, questID, conditionMode, conditionType, includeEmptyType);
+            await SetDailyQuestProgressWithType(userID, progress, provider, questID, conditionMode, conditionType, includeEmptyType);
+            await SetQuestProgress(userID, GetQuests(questID, conditionMode, conditionType, includeEmptyType: includeEmptyType), progress, provider);
         }
 
-        public static void SetQuestProgress(long userID, List<QuestData> quests, int progress, AbstractDataProvider provider)
+        public static async Task SetQuestProgress(long userID, List<QuestData> quests, int progress, AbstractDataProvider provider)
         {
             foreach (var quest in quests)
             {
                 if (quest.IsOpen(userID, provider))
-                    SetQuestProgress(userID, quest, progress, provider);
+                    await SetQuestProgress(userID, quest, progress, provider);
                 else
                     Console.WriteLine($"Quests :: Skipping update for quest with ID {quest.id} because unlock condition is not met: {quest.unlockType}, {quest.unlockRequirement}");
             }
         }
 
-        public static void SetQuestProgress(long userID, QuestData quest, int progress, AbstractDataProvider provider)
+        public static async Task SetQuestProgress(long userID, QuestData quest, int progress, AbstractDataProvider provider)
         {
-            if (GetQuestProgress(userID, quest.id, provider) == null)
+            if (await GetQuestProgress(userID, quest.id, provider) == null)
             {
-                provider.Insert("quests", new QuestInfo()
+                await provider.Insert("quests", new QuestInfo()
                 {
                     UserID = userID,
                     ID = quest.id,
@@ -188,7 +188,7 @@ namespace CSPS.Manager
             }
             else
             {
-                provider.ExecuteQueryNoResult($"UPDATE quests SET progress = {provider.Parameter} WHERE user_id = {provider.Parameter} AND id = {provider.Parameter} AND type = {provider.Parameter}", progress, userID, quest.id, quest.type);
+                await provider.ExecuteQueryNoResult($"UPDATE quests SET progress = {provider.Parameter} WHERE user_id = {provider.Parameter} AND id = {provider.Parameter} AND type = {provider.Parameter}", progress, userID, quest.id, quest.type);
             }
 
             provider.questDataChanges.Add(quest.id);
@@ -198,39 +198,39 @@ namespace CSPS.Manager
                 // unlock subsequent main quests
                 foreach (var nextQuest in GetQuests().Where(x => x.unlockType == QuestData.UnlockType.CLEAR_PREV && x.unlockRequirement == quest.id))
                 {
-                    AddQuestProgress(userID, nextQuest, 0, provider, unlock: false);
+                    await AddQuestProgress(userID, nextQuest, 0, provider, unlock: false);
                 }
             }
         }
 
-        public static void AddQuestProgressWithType(long userID, int progress, AbstractDataProvider provider, int questID = 0, int conditionMode = 0, int conditionType = 0, bool includeEmptyType = false)
+        public static async Task AddQuestProgressWithType(long userID, int progress, AbstractDataProvider provider, int questID = 0, int conditionMode = 0, int conditionType = 0, bool includeEmptyType = false)
         {
             if (questID == 0 && conditionMode == 0 && conditionType == 0)
             {
                 throw new Exception("Requested quest update would target all quests!!");
             }
 
-            MissionManager.AddGuardianMissionProgressWithType(userID, progress, provider, questID, conditionMode, conditionType, includeEmptyType);
-            AddDailyQuestProgressWithType(userID, progress, provider, questID, conditionMode, conditionType, includeEmptyType);
-            AddQuestProgress(userID, GetQuests(questID, conditionMode, conditionType, includeEmptyType: includeEmptyType), progress, provider);
+            await MissionManager.AddGuardianMissionProgressWithType(userID, progress, provider, questID, conditionMode, conditionType, includeEmptyType);
+            await AddDailyQuestProgressWithType(userID, progress, provider, questID, conditionMode, conditionType, includeEmptyType);
+            await AddQuestProgress(userID, GetQuests(questID, conditionMode, conditionType, includeEmptyType: includeEmptyType), progress, provider);
         }
 
-        public static void AddQuestProgress(long userID, List<QuestData> quests, int progress, AbstractDataProvider provider)
+        public static async Task AddQuestProgress(long userID, List<QuestData> quests, int progress, AbstractDataProvider provider)
         {
             foreach (var quest in quests)
             {
                 if (quest.IsOpen(userID, provider))
-                    AddQuestProgress(userID, quest, progress, provider);
+                    await AddQuestProgress(userID, quest, progress, provider);
                 else
                     Console.WriteLine($"Quests :: Skipping update for quest with ID {quest.id} because unlock condition is not met: {quest.unlockType}, {quest.unlockRequirement}");
             }
         }
 
-        public static void AddQuestProgress(long userID, QuestData quest, int progress, AbstractDataProvider provider, bool unlock = true)
+        public static async Task AddQuestProgress(long userID, QuestData quest, int progress, AbstractDataProvider provider, bool unlock = true)
         {
-            if (GetQuestProgress(userID, quest.id, provider) == null)
+            if (await GetQuestProgress(userID, quest.id, provider) == null)
             {
-                provider.Insert("quests", new QuestInfo()
+                await provider.Insert("quests", new QuestInfo()
                 {
                     UserID = userID,
                     ID = quest.id,
@@ -242,7 +242,7 @@ namespace CSPS.Manager
             }
             else
             {
-                provider.ExecuteQueryNoResult($"UPDATE quests SET progress = progress + {provider.Parameter} WHERE user_id = {provider.Parameter} AND id = {provider.Parameter} AND type = {provider.Parameter}", progress, userID, quest.id, quest.type);
+                await provider.ExecuteQueryNoResult($"UPDATE quests SET progress = progress + {provider.Parameter} WHERE user_id = {provider.Parameter} AND id = {provider.Parameter} AND type = {provider.Parameter}", progress, userID, quest.id, quest.type);
             }
 
             provider.questDataChanges.Add(quest.id);
@@ -252,36 +252,36 @@ namespace CSPS.Manager
             {
                 foreach (var nextQuest in GetQuests().Where(x => x.unlockType == QuestData.UnlockType.CLEAR_PREV && x.unlockRequirement == quest.id))
                 {
-                    AddQuestProgress(userID, nextQuest, 0, provider, unlock: false);
+                    await AddQuestProgress(userID, nextQuest, 0, provider, unlock: false);
                 }
             }
         }
 
-        public static void CompleteQuest(long userID, int questID, AbstractDataProvider provider)
+        public static async Task CompleteQuest(long userID, int questID, AbstractDataProvider provider)
         {
-            provider.ExecuteQueryNoResult($"UPDATE quests SET received_reward = true WHERE user_id = {provider.Parameter} AND id = {provider.Parameter}", userID, questID);
+            await provider.ExecuteQueryNoResult($"UPDATE quests SET received_reward = true WHERE user_id = {provider.Parameter} AND id = {provider.Parameter}", userID, questID);
             provider.questDataChanges.Add(questID);
 
             // clear the chapter main quest if applicable
             var questDetail = GetQuests(questID: questID).FirstOrDefault();
             if (questDetail != null && questDetail.type == QuestConstants.QUEST_TYPE_MAIN)
             {
-                AddQuestProgressWithType(userID, 1, provider,
+                await AddQuestProgressWithType(userID, 1, provider,
                     conditionMode: QuestConstants.QUEST_CONDITION_CLEAR_CHAPTER_QUESTS, conditionType: questDetail.group
                 );
             }
         }
 
-        public static List<DailyQuestCompletionInfo> GetAllDailyQuestProgress(long userID, AbstractDataProvider provider)
+        public static async Task<List<DailyQuestCompletionInfo>> GetAllDailyQuestProgress(long userID, AbstractDataProvider provider)
         {
             var timestamp = CSPSUtil.GetMidnightTimestamp();
-            var missions = provider.ExecuteQuery<DailyQuestCompletionInfo>($"SELECT * FROM daily_quest_completion WHERE user_id = {provider.Parameter} AND insert_time >= {provider.Parameter}", userID, timestamp);
+            var missions = await provider.ExecuteQuery<DailyQuestCompletionInfo>($"SELECT * FROM daily_quest_completion WHERE user_id = {provider.Parameter} AND insert_time >= {provider.Parameter}", userID, timestamp);
             return missions;
         }
 
-        public static List<QuestProgressObj> GetAllDailyQuests(long userID, AbstractDataProvider provider)
+        public static async Task<List<QuestProgressObj>> GetAllDailyQuests(long userID, AbstractDataProvider provider)
         {
-            var dailyProgress = GetAllDailyQuestProgress(userID, provider);
+            var dailyProgress = await GetAllDailyQuestProgress(userID, provider);
             var dailyQuests = QuestProgressObj.FromQuestInfo(dailyProgress);
             foreach (var quest in CSVManager.DailyQuests)
             {
@@ -299,10 +299,10 @@ namespace CSPS.Manager
             return dailyQuests;
         }
 
-        public static void CompleteDailyQuest(long userID, int questID, AbstractDataProvider provider)
+        public static async Task CompleteDailyQuest(long userID, int questID, AbstractDataProvider provider)
         {
             var timestamp = CSPSUtil.GetMidnightTimestamp();
-            provider.ExecuteQueryNoResult($"UPDATE daily_quest_completion SET is_cleared = true WHERE user_id = {provider.Parameter} AND quest_id = {provider.Parameter} AND insert_time >= {provider.Parameter}", userID, questID, timestamp);
+            await provider.ExecuteQueryNoResult($"UPDATE daily_quest_completion SET is_cleared = true WHERE user_id = {provider.Parameter} AND quest_id = {provider.Parameter} AND insert_time >= {provider.Parameter}", userID, questID, timestamp);
             provider.dailyDataChanges.Add(questID);
         }
     }
