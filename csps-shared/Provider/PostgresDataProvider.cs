@@ -3,6 +3,7 @@ using Dapper;
 using MiniJSON;
 using Npgsql;
 using System.Reflection;
+using static SQLite.SQLite3;
 
 public class PostgresDataProvider : AbstractDataProvider
 {
@@ -17,7 +18,7 @@ public class PostgresDataProvider : AbstractDataProvider
     private NpgsqlConnection _connection;
     private NpgsqlTransaction _transaction;
 
-    public override string Parameter => $"${parameterNumber++}";
+    public override string Parameter => $"@{parameterNumber++}";
     public override string AutoIncrement => "INT GENERATED ALWAYS AS IDENTITY PRIMARY KEY";
 
     public PostgresDataProvider(string databaseHost, string databaseName, string databaseUser, string databasePassword)
@@ -56,7 +57,9 @@ public class PostgresDataProvider : AbstractDataProvider
 
     public override async Task StartUpgrade()
     {
-        await ExecuteQueryNoResult("CREATE TABLE IF NOT EXISTS upgrades (upgrade_name TEXT PRIMARY KEY NOT NULL);");
+        await using var subconnection = await StartTransaction();
+        await subconnection.ExecuteQueryNoResult("CREATE TABLE IF NOT EXISTS upgrades (upgrade_name TEXT PRIMARY KEY NOT NULL);");
+        await subconnection.Commit();
     }
 
     public override async Task<List<T>> ExecuteQuery<T>(string query, params object[] args)
@@ -64,10 +67,15 @@ public class PostgresDataProvider : AbstractDataProvider
         if (_transaction == null)
         {
             await using var temporary = await StartTransaction();
-            return await temporary.ExecuteQuery<T>(query, args);
+            var result = await temporary.ExecuteQuery<T>(query, args);
+            parameterNumber = 1;
+            return result;
         }
 
-        var results = await _connection.QueryAsync<T>(query, args, _transaction);
+        var parameters = new DynamicParameters();
+        var index = 1;
+        foreach (var arg in args) parameters.Add(index++.ToString(), arg);
+        var results = await _connection.QueryAsync<T>(query, parameters, _transaction);
         parameterNumber = 1;
         return results.ToList();
     }
@@ -78,6 +86,7 @@ public class PostgresDataProvider : AbstractDataProvider
         {
             await using var temporary = await StartTransaction();
             await temporary.ExecuteQueryBatch(queries);
+            parameterNumber = 1;
             return;
         }
 
@@ -85,7 +94,10 @@ public class PostgresDataProvider : AbstractDataProvider
         {
             foreach (var query in queries)
             {
-                await _connection.ExecuteAsync(query.query, query.args, _transaction);
+                var parameters = new DynamicParameters();
+                var index = 1;
+                foreach (var arg in query.args) parameters.Add(index++.ToString(), arg);
+                await _connection.ExecuteAsync(query.query, parameters, _transaction);
             }
 
             await _transaction.CommitAsync();
@@ -103,10 +115,14 @@ public class PostgresDataProvider : AbstractDataProvider
         {
             await using var temporary = await StartTransaction();
             await temporary.ExecuteQueryNoResult(query, args);
+            parameterNumber = 1;
             return;
         }
 
-        await _connection.ExecuteAsync(query, args, _transaction);
+        var parameters = new DynamicParameters();
+        var index = 1;
+        foreach (var arg in args) parameters.Add(index++.ToString(), arg);
+        await _connection.ExecuteAsync(query, parameters, _transaction);
         parameterNumber = 1;
     }
 
@@ -115,14 +131,17 @@ public class PostgresDataProvider : AbstractDataProvider
         if (_transaction == null)
         {
             await using var temporary = await StartTransaction();
-            return await temporary.Insert<T>(table, data, skipColumns);
+            var result_ = await temporary.Insert<T>(table, data, skipColumns);
+            parameterNumber = 1;
+            return result_;
         }
 
         var dict = GetTypeDictionary(data, skipColumns);
         var sql = $"INSERT INTO {table} ({string.Join(",", dict.Keys)}) VALUES ({string.Join(",", dict.Keys.Select(k => $"@{k}"))}) RETURNING *;";
 
         parameterNumber = 1;
-        return await _connection.ExecuteScalarAsync<T>(sql, dict, _transaction);
+        var result = await _connection.QuerySingleAsync<T>(sql, dict, _transaction);
+        return result;
     }
 
     public override async Task Shutdown()

@@ -28,14 +28,21 @@ namespace CSPS
 
         public static async Task Main(string[] args)
         {
+            Dapper.DefaultTypeMap.MatchNamesWithUnderscores = true;
+
             // global configurations
             var provider = ChainStrikeConfigManager.InitializeProvider();
 
-            var _ = new ChainStrike(provider);
+            _ = new ChainStrike(provider);
+            await provider.StartUpgrade();
+            await Upgrader.UpgradeDatabase(provider);
             Console.WriteLine($"Initialized ChainStrike service using {provider.GetType().Name} provider.");
 
             var authenticationType = ChainStrikeConfigManager.InitializeConfiguration();
             Console.WriteLine($"Initialized authentication using {authenticationType} provider.");
+
+            // start background tasks
+            _ = Task.Run(ChainStrike.BackgroundTasks);
 
             // API service configuration
             var (address, port) = GetGameServerConfig();
@@ -72,7 +79,8 @@ namespace CSPS
 
         public static async Task<LayoutBuilder> GetBundleLayout()
         {
-            var patch = (await ChainStrikeConfigManager.Provider.ExecuteQuery<ServerPatch>("SELECT * FROM server_patch WHERE id IN (SELECT MAX(id) FROM server_patch);"))[0].PatchVersion;
+            var result = await ChainStrikeConfigManager.Provider.ExecuteQuery<ServerPatch>("SELECT * FROM server_patch WHERE id IN (SELECT MAX(id) FROM server_patch);");
+            var patch = result[0].PatchVersion;
             return Layout.Create().Add(new BundleHandler(patch));
         }
 

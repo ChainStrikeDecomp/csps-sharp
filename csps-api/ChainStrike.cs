@@ -15,10 +15,6 @@ namespace CSPS
         public ChainStrike(AbstractDataProvider provider)
         {
             var _ = new ChainStrikeConfigManager(provider);
-            provider.StartUpgrade();
-            Upgrader.UpgradeDatabase(provider);
-            BackgroundTasks();
-
             Instance = this;
         }
 
@@ -535,7 +531,7 @@ namespace CSPS
             }, ChainStrikeConfigManager.Serializer);
         }
 
-        private async void BackgroundTasks()
+        public static async void BackgroundTasks()
         {
             // this runs once per minute. it's responsible for completing weekly and monthly operations,
             // such as creating new Cronus seasons, or Arena tally.

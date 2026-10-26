@@ -39,7 +39,7 @@ namespace CSPS
             var api = Layout.Create()
                 .Add("/Auth", new AuthHandler(providers));
 
-            GetHiveUser = (id) => GetHiveUserRemote(id, provider);
+            GetHiveUser = async (id) => await GetHiveUserRemote(id, await provider.StartTransaction());
 
             Console.WriteLine($"Will launch API service on {address}:{port}");
             await Host.Create()

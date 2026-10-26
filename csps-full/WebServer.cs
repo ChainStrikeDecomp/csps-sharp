@@ -11,14 +11,21 @@ namespace CSPS
     {
         public static async Task Main(string[] args)
         {
+            Dapper.DefaultTypeMap.MatchNamesWithUnderscores = true;
+
             // global configurations
             var provider = ChainStrikeConfigManager.InitializeProvider();
 
             _ = new ChainStrike(provider);
+            await provider.StartUpgrade();
+            await Upgrader.UpgradeDatabase(provider);
             Console.WriteLine($"Initialized ChainStrike service using {provider.GetType().Name} provider.");
 
             var authenticationType = ChainStrikeConfigManager.InitializeConfiguration();
             Console.WriteLine($"Initialized authentication using {authenticationType} provider.");
+
+            // start background tasks
+            _ = Task.Run(ChainStrike.BackgroundTasks);
 
             // spawn chat server
             _ = Task.Run(ChatServer.RunChatServer);
@@ -30,7 +37,12 @@ namespace CSPS
 
             await ChatWebService.InitializeDatabase();
 
-            AuthService.GetHiveUser = (providerID) => UserManager.CreateOrUpdateHiveProviderUser(providerID, provider);
+            AuthService.GetHiveUser = async (providerID) => {
+                await using var transaction = await provider.StartTransaction();
+                var result = await UserManager.CreateOrUpdateHiveProviderUser(providerID, transaction);
+                await transaction.Commit();
+                return result;
+            };
             APIService.SendAcquire = ChatServer.AcquireMessage;
 
             var api = Layout.Create()
