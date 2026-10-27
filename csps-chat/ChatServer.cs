@@ -32,10 +32,11 @@ public class ChatServer
         {
             // Accept incoming client connections asynchronously
             var client = await server.AcceptTcpClientAsync();
-            Console.WriteLine("ChatServer :: Client connected!");
+            Console.WriteLine($"ChatServer :: Client connected :: {client.Client.RemoteEndPoint}");
 
             // Handle each client in a separate task to avoid blocking the main loop
-            _ = HandleClientAsync(client);
+            _ = Task.Run(() => HandleClientAsync(client));
+            Console.WriteLine($"ChatServer :: Triggered client handler :: {client.Client.RemoteEndPoint}");
         }
     }
 
@@ -51,6 +52,8 @@ public class ChatServer
         {
             channelList[0].Add(ctx);
         }
+
+        Console.WriteLine($"ChatServer :: Added client context to channel list :: {client.Client.RemoteEndPoint}");
 
         using (client)
         await using (NetworkStream stream = client.GetStream())
