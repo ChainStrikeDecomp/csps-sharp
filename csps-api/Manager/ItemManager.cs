@@ -163,8 +163,10 @@ namespace CSPS.Manager
             return timestamp;
         }
 
-        public static async Task CheckUpdateGoodsByTimestamp(long userID, AbstractDataProvider provider)
+        public static async Task CheckUpdateGoodsByTimestamp(long userID, AbstractDataProvider _provider)
         {
+            await using var provider = await _provider.StartTransaction();
+
             var userGoods = await GetGoodsByUserID(userID, provider);
             var userInfo = await UserManager.GetGameUserByUserID(userID, provider);
             var userLevel = CSVManager.UserLevels[userInfo.Level];
@@ -218,6 +220,8 @@ namespace CSPS.Manager
             {
                 await provider.ExecuteQueryNoResult($"UPDATE goods SET pvp_calculation_time = {provider.Parameter} WHERE user_id = {provider.Parameter}", timestamp, userID);
             }
+
+            await provider.Commit();
         }
     }
 }
