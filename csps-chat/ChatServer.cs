@@ -83,14 +83,15 @@ public class ChatServer
             catch (OperationCanceledException)
             {
                 // pass
+                Console.WriteLine($"ChatServer :: Client cancelled :: {client.Client.RemoteEndPoint}.");
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"ChatServer :: Client Error ({ex})");
+                Console.WriteLine($"ChatServer :: Client error ({ex}) :: {client.Client.RemoteEndPoint}");
             }
             finally
             {
-                Console.WriteLine("ChatServer :: Client disconnect.");
+                Console.WriteLine($"ChatServer :: Client disconnect :: {client.Client.RemoteEndPoint}");
                 if (ctx.authenticated)
                 {
                     lock (channelList[ctx.channel])
