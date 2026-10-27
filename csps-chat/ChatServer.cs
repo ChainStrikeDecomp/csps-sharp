@@ -67,6 +67,7 @@ public class ChatServer
                     // block while reading chat packet size
                     await ReadUntil(stream, sizeBuffer, sizeBuffer.Length, cts.Token);
                     var messageSize = BinaryPrimitives.ReadInt16BigEndian(sizeBuffer);
+                    Console.WriteLine($"ChatServer :: New message size = {messageSize}");
 
                     // read message
                     await ReadUntil(stream, messageBuffer, messageSize - 2, cts.Token);
@@ -270,7 +271,7 @@ public class ChatServer
         var read = 0;
         while (read < count)
         {
-            read += await stream.ReadAsync(buffer, 0, count, token);
+            read += await stream.ReadAsync(buffer, read, count - read, token);
         }
         if (read > count)
         {
