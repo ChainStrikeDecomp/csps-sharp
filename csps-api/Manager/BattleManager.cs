@@ -27,8 +27,8 @@ namespace CSPS.Manager
                 await provider.Insert("battle_seasons", new BattleSeasonInfo()
                 {
                     Season = 1,
-                    StartTime = CSPSUtil.ToShortTimestamp(CSPSUtil.GetMonthStartTimestamp()),
-                    EndTime = CSPSUtil.ToShortTimestamp(CSPSUtil.GetMonthEndTimestamp())
+                    StartTime = CSPSUtil.ToShortTimestamp(CSPSUtil.GetNextWeekTimestamp() - (TimeSpan.TicksPerDay * 7)),
+                    EndTime = CSPSUtil.ToShortTimestamp(CSPSUtil.GetNextWeekTimestamp())
                 }, new string[] { "idx" });
             }
         }

@@ -537,8 +537,10 @@ namespace CSPS
             // such as creating new Cronus seasons, or Arena tally.
             while(true)
             {
-                await CronusManager.CreateNewSeason(ChainStrikeConfigManager.Provider);
-                await BattleManager.CreateNewSeason(ChainStrikeConfigManager.Provider);
+                await using var transaction = await ChainStrikeConfigManager.Provider.StartTransaction();
+                await CronusManager.CreateNewSeason(transaction);
+                await BattleManager.CreateNewSeason(transaction);
+                await transaction.Commit();
                 await Task.Delay(1000 * 60);
             }
         }

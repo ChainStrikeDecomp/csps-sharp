@@ -9,8 +9,9 @@ namespace CSPS.Shared;
 public class GameConstants
 {
     public const int LUCK_BONUS_PER_S_RANK = 1;
-    public const int LUCK_BONUS_PER_CRONUS_CLEAR = 30;
+    public const int LUCK_BONUS_PER_CRONUS_NORMAL = 1;
     public const int LUCK_BONUS_PER_DUNGEON_CLEAR = 2;
+    public const int LUCK_BONUS_PER_CRONUS_HARD = 2;
 
     public const int GAME_DATA_PVE_TICKET_INTERVAL = 200104;
     public const int GAME_DATA_PVP_TICKET_INTERVAL = 200103;

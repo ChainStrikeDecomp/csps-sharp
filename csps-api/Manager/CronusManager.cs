@@ -12,7 +12,7 @@ public class CronusManager
 {
     public static async Task CreateNewSeason(AbstractDataProvider provider)
     {
-        var current = GetCurrentSeason(provider);
+        var current = await GetCurrentSeason(provider);
         if (current == null)
         {
             await provider.Insert("cronus_seasons", new CronusSeasonInfo()

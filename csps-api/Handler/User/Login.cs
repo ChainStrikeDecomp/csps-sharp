@@ -101,6 +101,10 @@ namespace CSPS.Handler
 
             var dailyQuests = await QuestManager.GetAllDailyQuests(gameUser.UserID, provider);
 
+            // enforce battle user creation.
+            var battleSeason = (await BattleManager.GetActiveBattleSeasons(provider)).First(x => x.ID == 2);
+            await BattleManager.EnsurePlayerBattleData(gameUser.UserID, battleSeason.Idx, provider);
+
             return new()
             {
                 ErrorCode = (int)ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK,
