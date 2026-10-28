@@ -254,7 +254,7 @@ namespace CSPS
             bonusLuck += (clearedDungeons * GameConstants.LUCK_BONUS_PER_DUNGEON_CLEAR) / 100.0f;
 
             var normalCronus = await CronusManager.GetBestProgress(userID, 1, provider);
-            var hardCronus = await CronusManager.GetBestProgress(userID, 1, provider);
+            var hardCronus = await CronusManager.GetBestProgress(userID, 2, provider);
             bonusLuck += (normalCronus?.BestFloor ?? 0 * GameConstants.LUCK_BONUS_PER_CRONUS_NORMAL) / 100.0f;
             bonusLuck += (hardCronus?.BestFloor ?? 0 * GameConstants.LUCK_BONUS_PER_CRONUS_HARD) / 100.0f;
 

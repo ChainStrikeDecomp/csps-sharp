@@ -126,5 +126,6 @@ public enum RequestType
     CollectionCharacterWriteGrade,
     CollectionBoardDelete,
     GetDungeonSRankReward,
-    SetCharUltimateTranscendence
+    SetCharUltimateTranscendence,
+    GetLuckBonus
 }

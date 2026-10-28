@@ -390,6 +390,9 @@ namespace CSPS
                     case RequestType.SetCharUltimateTranscendence:
                         (errorCode, result) = await HandleRequestInternal(new SetCharUltimateTranscendence(), headersJson, bodyJson);
                         break;
+                    case RequestType.GetLuckBonus:
+                        (errorCode, result) = await HandleRequestInternal(new GetLuckBonus(), headersJson, bodyJson);
+                        break;
                     default:
                         result = JsonConvert.SerializeObject(new AbstractResponse<ErrorResponse>()
                         {
@@ -429,7 +432,7 @@ namespace CSPS
             {
                 if (string.IsNullOrEmpty(request.Headers.Key))
                 {
-                    return ((int)ESERVER_ERROR_CUSTOM_ACTION_AND_RESTART.SYSTEM_ERROR, 
+                    return ((int)ESERVER_ERROR_CUSTOM_ACTION_AND_RESTART.SYSTEM_ERROR,
                         JsonConvert.SerializeObject(new AbstractResponse<T2>()
                         {
                             ErrorCode = (int) ESERVER_ERROR_CUSTOM_ACTION_AND_RESTART.SYSTEM_ERROR
@@ -482,7 +485,7 @@ namespace CSPS
 
             if (response.ErrorCode != ResultConstants.RESULT_SUCCESS)
             {
-                return (response.ErrorCode, 
+                return (response.ErrorCode,
                     JsonConvert.SerializeObject(new AbstractResponse<ErrorResponse>()
                     {
                         ErrorCode = response.ErrorCode,
