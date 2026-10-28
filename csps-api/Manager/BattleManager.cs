@@ -204,7 +204,8 @@ LIMIT 100", minScore, maxScore, seasonID);
         public static async Task<List<PvPBattleRankUserInfo>> GetFriendBattleRankList(int seasonID, AbstractDataProvider provider, long userID)
         {
             return await provider.ExecuteQuery<PvPBattleRankUserInfo>(@$"
-SELECT pvp_battle_rank.rank, pvp_battle_progress.*, game_users.nickname, game_users.level, guilds.guild_name
+SELECT * FROM 
+(SELECT pvp_battle_rank.rank, pvp_battle_progress.*, game_users.nickname, game_users.level, guilds.guild_name
 FROM pvp_battle_progress
 INNER JOIN game_users ON pvp_battle_progress.user_id = game_users.user_id
 INNER JOIN friend_requests ON pvp_battle_progress.user_id = friend_requests.sender_id
@@ -226,8 +227,8 @@ LEFT JOIN guilds ON guild_users.guild_uid = guilds.guild_uid
 LEFT JOIN pvp_battle_rank ON pvp_battle_rank.user_id = pvp_battle_progress.user_id
 WHERE friend_requests.sender_id = {provider.Parameter}
 AND friend_requests.is_accepted = true
-AND pvp_battle_rank.season_id = {provider.Parameter}
-ORDER BY pvp_battle_progress.score DESC
+AND pvp_battle_rank.season_id = {provider.Parameter}) AS p
+ORDER BY p.score DESC
 LIMIT 100", userID, seasonID, userID, seasonID);
         }
 
