@@ -347,7 +347,7 @@ WHERE pvp_battle_log.log_id IN (
             }
 
             var progress = await GetBattleRankProgressInfo(userID, seasonID, provider);
-            if (GetBattleStats(userID, seasonID, BattleStatsType.ATTACK, provider) == null)
+            if (await GetBattleStats(userID, seasonID, BattleStatsType.ATTACK, provider) == null)
             {
                 await provider.Insert("pvp_battle_stats", new PvPBattleStatsInfo()
                 {
@@ -366,7 +366,7 @@ WHERE pvp_battle_log.log_id IN (
                 });
             }
 
-            if (GetBattleStats(userID, seasonID, BattleStatsType.DEFENSE, provider) == null)
+            if (await GetBattleStats(userID, seasonID, BattleStatsType.DEFENSE, provider) == null)
             {
                 await provider.Insert("pvp_battle_stats", new PvPBattleStatsInfo()
                 {
