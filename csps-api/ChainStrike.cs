@@ -428,6 +428,7 @@ namespace CSPS
         {
             var request = AbstractRequest<T1>.ParseRequestData(headers, body);
 
+            await using var provider = await ChainStrikeConfigManager.Provider.StartTransaction();
             if (authenticated)
             {
                 if (string.IsNullOrEmpty(request.Headers.Key))
@@ -451,10 +452,20 @@ namespace CSPS
                     );
                 }
 
+                var userData = await UserManager.GetGameUserByUserID(gameToken.User_Id, provider);
+                if (userData.LastLoginTime > gameToken.Start_At)
+                {
+                    return ((int)ESERVER_ERROR_CUSTOM_MESSAGE_AND_RESTART.MULTI_LOGIN,
+                        JsonConvert.SerializeObject(new AbstractResponse<T2>()
+                        {
+                            ErrorCode = (int)ESERVER_ERROR_CUSTOM_MESSAGE_AND_RESTART.MULTI_LOGIN
+                        }, ChainStrikeConfigManager.Serializer)
+                    );
+                }
+
                 request.Token = gameToken;
             }
 
-            await using var provider = await ChainStrikeConfigManager.Provider.StartTransaction();
             AbstractResponse<T2> response;
             try
             {

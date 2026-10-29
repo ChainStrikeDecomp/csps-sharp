@@ -22,6 +22,7 @@ namespace CSPS.Manager
                         .WithAlgorithm(new HMACSHA256Algorithm())
                         .WithSecret(ChainStrikeConfigManager.Instance.GameSecret)
                         .AddClaim("exp", DateTimeOffset.UtcNow.AddHours(24).ToUnixTimeSeconds())
+                        .AddClaim("start_at", user.LastLoginTime)
                         .AddClaim("user_id", user.UserID)
                         .AddClaim("hive_user", user.HiveID)
                         .Encode();
@@ -33,6 +34,7 @@ namespace CSPS.Manager
                         .WithAlgorithm(new HMACSHA256Algorithm())
                         .WithSecret(ChainStrikeConfigManager.Instance.GameSecret)
                         .AddClaim("exp", DateTimeOffset.UtcNow.AddHours(24).ToUnixTimeSeconds())
+                        .AddClaim("start_at", user.LastLoginTime)
                         .AddClaim("user_id", user.UserID)
                         .AddClaim("hive_user", hiveToken.User_Id)
                         .Encode();

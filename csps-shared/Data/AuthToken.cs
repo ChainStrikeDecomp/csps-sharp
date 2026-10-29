@@ -13,6 +13,7 @@ namespace CSPS.Data
     {
         public long User_Id { get; set; }
         public int Hive_User { get; set; }
+        public long Start_At { get; set; }
         public int Exp { get; set; }
     }
 
