@@ -55,6 +55,9 @@ namespace CSPS
         {
             AbstractDataProvider? provider = null;
 
+            string configPath = ConfigurationManager.OpenExeConfiguration(ConfigurationUserLevel.None).FilePath;
+            Console.WriteLine($"Configuration File Path: {configPath}");
+
             var providerType = ConfigurationManager.AppSettings.Get("DatabaseProvider");
             switch (providerType)
             {
