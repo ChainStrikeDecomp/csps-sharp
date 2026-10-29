@@ -105,7 +105,6 @@ CREATE TABLE IF NOT EXISTS chat_whisper_messages
                 default:
                     return request.Respond().Status(404, "No such chat endpoint").Build();
             }
-            Console.WriteLine($"ChatServer :: WebRequest {request.Target.GetRemaining()}: {response}");
             return request.Respond()
                     .Content(response)
                     .Type(ContentType.ApplicationJson)

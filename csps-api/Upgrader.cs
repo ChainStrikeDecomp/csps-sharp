@@ -236,7 +236,7 @@ VALUES
                     upgrade_state INTEGER, battle_deck INTEGER, guild_battle_deck INTEGER, skill_1_level INTEGER, skill_2_level INTEGER, skill_3_level INTEGER,
                     skill_4_level INTEGER, skill_5_level INTEGER, skill_6_level INTEGER, skill_7_level INTEGER, leader_skill_level INTEGER,
                     locked BOOLEAN, enchant_experience INTEGER, enchant_level INTEGER, died_in_cronus BOOLEAN, died_in_cronus_hard BOOLEAN, died_in_guild BOOLEAN,
-                    last_dungeon_use INTEGER, lobby_assignment INTEGER, stat_type INTEGER, expedition_state INTEGER, transcendence_level INTEGER,
+                    last_dungeon_use BIGINT, lobby_assignment INTEGER, stat_type INTEGER, expedition_state INTEGER, transcendence_level INTEGER,
                     get_api_code INTEGER, insert_time BIGINT,
                     {_provider.ForeignKey("characters", "owner_id", "game_users", "user_id")});
                 ",

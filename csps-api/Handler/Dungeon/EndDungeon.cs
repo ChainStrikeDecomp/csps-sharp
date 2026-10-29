@@ -317,7 +317,36 @@ namespace CSPS.Handler
                 }
             }
 
-            // event goods - TODO
+            // event goods
+            var userGoods = await ItemManager.GetGoodsByUserID(request.Token.User_Id, provider);
+            if (isWin && userGoods.EventGoodsType != 0)
+            {
+                var rewardDetail = CSVManager.Rewards.Where(x => x.id == GameConstants.EVENT_GOODS_REWARD_ID).ToList();
+                var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
+                if (nextReward.value != 0)
+                {
+                    var tempReward = nextReward.WithLuck(totalLuck);
+                    var rewardData = await UserManager.GrantReward(request.Token.User_Id, tempReward, provider);
+                    if (rewardData == null)
+                    {
+                        return new()
+                        {
+                            ErrorCode = ResultConstants.RESULT_ERROR,
+                            ErrorMessage = "Not enough character or equipment slots to receive dungeon rewards."
+                        };
+                    }
+                    result.AdditionalRewardList.Add(new()
+                    {
+                        RewardId = 0,
+                        ItemType = nextReward.type,
+                        ItemId = 0,
+                        ItemIndex = -1,
+                        RewardItemObjList = rewardData
+                    });
+                }
+            }
+            result.EventGoodsType = userGoods.EventGoodsType;
+
             var turnCount = Math.Min(request.Data.Params.StageTurnCount + 1, clearDetails.BestTurnCount);
             if (clearDetails.BestTurnCount == 0) turnCount = request.Data.Params.StageTurnCount;
 

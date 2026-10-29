@@ -151,8 +151,6 @@ namespace CSPS
                 contentString = Encoding.UTF8.GetString(bodyBytes);
             }
 
-            Console.WriteLine($"Request: {contentString}");
-
             var header = MiniJSON.Json.Deserialize(headerString) as Dictionary<string, object>;
             var content = MiniJSON.Json.Deserialize(contentString) as Dictionary<string, object>;
             if (content == null || !content.ContainsKey("api_name"))
@@ -163,6 +161,7 @@ namespace CSPS
             var endpointName = content["api_name"] as string;
             if (Enum.TryParse<RequestType>(endpointName, false, out var endpointType))
             {
+                Console.WriteLine($"ApiService :: Endpoint Request :: {endpointType}");
                 (errorCode, resultContent) = await ChainStrike.Instance.MakeRequestLocal(endpointType, headerString, contentString);
             }
             else
@@ -170,8 +169,6 @@ namespace CSPS
                 resultContent = ChainStrike.Instance.GetEndpointError(endpointName);
                 errorCode = ResultConstants.RESULT_ERROR;
             }
-
-            Console.WriteLine($"Response: {resultContent}");
 
             var headerData = CreateHeader((long)header["seq"], errorCode);
             var headerLen = BitConverter.GetBytes((short)headerData.Length);

@@ -394,8 +394,7 @@ namespace CSPS.Handler
                     var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
                     if (nextReward.value != 0)
                     {
-                        var tempReward = nextReward.WithLuck(totalLuck);
-                        var rewardData = await UserManager.GrantReward(request.Token.User_Id, tempReward, provider);
+                        var rewardData = await UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
                         if (rewardData != null)
                             result.OnceRewardItem = new()
                             {
