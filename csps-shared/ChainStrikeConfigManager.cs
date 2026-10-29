@@ -137,7 +137,6 @@ namespace CSPS
         public ChainStrikeConfigManager(AbstractDataProvider provider)
         {
             _provider = provider;
-            _provider.Connect();
             Instance = this;
         }
 

@@ -24,6 +24,7 @@ namespace CSPS
             // global configurations
             var provider = ChainStrikeConfigManager.InitializeProvider();
             _ = new ChainStrikeConfigManager(provider);
+            await ChainStrikeConfigManager.Provider.Connect();
 
             var authenticationType = ChainStrikeConfigManager.InitializeConfiguration();
             Console.WriteLine($"Initialized authentication using {authenticationType} provider.");

@@ -17,6 +17,7 @@ namespace CSPS
             var provider = ChainStrikeConfigManager.InitializeProvider();
 
             _ = new ChainStrike(provider);
+            await ChainStrikeConfigManager.Provider.Connect();
             await provider.StartUpgrade();
             await Upgrader.UpgradeDatabase(provider);
             Console.WriteLine($"Initialized ChainStrike service using {provider.GetType().Name} provider.");

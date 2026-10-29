@@ -27,6 +27,7 @@ namespace CSPS
             // global configurations
             var provider = ChainStrikeConfigManager.InitializeProvider();
             _ = new ChainStrikeConfigManager(provider);
+            await ChainStrikeConfigManager.Provider.Connect();
 
             await CreateDatabase(provider);
 
