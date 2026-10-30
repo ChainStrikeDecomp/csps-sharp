@@ -25,9 +25,6 @@ namespace CSPS
             var authenticationType = ChainStrikeConfigManager.InitializeConfiguration();
             Console.WriteLine($"Initialized authentication using {authenticationType} provider.");
 
-            // start background tasks
-            _ = Task.Run(ChainStrike.BackgroundTasks);
-
             // spawn chat server
             _ = Task.Run(ChatServer.RunChatServer);
 
@@ -45,6 +42,9 @@ namespace CSPS
                 return result;
             };
             APIService.SendAcquire = ChatServer.AcquireMessage;
+
+            // start background tasks
+            _ = Task.Run(ChainStrike.BackgroundTasks);
 
             var api = Layout.Create()
                 .Add("/Game", APIService.GetGameCommLayout())
