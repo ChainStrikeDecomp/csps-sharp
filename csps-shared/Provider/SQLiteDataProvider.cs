@@ -48,21 +48,9 @@ public class SQLiteDataProvider : AbstractDataProvider
 
     public override async Task ExecuteQueryBatch(List<DataQuery> queries)
     {
-        _connection.BeginTransaction();
-
-        try
+        foreach (var query in queries)
         {
-            foreach (var query in queries)
-            {
-                _connection.Execute(query.query, query.args);
-            }
-
-            _connection.Commit();
-        }
-        catch (Exception e)
-        {
-            Console.WriteLine($"Local database SQLiteDataProvider encountered an error on ExecuteQueryBatch: {e}");
-            _connection.Rollback();
+            _connection.Execute(query.query, query.args);
         }
     }
 

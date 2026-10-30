@@ -82,30 +82,12 @@ public class PostgresDataProvider : AbstractDataProvider
 
     public override async Task ExecuteQueryBatch(List<DataQuery> queries)
     {
-        if (_transaction == null)
+        foreach (var query in queries)
         {
-            await using var temporary = await StartTransaction();
-            await temporary.ExecuteQueryBatch(queries);
-            parameterNumber = 1;
-            return;
-        }
-
-        try
-        {
-            foreach (var query in queries)
-            {
-                var parameters = new DynamicParameters();
-                var index = 1;
-                foreach (var arg in query.args) parameters.Add(index++.ToString(), arg);
-                await _connection.ExecuteAsync(query.query, parameters, _transaction);
-            }
-
-            await _transaction.CommitAsync();
-        }
-        catch (Exception e)
-        {
-            Console.WriteLine($"PostgresDataProvider encountered an error on ExecuteQueryBatch: {e}");
-            await _transaction.RollbackAsync();
+            var parameters = new DynamicParameters();
+            var index = 1;
+            foreach (var arg in query.args) parameters.Add(index++.ToString(), arg);
+            await _connection.ExecuteAsync(query.query, parameters, _transaction);
         }
     }
 

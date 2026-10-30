@@ -111,18 +111,29 @@ namespace CSPS
         private static async Task DoSingleUpgrade(AbstractDataProvider provider, string upgradeName, List<AbstractDataProvider.DataQuery> queries)
         {
             await using var _provider = await provider.StartTransaction();
-            var upgradeState = await _provider.ExecuteQuery<UpgradeState>($"SELECT * FROM upgrades WHERE upgrade_name = {_provider.Parameter};", upgradeName);
-            if (upgradeState.Count != 0)
-            {
-                return;
-            }
 
-            queries.Add(new()
+            try
             {
-                query = $"INSERT INTO upgrades VALUES ({_provider.Parameter});",
-                args = new object[] { upgradeName }
-            });
-            await _provider.ExecuteQueryBatch(queries);
+                var upgradeState = await _provider.ExecuteQuery<UpgradeState>($"SELECT * FROM upgrades WHERE upgrade_name = {_provider.Parameter};", upgradeName);
+                if (upgradeState.Count != 0)
+                {
+                    return;
+                }
+
+                queries.Add(new()
+                {
+                    query = $"INSERT INTO upgrades VALUES ({_provider.Parameter});",
+                    args = new object[] { upgradeName }
+                });
+                await _provider.ExecuteQueryBatch(queries);
+
+                await _provider.Commit();
+            }
+            catch (Exception)
+            {
+                await _provider.Rollback();
+                throw;
+            }
 
             Console.WriteLine($"Successfully applied upgrade {upgradeName}.");
         }
