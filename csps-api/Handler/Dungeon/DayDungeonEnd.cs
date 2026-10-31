@@ -221,7 +221,7 @@ namespace CSPS.Handler
 
             // grant any additional rewards
             result.AdditionalRewardList = new List<RewardItem>();
-            if (isWin && stageDetails.additionalReward1 != 0)
+            if (isWin && stageDetails.additionalReward1 != 0 && result.DungeonClearRank == 3)
             {
                 var rewardDetail = CSVManager.Rewards.Where(x => x.id == stageDetails.additionalReward1).ToList();
                 var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
@@ -247,7 +247,7 @@ namespace CSPS.Handler
                     });
                 }
             }
-            if (isWin && stageDetails.additionalReward2 != 0)
+            if (isWin && stageDetails.additionalReward2 != 0 && result.DungeonClearRank == 2)
             {
                 var rewardDetail = CSVManager.Rewards.Where(x => x.id == stageDetails.additionalReward2).ToList();
                 var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
@@ -273,7 +273,7 @@ namespace CSPS.Handler
                     });
                 }
             }
-            if (isWin && stageDetails.additionalReward3 != 0)
+            if (isWin && stageDetails.additionalReward3 != 0 && result.DungeonClearRank == 1)
             {
                 var rewardDetail = CSVManager.Rewards.Where(x => x.id == stageDetails.additionalReward3).ToList();
                 var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
