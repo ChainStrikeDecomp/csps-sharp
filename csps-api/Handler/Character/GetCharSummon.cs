@@ -32,7 +32,7 @@ namespace CSPS.Handler
             if (ItemConstants.FREE_SUMMON_IDS.Contains(request.Data.Params.SummonId))
             {
                 var freeSummonDetail = await ItemManager.GetFreeSummonDetails(request.Token.User_Id, request.Data.Params.SummonId, provider);
-                if (freeSummonDetail.NextFreeSummonTime < CSPSUtil.GetTimestamp())
+                if (freeSummonDetail.NextFreeSummonTime < CSPSUtil.GetShortTimestamp())
                 {
                     var timestamp = await ItemManager.UpdateFreeSummonTime(request.Token.User_Id, request.Data.Params.SummonId, provider);
                     result.FreeSummonCheck = 1;

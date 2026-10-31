@@ -58,9 +58,10 @@ namespace CSPS.Handler
                 if (new int[] { 3, 6, 9, 12 }.Contains(targetLevel))
                 {
                     var targetSlot = (targetLevel / 3) - 1;
+                    var maxSlot = equipmentProperties.Max(x => x.Slot);
                     if (equipmentProperties.Any(x => x.Slot == targetSlot))
                     {
-                        await EquipmentManager.BoostEquipmentSubProperty(request.Data.Params.EquipmentUid, Random.Shared.Next(0, targetSlot), equipmentDetail.PropertyOptions, provider);
+                        await EquipmentManager.BoostEquipmentSubProperty(request.Data.Params.EquipmentUid, Random.Shared.Next(0, maxSlot + 1), equipmentDetail.PropertyOptions, provider);
                     }
                     else
                     {

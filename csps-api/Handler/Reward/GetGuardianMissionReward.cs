@@ -151,7 +151,7 @@ namespace CSPS.Handler
                     SetId = mission.SetId,
                     GroupId = mission.OpenDay,
                     ConditionValue = mission.Progress,
-                    RewardId = mission.Progress >= matchMission.conditionValue && !mission.RewardReceived ? 0 : matchMission.rewardID,
+                    RewardId = !mission.RewardReceived ? 0 : matchMission.rewardID,
                     Point = matchMission.rewardPoint
                 });
             }
