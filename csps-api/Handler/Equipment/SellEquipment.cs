@@ -28,6 +28,8 @@ namespace CSPS.Handler
                     };
                 }
 
+                equipmentDetail.SetSubProperties(await EquipmentManager.GetEquipmentSubPropertiesByEquipmentUID(equipmentDetail.UID, provider));
+
                 if (equipmentDetail.Locked != 0)
                 {
                     return new()
@@ -37,14 +39,15 @@ namespace CSPS.Handler
                     };
                 }
 
-                float gold = CSVManager.EquipmentGrades[(equipmentDetail.Grade, equipmentDetail.Level)].sellValue;
-                // there are more rules than this for gold received, needs some review.
-                if (equipmentDetail.PrefixOptType != 0)
-                {
-                    gold *= 1.15f;
-                }
+                var equipmentSet = CSVManager.Equipment[equipmentDetail.ID].set;
 
-                totalGold += (int)Math.Floor(gold);
+                float basePrice = CSVManager.EquipmentGrades[(equipmentDetail.Grade, equipmentDetail.Level)].sellValue;
+                float substatBonus = CSVManager.EquipmentOptionRates.First(x => x.id == 300000 && x.count == equipmentDetail.SubOptTypeList.Count).sellValue / 100.0f;
+                float setBonus = CSVManager.EquipmentSets.Values.First(x => x.set == equipmentSet).sellValues[equipmentDetail.SubOptTypeList.Count] / 100.0f;
+
+                float prefixBonus = equipmentDetail.PrefixOptType != 0 ? 0.15f : 0;
+
+                totalGold += (int)Math.Floor(((1.0f + prefixBonus + setBonus + substatBonus) * basePrice / 10.0f) * 10.0f);
 
                 if (equipmentDetail.UseCharUID != 0)
                 {

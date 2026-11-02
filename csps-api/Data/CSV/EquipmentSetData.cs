@@ -10,4 +10,5 @@ public class EquipmentSetData
 {
     public int set;
     public int count;
+    public int[] sellValues;
 }

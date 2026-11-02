@@ -403,6 +403,7 @@ namespace CSPS.Manager
                             id = int.Parse(item[0]),
                             count = int.Parse(item[1]),
                             weight = int.Parse(item[2]),
+                            sellValue = int.Parse(item[3]),
                         });
                     }
 
@@ -488,7 +489,8 @@ namespace CSPS.Manager
                         var nextData = new EquipmentSetData()
                         {
                             set = int.Parse(item[0]),
-                            count = int.Parse(item[1])
+                            count = int.Parse(item[1]),
+                            sellValues = new[] { int.Parse(item[5]), int.Parse(item[6]), int.Parse(item[7]), int.Parse(item[8]), int.Parse(item[9]) }
                         };
 
                         _equipmentSets[(nextData.set, nextData.count)] = nextData;

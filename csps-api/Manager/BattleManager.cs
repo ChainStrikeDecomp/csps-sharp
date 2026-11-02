@@ -131,8 +131,8 @@ FROM pvp_battle_progress
 INNER JOIN game_users ON pvp_battle_progress.user_id = game_users.user_id
 LEFT JOIN guild_users ON game_users.user_id = guild_users.user_id
 LEFT JOIN guilds ON guild_users.guild_uid = guilds.guild_uid
-LEFT JOIN pvp_battle_rank ON pvp_battle_rank.user_id = pvp_battle_progress.user_id
-WHERE pvp_battle_rank.season_id = {provider.Parameter}
+LEFT JOIN pvp_battle_rank ON pvp_battle_rank.user_id = pvp_battle_progress.user_id AND pvp_battle_rank.season_id = pvp_battle_progress.season_id
+WHERE pvp_battle_progress.season_id = {provider.Parameter}
 AND pvp_battle_progress.user_id = {provider.Parameter}", seasonID, userID);
             if (result.Count == 0) return null;
             return result[0];
@@ -153,8 +153,8 @@ FROM pvp_battle_progress
 INNER JOIN game_users ON pvp_battle_progress.user_id = game_users.user_id
 LEFT JOIN guild_users ON game_users.user_id = guild_users.user_id
 LEFT JOIN guilds ON guild_users.guild_uid = guilds.guild_uid
-LEFT JOIN pvp_battle_rank ON pvp_battle_rank.user_id = pvp_battle_progress.user_id
-WHERE pvp_battle_rank.season_id = {provider.Parameter}
+LEFT JOIN pvp_battle_rank ON pvp_battle_rank.user_id = pvp_battle_progress.user_id AND pvp_battle_rank.season_id = pvp_battle_progress.season_id
+WHERE pvp_battle_progress.season_id = {provider.Parameter}
 ORDER BY pvp_battle_progress.score DESC
 LIMIT 100", seasonID);
         }
@@ -178,9 +178,9 @@ FROM pvp_battle_progress
 INNER JOIN game_users ON pvp_battle_progress.user_id = game_users.user_id
 LEFT JOIN guild_users ON game_users.user_id = guild_users.user_id
 LEFT JOIN guilds ON guild_users.guild_uid = guilds.guild_uid
-LEFT JOIN pvp_battle_rank ON pvp_battle_rank.user_id = pvp_battle_progress.user_id
+LEFT JOIN pvp_battle_rank ON pvp_battle_rank.user_id = pvp_battle_progress.user_id AND pvp_battle_rank.season_id = pvp_battle_progress.season_id
 WHERE guilds.guild_uid = {provider.Parameter}
-AND pvp_battle_rank.season_id = {provider.Parameter}
+AND pvp_battle_progress.season_id = {provider.Parameter}
 ORDER BY pvp_battle_progress.score DESC
 LIMIT 100", guildID, seasonID);
         }
@@ -193,10 +193,10 @@ FROM pvp_battle_progress
 INNER JOIN game_users ON pvp_battle_progress.user_id = game_users.user_id
 LEFT JOIN guild_users ON game_users.user_id = guild_users.user_id
 LEFT JOIN guilds ON guild_users.guild_uid = guilds.guild_uid
-LEFT JOIN pvp_battle_rank ON pvp_battle_rank.user_id = pvp_battle_progress.user_id
+LEFT JOIN pvp_battle_rank ON pvp_battle_rank.user_id = pvp_battle_progress.user_id AND pvp_battle_rank.season_id = pvp_battle_progress.season_id
 WHERE pvp_battle_progress.score >= {provider.Parameter}
 AND pvp_battle_progress.score <= {provider.Parameter}
-AND pvp_battle_rank.season_id = {provider.Parameter}
+AND pvp_battle_progress.season_id = {provider.Parameter}
 ORDER BY pvp_battle_progress.score DESC
 LIMIT 100", minScore, maxScore, seasonID);
         }
@@ -211,10 +211,10 @@ INNER JOIN game_users ON pvp_battle_progress.user_id = game_users.user_id
 INNER JOIN friend_requests ON pvp_battle_progress.user_id = friend_requests.sender_id
 LEFT JOIN guild_users ON game_users.user_id = guild_users.user_id
 LEFT JOIN guilds ON guild_users.guild_uid = guilds.guild_uid
-LEFT JOIN pvp_battle_rank ON pvp_battle_rank.user_id = pvp_battle_progress.user_id
+LEFT JOIN pvp_battle_rank ON pvp_battle_rank.user_id = pvp_battle_progress.user_id AND pvp_battle_rank.season_id = pvp_battle_progress.season_id
 WHERE friend_requests.receiver_id = {provider.Parameter}
 AND friend_requests.is_accepted = true
-AND pvp_battle_rank.season_id = {provider.Parameter}
+AND pvp_battle_progress.season_id = {provider.Parameter}
 
 UNION ALL
 
@@ -224,10 +224,10 @@ INNER JOIN game_users ON pvp_battle_progress.user_id = game_users.user_id
 INNER JOIN friend_requests ON pvp_battle_progress.user_id = friend_requests.receiver_id
 LEFT JOIN guild_users ON game_users.user_id = guild_users.user_id
 LEFT JOIN guilds ON guild_users.guild_uid = guilds.guild_uid
-LEFT JOIN pvp_battle_rank ON pvp_battle_rank.user_id = pvp_battle_progress.user_id
+LEFT JOIN pvp_battle_rank ON pvp_battle_rank.user_id = pvp_battle_progress.user_id AND pvp_battle_rank.season_id = pvp_battle_progress.season_id
 WHERE friend_requests.sender_id = {provider.Parameter}
 AND friend_requests.is_accepted = true
-AND pvp_battle_rank.season_id = {provider.Parameter}) AS p
+AND pvp_battle_progress.season_id = {provider.Parameter}) AS p
 ORDER BY p.score DESC
 LIMIT 100", userID, seasonID, userID, seasonID);
         }
@@ -237,7 +237,7 @@ LIMIT 100", userID, seasonID, userID, seasonID);
             return (await provider.ExecuteQuery<PvPBattleRankUserProgressInfo>(@$"
 SELECT pvp_battle_rank.rank, pvp_battle_progress.*
 FROM pvp_battle_progress
-LEFT JOIN pvp_battle_rank ON pvp_battle_rank.user_id = pvp_battle_progress.user_id
+LEFT JOIN pvp_battle_rank ON pvp_battle_rank.user_id = pvp_battle_progress.user_id AND pvp_battle_rank.season_id = pvp_battle_progress.season_id
 WHERE pvp_battle_rank.season_id = {provider.Parameter}
 AND pvp_battle_progress.user_id = {provider.Parameter}
 ORDER BY score DESC", seasonID, userID))[0];

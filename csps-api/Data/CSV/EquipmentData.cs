@@ -49,6 +49,7 @@ public class EquipmentData
         public int id;
         public int count;
         public int weight;
+        public int sellValue;
     }
 
     public class OptionData
