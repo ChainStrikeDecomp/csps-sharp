@@ -112,6 +112,10 @@ namespace CSPS.Handler
             await UserManager.SetMagicShopSlotPurchased(request.Token.User_Id, request.Data.Params.SlotNum - 1, provider);
             result.MagicShopSlot = MagicShopSlotObj.FromInfo(await UserManager.GetMagicShopSlot(request.Token.User_Id, request.Data.Params.SlotNum - 1, provider), new());
 
+            await QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
+                conditionMode: QuestConstants.QUEST_CONDITION_PURCHASE_MAGIC_SHOP
+            );
+
             return new()
             {
                 ErrorCode = (int) ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK,

@@ -32,6 +32,10 @@ namespace CSPS.Handler
                 };
             }
 
+            await QuestManager.SetQuestProgressWithType(request.Token.User_Id, 1, provider,
+                conditionMode: QuestConstants.QUEST_CONDITION_PROMOTION_BATTLE_RANK, conditionType: grade.grade
+            );
+
             result.BattleTopRankList = BattleRankObj.FromInfo(await BattleManager.GetBattleRankList(season.Idx, provider));
             result.BattleGradeRankList = BattleRankObj.FromInfo(await BattleManager.GetGradeBattleRankList(season.Idx, provider, grade.minScore, grade.maxScore));
             result.BattleFriendRankList = BattleRankObj.FromInfo(await BattleManager.GetFriendBattleRankList(season.Idx, provider, request.Token.User_Id));

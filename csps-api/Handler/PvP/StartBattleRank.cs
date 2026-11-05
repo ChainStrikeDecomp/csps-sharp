@@ -97,6 +97,10 @@ namespace CSPS.Handler
                 request.Data.Params.CharUidList, request.Data.Params.DefenseCharUidList, provider
             );
 
+            await QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
+                conditionMode: QuestConstants.QUEST_CONDITION_ENTER_STAGE, conditionType: pvpStage.id
+            );
+
             return new()
             {
                 ErrorCode = (int) ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK,

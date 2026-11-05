@@ -211,6 +211,28 @@ namespace CSPS.Handler
                 }
             }
 
+            if (offenseWinner)
+            {
+                await QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
+                    conditionMode: QuestConstants.QUEST_CONDITION_CLEAR_PROMOTION_BATTLE, includeEmptyType: true
+                );
+
+                await QuestManager.SetQuestProgressWithType(request.Token.User_Id, result.Successive, provider,
+                    conditionMode: QuestConstants.QUEST_CONDITION_CONSECUTIVE_PROMOTION_BATTLE_WINS, includeEmptyType: true
+                );
+
+                if (offenseStatsChange.NexusWins == 1)
+                {
+                    await QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
+                        conditionMode: QuestConstants.QUEST_CONDITION_DEFEAT_NEXUS_AND_WIN, includeEmptyType: true
+                    );
+                }
+            }
+
+            await QuestManager.AddQuestProgressWithType(request.Token.User_Id, offenseStatsChange.EnemiesKilled, provider,
+                conditionMode: QuestConstants.QUEST_CONDITION_DEFEAT_GUARDIAN, includeEmptyType: true
+            );
+
             return new()
             {
                 ErrorCode = (int) ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK,

@@ -1,5 +1,7 @@
 ﻿using CSPS.Data.DBO;
 using CSPS.Data.Game;
+using CSPS.Shared;
+using GenHTTP.Api.Protocol;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -169,6 +171,10 @@ AND stage_id = {provider.Parameter}", seasonID, stageID);
                 FirstUser = userID
             }, new[] { "first_user_name" });
         }
+
+        await QuestManager.AddQuestProgressWithType(userID, 1, provider,
+            conditionMode: QuestConstants.QUEST_CONDITION_FIND_SECRET_ROOM, includeEmptyType: true
+        );
     }
 
     public static async Task ClaimHiddenStageEntry(long userID, int seasonID, int grade, int stageID, AbstractDataProvider provider)

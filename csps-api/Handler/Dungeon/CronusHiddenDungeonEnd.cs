@@ -419,6 +419,14 @@ namespace CSPS.Handler
             };
 
             // cronus-specific:
+            // quest update
+            if (stageProgress.MaxWave == 0)
+            {
+                await QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
+                    conditionMode: QuestConstants.QUEST_CONDITION_CLEAR_SECRET_ROOM, includeEmptyType: true
+                );
+            }
+
             // update cronus hidden stage best waves
             if (stageProgress.MaxWave < request.Data.Params.Wave)
             {

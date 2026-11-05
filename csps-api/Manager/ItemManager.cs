@@ -134,6 +134,18 @@ namespace CSPS.Manager
                     conditionMode: QuestConstants.QUEST_CONDITION_USE_FP
                 );
             }
+            else if (itemID == ItemConstants.GOODS_HONOR_POINT && count > 0)
+            {
+                await QuestManager.AddQuestProgressWithType(userID, count, provider,
+                    conditionMode: QuestConstants.QUEST_CONDITION_ACQUIRE_GP
+                );
+            }
+            else if (itemID == ItemConstants.GOODS_ANCIENT_RUNE_TICKET && count > 0)
+            {
+                await QuestManager.AddQuestProgressWithType(userID, count, provider,
+                    conditionMode: QuestConstants.QUEST_CONDITION_ACQUIRE_ANCIENT_RUNE_PIECES
+                );
+            }
         }
 
         public static async Task<List<FreeSummonInfo>> GetFreeSummonList(long userID, AbstractDataProvider provider)
