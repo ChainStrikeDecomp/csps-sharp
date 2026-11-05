@@ -43,7 +43,7 @@ namespace CSPS.Handler
                     ErrorMessage = $"You do not own enough gold to awaken this equipment ({ownedGold} / {equipmentGradeData.awakenCost.materialValue})."
                 };
             }
-            await ItemManager.SubtractTotalGold(request.Token.User_Id, equipmentGradeData.enchantCost, provider);
+            await ItemManager.SubtractTotalGold(request.Token.User_Id, equipmentGradeData.awakenCost.materialValue, provider);
 
             // check if upgrade is successful.
             var upgradeChance = equipmentGradeData.upgradeChance + equipmentData.EnchantCorrection;
