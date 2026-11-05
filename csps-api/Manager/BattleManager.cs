@@ -162,10 +162,13 @@ LIMIT 100", seasonID);
         public static async Task<List<PvPBattleRankUserInfo>> GetNearbyBattleList(long userID, int seasonID, int score, AbstractDataProvider provider)
         {
             return await provider.ExecuteQuery<PvPBattleRankUserInfo>(@$"
-SELECT *
+SELECT pvp_battle_progress.*
 FROM pvp_battle_progress
+INNER JOIN battle_decks
+ON battle_decks.user_id = pvp_battle_progress.user_id
 WHERE pvp_battle_progress.season_id = {provider.Parameter}
 AND pvp_battle_progress.user_id != {provider.Parameter}
+AND battle_decks.deck_type = {(int)BattleDeckType.PVP_DEFENSE}
 ORDER BY ABS(pvp_battle_progress.score - {provider.Parameter}) ASC
 LIMIT 100", seasonID, userID, score);
         }
@@ -400,6 +403,7 @@ WHERE pvp_battle_log.log_id IN (
         {
             var progress = await GetBattleRankProgress(userID, seasonID, provider);
             var targetOpponents = await GetNearbyBattleList(userID, seasonID, progress.Score, provider);
+            if (targetOpponents.Count == 0) return 0;
             var selection = CSPSUtil.GetRandomItem(targetOpponents, x => 1);
             return selection.UserID;
         }

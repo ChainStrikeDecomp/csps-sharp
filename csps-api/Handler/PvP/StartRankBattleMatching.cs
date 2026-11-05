@@ -18,6 +18,14 @@ namespace CSPS.Handler
             await BattleManager.EnsurePlayerBattleData(request.Token.User_Id, season.Idx, provider);
 
             var nextOpponentID = await BattleManager.GetNextOpponent(request.Token.User_Id, season.Idx, provider);
+            if (nextOpponentID == 0)
+            {
+                return new()
+                {
+                    ErrorCode = ResultConstants.RESULT_ERROR,
+                    ErrorMessage = $"There are no players you can match against for battle."
+                };
+            }
 
             var progress = await BattleManager.GetBattleRankUser(nextOpponentID, season.Idx, provider);
             var opponentDetail = new BattleData()
