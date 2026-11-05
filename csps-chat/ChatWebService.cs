@@ -100,7 +100,10 @@ CREATE TABLE IF NOT EXISTS chat_whisper_messages
                     break;
                 case "/SendChatAcquire":
                     var notify = JsonConvert.DeserializeObject<ChatNotify>(content, ChainStrikeConfigManager.Serializer);
-                    if (notify != null) await ChatServer.AcquireMessage(notify);
+                    if (notify != null) 
+                        await ChatServer.AcquireMessage(notify);
+                    else
+                        Console.WriteLine($"ChatServer :: IncomingAcquire Rejected :: {content}");
                     response = "{}";
                     break;
                 default:
