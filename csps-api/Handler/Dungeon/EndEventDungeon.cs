@@ -96,7 +96,7 @@ namespace CSPS.Handler
                     }
                 }
             });
-            await ItemManager.UpdateGoods(request.Token.User_Id, ItemConstants.GOODS_GOLD, goldReward, provider);
+            await ItemManager.UpdateGoods(request.Token.User_Id, ItemConstants.GOODS_GOLD, (int)Math.Floor(goldReward * totalLuck), provider);
 
             // grant moonstones/tickets based on win and random chance
             if (isWin && stageDetails.winMoonstones != 0)
