@@ -440,6 +440,13 @@ namespace CSPS.Handler
                 conditionMode: QuestConstants.QUEST_CONDITION_CLEAR_CHAPTER_TYPE, conditionType: chapterDetails.type
             );
 
+            if (isWin && chapterDetails.type == GameConstants.CHAPTER_TYPE_NORMAL_BATTLE)
+            {
+                await QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
+                    conditionMode: QuestConstants.QUEST_CONDITION_CLEAR_ADVENTURE_DIFFICULTY, conditionType: chapterDetails.grade
+                );
+            }
+
             return new()
             {
                 ErrorCode = ResultConstants.RESULT_SUCCESS,

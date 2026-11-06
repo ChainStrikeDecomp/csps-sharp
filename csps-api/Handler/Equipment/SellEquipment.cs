@@ -70,6 +70,11 @@ namespace CSPS.Handler
             }
             result.EquipmentList = equipmentList;
 
+            // quest update
+            await QuestManager.AddQuestProgressWithType(request.Token.User_Id, request.Data.Params.EquipmentUidList.Count, provider,
+                conditionMode: QuestConstants.QUEST_CONDITION_SELL_EQUIPMENT, includeEmptyType: true
+            );
+
             return new()
             {
                 ErrorCode = (int) ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK,

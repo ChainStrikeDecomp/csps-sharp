@@ -181,6 +181,10 @@ namespace CSPS.Handler
                                 ItemIndex = -1,
                                 RewardItemObjList = rewardData
                             });
+
+                            await QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
+                                conditionMode: QuestConstants.QUEST_CONDITION_CLAIM_DAILY_ARENA_REWARD
+                            );
                         }
                     }
                     if (dailyWinData.secondReward != 0)

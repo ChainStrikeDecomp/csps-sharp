@@ -146,6 +146,12 @@ namespace CSPS.Manager
                     conditionMode: QuestConstants.QUEST_CONDITION_ACQUIRE_ANCIENT_RUNE_PIECES
                 );
             }
+            else if (itemID == ItemConstants.GOODS_HONOR_POINT && count < 0)
+            {
+                await QuestManager.AddQuestProgressWithType(userID, -1 * count, provider,
+                    conditionMode: QuestConstants.QUEST_CONDITION_USE_GLORY_POINTS
+                );
+            }
         }
 
         public static async Task<List<FreeSummonInfo>> GetFreeSummonList(long userID, AbstractDataProvider provider)

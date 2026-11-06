@@ -387,11 +387,6 @@ namespace CSPS.Handler
             // 6. update cronus credit (if unlocked a new hidden stage)
             if (isWin && bestFloor < cronusStage.floor)
             {
-                // quest update
-                await QuestManager.SetQuestProgressWithType(request.Token.User_Id, 1, provider,
-                    conditionMode: QuestConstants.QUEST_CONDITION_CLEAR_CRONOUS, conditionType: cronusStage.floor
-                );
-
                 // grant reward item
                 if (cronusStage.firstClearReward != 0)
                 {
@@ -446,6 +441,14 @@ namespace CSPS.Handler
                         result.CronusHiddenStage = CronusHiddenStageObj.FromInfo(await CronusManager.GetHiddenStageProgress(request.Token.User_Id, cronusSeason.ID, target.id, cronusStage.grade, provider));
                     }
                 }
+            }
+
+            if (isWin)
+            {
+                // quest update
+                await QuestManager.SetQuestProgressWithType(request.Token.User_Id, 1, provider,
+                    conditionMode: QuestConstants.QUEST_CONDITION_CLEAR_CRONOUS, conditionType: cronusStage.floor
+                );
             }
 
             var currentProgress = await CronusManager.GetProgress(request.Token.User_Id, cronusSeason.ID, cronusStage.grade, provider);

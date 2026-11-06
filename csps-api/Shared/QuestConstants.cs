@@ -92,7 +92,11 @@ public class QuestConstants
     public const int QUEST_CONDITION_HYDRA_CLEANSE = 203;
     public const int QUEST_CONDITION_TRAINING_MISSION_COMPLETE = 206; // Condition Type = training tab
     public const int QUEST_CONDITION_USE_PINCER_ATTACK_IN_STAGE = 207;
+    public const int QUEST_CONDITION_CLAIM_DAILY_ARENA_REWARD = 208;
+    public const int QUEST_CONDITION_USE_GLORY_POINTS = 209;
     public const int QUEST_CONDITION_USE_FP = 211;
+    public const int QUEST_CONDITION_SELL_EQUIPMENT = 212;
+    public const int QUEST_CONDITION_CRAFT_EQUIP_OR_RELIC = 214;
 
     public static List<int> BATTLE_CONDITIONS =
     [

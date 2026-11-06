@@ -152,6 +152,11 @@ namespace CSPS.Handler
                 }
             }
 
+            await QuestManager.AddQuestProgressWithType(
+                request.Token.User_Id, 1, provider,
+                conditionMode: QuestConstants.QUEST_CONDITION_CRAFT_EQUIP_OR_RELIC, includeEmptyType: true
+            );
+
             return new()
             {
                 ErrorCode = (int) ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK,
