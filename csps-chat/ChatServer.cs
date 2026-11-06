@@ -28,6 +28,8 @@ public class ChatServer
         channelList.TryAdd(0, new());
         channelList.TryAdd(1, new());
 
+        _ = Task.Run(BackgroundUserList);
+
         while (true)
         {
             // Accept incoming client connections asynchronously
@@ -108,6 +110,21 @@ public class ChatServer
         }
     }
 
+    private static async Task BackgroundUserList()
+    {
+        while (true)
+        {
+            var usersDetail = new List<string>();
+            foreach (var player in userList)
+            {
+                usersDetail.Add($"UserID={player.Key} Channel={player.Value.channel} {player.Value.nickname}");
+            }
+            Console.WriteLine(string.Join(", ", usersDetail));
+
+            await Task.Delay(60000);
+        }
+    }
+
     private static async Task<AbstractResponsePacket> ProcessInboundPacket(PACKET_ID type, byte[] data, PlayerContext ctx)
     {
         Console.WriteLine($"ChatServer :: Received packet with type {type}, len {data.Length}, user {ctx.playerID}");
@@ -141,7 +158,7 @@ public class ChatServer
                             channelList[1].Add(ctx);
                         }
 
-                        userList.TryAdd(ctx.playerID, ctx);
+                        userList[ctx.playerID] = ctx;
 
                         return new LoginResponseV2Packet();
                     }
@@ -299,7 +316,7 @@ public class ChatServer
                 }
             }
 
-            foreach (var player in channelList[ctx.channel])
+            foreach (var player in notifyPlayers)
             {
                 // no 'using' here so the stream does not get disposed.
                 NetworkStream stream = player.client.GetStream();
