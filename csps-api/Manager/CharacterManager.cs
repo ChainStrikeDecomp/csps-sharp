@@ -54,7 +54,7 @@ END AS battle_deck,
 0 AS guild_battle_deck
 FROM characters 
 LEFT JOIN (
-    SELECT * FROM battle_deck_placements
+    SELECT battle_deck_placements.* FROM battle_deck_placements
     INNER JOIN battle_decks ON battle_decks.deck_id = battle_deck_placements.deck_id
     WHERE battle_decks.deck_type = {(int)BattleDeckType.PVP_DEFENSE}
 ) battle_deck_placements
@@ -79,7 +79,7 @@ END AS battle_deck,
 0 AS guild_battle_deck
 FROM characters 
 LEFT JOIN (
-    SELECT * FROM battle_deck_placements
+    SELECT battle_deck_placements.* FROM battle_deck_placements
     INNER JOIN battle_decks ON battle_decks.deck_id = battle_deck_placements.deck_id
     WHERE battle_decks.deck_type = {(int)BattleDeckType.PVP_DEFENSE}
 ) battle_deck_placements
