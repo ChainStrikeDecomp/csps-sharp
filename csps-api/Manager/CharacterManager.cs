@@ -17,7 +17,7 @@ namespace CSPS.Manager
                 OwnerID = playerID, ID = characterID, InsertTime = timestamp
             };
 
-            var result = await provider.Insert("characters", character, new[] { "uid" });
+            var result = await provider.Insert("characters", character, new[] { "uid", "battle_deck", "guild_battle_deck" });
 
             var collectionList = await GetCollectionInfo(playerID, provider);
             if (!collectionList.Any(x => x.ID == characterData.baseCharacterId))
