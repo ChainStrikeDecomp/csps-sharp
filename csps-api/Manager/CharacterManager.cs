@@ -25,7 +25,7 @@ namespace CSPS.Manager
 
             if (characterData.currentGrade >= 5)
             {
-                CSPSUtil.MakeAcquire(playerID, CHAT_ACQUIRE_TYPE.CharSummon, RequestExtension.CharacterObjFromCharacterInfo(result));
+                await CSPSUtil.MakeAcquire(playerID, CHAT_ACQUIRE_TYPE.CharSummon, RequestExtension.CharacterObjFromCharacterInfo(result));
             }
 
             return result.UID;
