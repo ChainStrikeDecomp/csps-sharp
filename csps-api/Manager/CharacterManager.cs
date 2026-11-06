@@ -44,7 +44,22 @@ namespace CSPS.Manager
 
         public static async Task<List<CharacterInfo>> GetCharacters(long userID, AbstractDataProvider provider)
         {
-            return await provider.ExecuteQuery<CharacterInfo>($"SELECT * FROM characters WHERE owner_id = {provider.Parameter}", userID);
+            return await provider.ExecuteQuery<CharacterInfo>($@"
+SELECT characters.*, 
+CASE
+    WHEN battle_deck_placements.deck_id IS NOT NULL
+    THEN 1
+    ELSE 0
+END AS battle_deck,
+0 AS guild_battle_deck
+FROM characters 
+LEFT JOIN (
+    SELECT * FROM battle_deck_placements
+    INNER JOIN battle_decks ON battle_decks.deck_id = battle_deck_placements.deck_id
+    WHERE battle_decks.deck_type = {(int)BattleDeckType.PVP_DEFENSE}
+) battle_deck_placements
+ON characters.uid = battle_deck_placements.character_id
+WHERE owner_id = {provider.Parameter}", userID);
         }
 
         public static async Task RemoveCharacter(long userID, long characterID, AbstractDataProvider provider)
@@ -54,7 +69,22 @@ namespace CSPS.Manager
 
         public static async Task<CharacterInfo?> GetCharacterByID(int characterID, AbstractDataProvider provider)
         {
-            var results = await provider.ExecuteQuery<CharacterInfo>($"SELECT * FROM characters WHERE uid = {provider.Parameter}", characterID);
+            var results = await provider.ExecuteQuery<CharacterInfo>($@"
+SELECT characters.*, 
+CASE
+    WHEN battle_deck_placements.deck_id IS NOT NULL
+    THEN 1
+    ELSE 0
+END AS battle_deck,
+0 AS guild_battle_deck
+FROM characters 
+LEFT JOIN (
+    SELECT * FROM battle_deck_placements
+    INNER JOIN battle_decks ON battle_decks.deck_id = battle_deck_placements.deck_id
+    WHERE battle_decks.deck_type = {(int)BattleDeckType.PVP_DEFENSE}
+) battle_deck_placements
+ON characters.uid = battle_deck_placements.character_id
+WHERE uid = {provider.Parameter}", characterID);
             if (results.Count == 0) return null;
             return results[0];
         }

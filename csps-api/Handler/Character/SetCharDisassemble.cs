@@ -1,5 +1,3 @@
-using CSPS.Data.CSV;
-using CSPS.Data.DBO;
 using CSPS.Data.Request;
 using CSPS.Data.Response;
 using CSPS.Manager;
@@ -15,6 +13,8 @@ namespace CSPS.Handler
 
             var playerData = await UserManager.GetGameUserByUserID(request.Token.User_Id, provider);
             var allCharacters = await CharacterManager.GetCharacters(request.Token.User_Id, provider);
+            var playerDeck = await BattleManager.GetDefenseBattleDeck(request.Token.User_Id, provider);
+            var playerDefense = playerDeck != null ? await BattleManager.GetBattlePlacements(request.Token.User_Id, playerDeck.DeckID, provider) : new();
 
             var totalStones = 0;
             var totalGold = 0;
@@ -35,7 +35,7 @@ namespace CSPS.Handler
                     return new()
                     {
                         ErrorCode = ResultConstants.RESULT_ERROR,
-                        ErrorMessage = $"Character with ID {uid} is assigned to lobby and must be removed first."
+                        ErrorMessage = "One of the characters selected to sell is in use in your Lobby display."
                     };
                 }
 
@@ -44,7 +44,7 @@ namespace CSPS.Handler
                     return new()
                     {
                         ErrorCode = ResultConstants.RESULT_ERROR,
-                        ErrorMessage = $"Character with ID {uid} is assigned as representative and must be removed first."
+                        ErrorMessage = "One of the characters selected to sell is in use as your Representative."
                     };
                 }
 
@@ -53,7 +53,16 @@ namespace CSPS.Handler
                     return new()
                     {
                         ErrorCode = ResultConstants.RESULT_ERROR,
-                        ErrorMessage = $"Character with ID {uid} is locked and must be unlocked first."
+                        ErrorMessage = "One of the characters selected to sell is locked."
+                    };
+                }
+
+                if (playerDefense.Any(x => x.CharacterID == targetCharacter.UID))
+                {
+                    return new()
+                    {
+                        ErrorCode = ResultConstants.RESULT_ERROR,
+                        ErrorMessage = "One of the characters selected to sell is in use in the Promotional Battle Defense."
                     };
                 }
 

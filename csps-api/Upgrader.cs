@@ -106,6 +106,8 @@ namespace CSPS
             await DoSingleUpgrade(_provider, "AddCollectionGradesTable", AddCollectionGradesTable(_provider));
             await DoSingleUpgrade(_provider, "AddCollectionPostsLikesView", AddCollectionPostsLikesView(_provider));
             await DoSingleUpgrade(_provider, "AddCollectionPostsRanksView", AddCollectionPostsRanksView(_provider));
+
+            await DoSingleUpgrade(_provider, "RemoveCharacterBattleDeckColumns", RemoveCharacterBattleDeckColumns(_provider));
         }
 
         private static async Task DoSingleUpgrade(AbstractDataProvider provider, string upgradeName, List<AbstractDataProvider.DataQuery> queries)
@@ -1152,6 +1154,24 @@ VALUES
                     CREATE VIEW collection_posts_likes_rank AS
                     SELECT RANK() OVER(ORDER BY like_count DESC) AS rank, post_id
                     FROM collection_posts_likes_count;
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> RemoveCharacterBattleDeckColumns(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    ALTER TABLE characters DROP COLUMN battle_deck;
+                ",
+                args = new object[] { }
+            },
+            new()
+            {
+                query = $@"
+                    ALTER TABLE characters DROP COLUMN guild_battle_deck;
                 ",
                 args = new object[] { }
             }
