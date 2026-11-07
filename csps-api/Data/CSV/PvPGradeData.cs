@@ -10,6 +10,7 @@ public class PvPGradeData
 {
     public PVP_GRADE_TYPE id;
     public int grade;
+    public int resetScore;
     public int minScore;
     public int maxScore;
     public int honorPoint;

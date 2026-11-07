@@ -1,3 +1,4 @@
+using CSPS.Data.CSV;
 using CSPS.Data.DBO;
 using CSPS.Data.Game;
 using GenHTTP.Api.Protocol;
@@ -24,19 +25,50 @@ namespace CSPS.Manager
             var current = (await GetActiveBattleSeasons(provider)).FirstOrDefault(x => x.ID == 2);
             if (current == null)
             {
-                await provider.Insert("battle_seasons", new BattleSeasonInfo()
+                // create a new season starting in 1 hour
+                var season = await provider.Insert("battle_seasons", new BattleSeasonInfo()
                 {
                     Season = 1,
-                    StartTime = CSPSUtil.ToShortTimestamp(CSPSUtil.GetNextWeekTimestamp() - (TimeSpan.TicksPerDay * 7)),
+                    StartTime = CSPSUtil.ToShortTimestamp(CSPSUtil.GetNextWeekTimestamp() - (TimeSpan.TicksPerDay * 7) + TimeSpan.TicksPerHour),
                     EndTime = CSPSUtil.ToShortTimestamp(CSPSUtil.GetNextWeekTimestamp())
                 }, new string[] { "idx" });
+
+                // truncate the reset table
+                // this is awkward, needs to be handled differently in sqlite...
+                if (provider is SQLiteDataProvider)
+                    await provider.ExecuteQueryNoResult("DELETE FROM util_rank_reset");
+                else
+                    await provider.ExecuteQueryNoResult("TRUNCATE TABLE util_rank_reset");
+                foreach (var rank in CSVManager.PvPGrades.Where(x => x.id == PVP_GRADE_TYPE.PVP))
+                {
+                    await provider.ExecuteQueryNoResult($"INSERT INTO util_rank_reset (min_score, max_score, reset_score) VALUES ({provider.Parameter}, {provider.Parameter}, {provider.Parameter})", rank.minScore, rank.maxScore, rank.resetScore);
+                }
+
+                // now create battle progress records for each player in bulk.
+                // the next time they access the PVP page, the Ensure function will create other required info.
+                var previousSeasons = await provider.ExecuteQuery<BattleSeasonInfo>($"SELECT * FROM battle_seasons WHERE idx != {provider.Parameter}", season.Idx);
+                var lastSeasonIndex = previousSeasons.OrderByDescending(x => x.EndTime).FirstOrDefault();
+
+                if (lastSeasonIndex != null)
+                {
+                    await provider.ExecuteQueryNoResult($@"
+                        INSERT INTO pvp_battle_progress (user_id, season_id, score, consecutive_wins, daily_wins, win_reset_time, list_reset_time, daily_reset_time)
+                        SELECT pvp_battle_progress.user_id, {season.Idx} AS season_id, util_rank_reset.reset_score AS score,
+                        0 AS consecutive_wins, 0 AS daily_wins, 0 AS win_reset_time, 0 AS list_reset_time, 0 AS daily_reset_time
+                        FROM pvp_battle_progress
+                        INNER JOIN util_rank_reset
+                        ON pvp_battle_progress.score >= util_rank_reset.min_score AND pvp_battle_progress.score <= util_rank_reset.max_score
+                        WHERE pvp_battle_progress.season_id = {provider.Parameter}", lastSeasonIndex.Idx);
+
+                    // TODO: pvp season rewards
+                }
             }
         }
 
         public static async Task<List<BattleSeasonInfo>> GetActiveBattleSeasons(AbstractDataProvider provider)
         {
             var timestamp = CSPSUtil.GetShortTimestamp();
-            return await provider.ExecuteQuery<BattleSeasonInfo>($"SELECT * FROM battle_seasons WHERE start_time <= {provider.Parameter} AND end_time >= {provider.Parameter}", timestamp, timestamp);
+            return await provider.ExecuteQuery<BattleSeasonInfo>($"SELECT * FROM battle_seasons WHERE end_time >= {provider.Parameter}", timestamp, timestamp);
         }
 
         public static async Task<List<BattleDeckInfo>> GetBattleDecks(long userID, AbstractDataProvider provider)
@@ -330,6 +362,12 @@ WHERE pvp_battle_log.log_id IN (
             var info = await provider.ExecuteQuery<PvPBattleRankProgressInfo>($"SELECT * FROM pvp_battle_progress WHERE user_id = {provider.Parameter} AND season_id = {provider.Parameter}", userID, seasonID);
             if (info.Count == 0) return null;
             return info[0];
+        }
+
+        public static async Task<List<PvPBattleRankProgressInfo>> GetAllBattleRankProgress(int seasonID, AbstractDataProvider provider)
+        {
+            var info = await provider.ExecuteQuery<PvPBattleRankProgressInfo>($"SELECT * FROM pvp_battle_progress WHERE season_id = {provider.Parameter}", seasonID);
+            return info;
         }
 
         public static async Task EnsurePlayerBattleData(long userID, int seasonID, AbstractDataProvider provider)

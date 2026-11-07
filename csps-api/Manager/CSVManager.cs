@@ -1215,6 +1215,7 @@ namespace CSPS.Manager
                         {
                             id = (PVP_GRADE_TYPE)int.Parse(item[0]),
                             grade = int.Parse(item[1]),
+                            resetScore = int.Parse(item[2]),
                             minScore = int.Parse(item[3]),
                             maxScore = int.Parse(item[4]),
                             honorPoint = int.Parse(item[5]),

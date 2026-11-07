@@ -108,6 +108,7 @@ namespace CSPS
             await DoSingleUpgrade(_provider, "AddCollectionPostsRanksView", AddCollectionPostsRanksView(_provider));
 
             await DoSingleUpgrade(_provider, "RemoveCharacterBattleDeckColumns", RemoveCharacterBattleDeckColumns(_provider));
+            await DoSingleUpgrade(_provider, "AddRankResetTable", AddRankResetTable(_provider));
         }
 
         private static async Task DoSingleUpgrade(AbstractDataProvider provider, string upgradeName, List<AbstractDataProvider.DataQuery> queries)
@@ -1172,6 +1173,18 @@ VALUES
             {
                 query = $@"
                     ALTER TABLE characters DROP COLUMN guild_battle_deck;
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddRankResetTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE util_rank_reset
+                    (id {_provider.AutoIncrement}, min_score INTEGER, max_score INTEGER, reset_score INTEGER);
                 ",
                 args = new object[] { }
             }
