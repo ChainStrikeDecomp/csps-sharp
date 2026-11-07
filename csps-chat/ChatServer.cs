@@ -1,4 +1,4 @@
-﻿using CSPS.Chat.Data;
+using CSPS.Chat.Data;
 using CSPS.Chat.Handler;
 using CSPS.Chat.Request;
 using CSPS.Chat.Response;
@@ -183,6 +183,8 @@ public class ChatServer
                 }
             case PACKET_ID.PING_REQ:
                 {
+                    // refresh list entry in case it was dropped during disconnect
+                    userList[ctx.playerID] = ctx;
                     return new PingPacket();
                 }
             case PACKET_ID.GROUP_CHANGE_REQ:

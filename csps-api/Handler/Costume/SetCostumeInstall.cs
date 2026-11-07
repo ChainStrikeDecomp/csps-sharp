@@ -43,7 +43,7 @@ namespace CSPS.Handler
                 };
             }
 
-            if (EquipmentManager.GetCostumeAssignmentInfo(request.Data.Params.CostumeUid, provider) != null)
+            if (await EquipmentManager.GetCostumeAssignmentInfo(request.Data.Params.CostumeUid, provider) != null)
             {
                 return new()
                 {
