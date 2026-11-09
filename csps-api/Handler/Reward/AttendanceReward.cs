@@ -18,9 +18,9 @@ namespace CSPS.Handler
             if (attendanceData.Count > 0)
             {
                 var recentAttendance = attendanceData.MaxBy(x => x.StartTime);
-                if (recentAttendance != null && !recentAttendance.RewardReceived)
+                if (recentAttendance != null)
                 {
-                    result.Popup = true;
+                    result.Popup = !recentAttendance.RewardReceived;
                     result.Day = recentAttendance.Day;
                     await UserManager.CompleteAttendanceData(request.Token.User_Id, recentAttendance.Day, timestamp.Month, timestamp.Year, provider);
                 }
