@@ -135,6 +135,7 @@ namespace CSPS.Handler
             if (characterData.currentGrade + 1 >= 6)
             {
                 await CSPSUtil.MakeAcquire(request.Token.User_Id, CHAT_ACQUIRE_TYPE.CharEvolution, result.Char);
+                await UserManager.OpenAwakenDungeon(request.Token.User_Id, provider);
             }
 
             return new()

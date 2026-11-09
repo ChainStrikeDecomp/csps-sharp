@@ -162,7 +162,7 @@ namespace CSPS.Manager
             var gameUser = new GameUserInfo
             {
                 HiveID = hiveInfo.PlayerID, Nickname = "", Exp = 0, Level = 1, ActingCnt = 0, WorldBossMaxPoint = 0, CharSlotCnt = 100, EquipmentSlotCnt = 600,
-                RelicSlotCnt = 200, CostumeSlotCnt = 200, Representative = 1, RepresentativeId = 158043, RepresentativeCostumeId = 0, LastLoginTime = timestamp
+                RelicSlotCnt = 200, CostumeSlotCnt = 200, Representative = 1, RepresentativeId = 158043, RepresentativeCostumeId = 0, LastLoginTime = timestamp, AwakenDungeonOpen = false
             };
             await provider.Insert("game_users", gameUser, new[] { "user_id" });
 
@@ -1082,6 +1082,11 @@ LIMIT 1", groupID, attackRange);
         {
             await provider.ExecuteQueryNoResult($"DELETE FROM collection_likes WHERE post_id = {provider.Parameter}", postID);
             await provider.ExecuteQueryNoResult($"DELETE FROM collection_posts WHERE post_id = {provider.Parameter}", postID);
+        }
+
+        public static async Task OpenAwakenDungeon(long userID, AbstractDataProvider provider)
+        {
+            await provider.ExecuteQueryNoResult($"UPDATE game_users SET awaken_dungeon_open = true WHERE user_id = {provider.Parameter}", userID);
         }
     }
 }

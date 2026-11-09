@@ -30,13 +30,15 @@ namespace CSPS.Handler
                 clearedStages = clearedStages.Where(x => x.StageGrade == request.Data.Params.StageGrade).ToList();
             }
 
+            var userDetail = await UserManager.GetGameUserByUserID(request.Token.User_Id, provider);
+
             return new()
             {
                 ErrorCode = (int)ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK,
                 Result = new()
                 {
                     StageClearList = clearedStages,
-                    IsOpenAwakenDungeon = true // TODO
+                    IsOpenAwakenDungeon = userDetail.AwakenDungeonOpen // TODO
                 }
             };
         }

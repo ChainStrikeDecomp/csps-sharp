@@ -109,6 +109,8 @@ namespace CSPS
 
             await DoSingleUpgrade(_provider, "RemoveCharacterBattleDeckColumns", RemoveCharacterBattleDeckColumns(_provider));
             await DoSingleUpgrade(_provider, "AddRankResetTable", AddRankResetTable(_provider));
+
+            await DoSingleUpgrade(_provider, "AddAwakenDungeonColumn", AddAwakenDungeonColumn(_provider));
         }
 
         private static async Task DoSingleUpgrade(AbstractDataProvider provider, string upgradeName, List<AbstractDataProvider.DataQuery> queries)
@@ -1185,6 +1187,17 @@ VALUES
                 query = $@"
                     CREATE TABLE util_rank_reset
                     (id {_provider.AutoIncrement}, min_score INTEGER, max_score INTEGER, reset_score INTEGER);
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddAwakenDungeonColumn(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    ALTER TABLE game_users ADD COLUMN awaken_dungeon_open BOOLEAN DEFAULT true;
                 ",
                 args = new object[] { }
             }

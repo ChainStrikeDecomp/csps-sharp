@@ -21,4 +21,5 @@ public class GameUserInfo
     public int Representative { get; set; }
     public int RepresentativeId { get; set; }
     public int RepresentativeCostumeId { get; set; }
+    public bool AwakenDungeonOpen { get; set; }
 }
