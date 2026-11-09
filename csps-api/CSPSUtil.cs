@@ -95,6 +95,10 @@ namespace CSPS
             {
                 goodsName = "event_goods";
             }
+            else if (itemID == ItemConstants.GOODS_EQUIP_CHALLENGE_TICKET)
+            {
+                goodsName = "mystery_key";
+            }
 
             return goodsName;
         }
