@@ -300,5 +300,34 @@ namespace CSPS
                 EquipmentObj = equipment.ConvertToObj()
             });
         }
+
+        public static async Task<List<RewardItem>> GetPackageReward(long userID, PackageData package, AbstractDataProvider provider)
+        {
+            var rewardItemList = new List<RewardItem>();
+
+            for (var quantity = 0; quantity < package.quantity; quantity++)
+            {
+                var rewardDetail = CSVManager.Rewards.Where(x => x.id == package.rewardId).ToList();
+                var nextReward = GetRandomItem(rewardDetail, x => x.weight);
+                if (nextReward.value != 0)
+                {
+                    var isMultiPackage = nextReward.type == ItemConstants.GOODS_CHAR || nextReward.type == ItemConstants.GOODS_EQUIPMENT;
+                    var tempReward = isMultiPackage ? nextReward : nextReward.GetQuantity(package.quantity);
+                    var insertedReward = await UserManager.GrantReward(userID, tempReward, provider);
+                    if (insertedReward != null)
+                        rewardItemList.Add(new()
+                        {
+                            RewardId = tempReward.id,
+                            ItemType = tempReward.type,
+                            ItemId = tempReward.output,
+                            ItemIndex = -1,
+                            RewardItemObjList = insertedReward
+                        });
+                    if (!isMultiPackage) break;
+                }
+            }
+
+            return rewardItemList;
+        }
     }
 }

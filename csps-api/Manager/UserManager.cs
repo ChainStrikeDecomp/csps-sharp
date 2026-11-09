@@ -875,7 +875,8 @@ WHERE owner_id = {provider.Parameter}", userID);
             }
             else
             {
-                await provider.ExecuteQueryNoResult($"UPDATE shop_purchases SET purchase_count = purchase_count + 1, purchase_time = {provider.Parameter} WHERE user_id = {provider.Parameter} AND shop_id = {provider.Parameter}", CSPSUtil.GetTimestamp(), userID, shop.id);
+                var renewal = CSPSUtil.GetShopRenewalTimestamp(shop.purchaseLimit);
+                await provider.ExecuteQueryNoResult($"UPDATE shop_purchases SET purchase_count = purchase_count + 1, purchase_time = {provider.Parameter}, renewal_time = {provider.Parameter} WHERE user_id = {provider.Parameter} AND shop_id = {provider.Parameter}", CSPSUtil.GetTimestamp(), renewal, userID, shop.id);
             }
         }
 
