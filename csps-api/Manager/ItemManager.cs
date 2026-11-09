@@ -200,7 +200,7 @@ namespace CSPS.Manager
             // 3. if the total tickets is below max tickets and calculation time is 0, set current time as calculation time.
 
             // check PvE tickets
-            if (userGoods.PveCalculationTime != 0 && timestamp >= (userGoods.PveCalculationTime + pveTicketInterval))
+            if (userGoods.PveCalculationTime != 0 && timestamp >= (userGoods.PveCalculationTime + pveTicketInterval) && userGoods.PveTicket < userLevel.maxPveTickets)
             {
                 var totalGranted = (int)((timestamp - userGoods.PveCalculationTime) / pveTicketInterval);
                 var totalCount = Math.Min(userGoods.PveTicket + totalGranted, userLevel.maxPveTickets);
@@ -209,7 +209,7 @@ namespace CSPS.Manager
                 userGoods.PveTicket = totalCount;
             }
 
-            if (userGoods.PveTicket == userLevel.maxPveTickets && userGoods.PveCalculationTime != 0)
+            if (userGoods.PveTicket >= userLevel.maxPveTickets && userGoods.PveCalculationTime != 0)
             {
                 await provider.ExecuteQueryNoResult($"UPDATE goods SET pve_calculation_time = 0 WHERE user_id = {provider.Parameter}", userID);
             }
@@ -220,7 +220,7 @@ namespace CSPS.Manager
             }
 
             // check PvP tickets
-            if (userGoods.PvpCalculationTime != 0 && timestamp >= (userGoods.PvpCalculationTime + pvpTicketInterval))
+            if (userGoods.PvpCalculationTime != 0 && timestamp >= (userGoods.PvpCalculationTime + pvpTicketInterval) && userGoods.PvpTicket < userLevel.maxPvpTickets)
             {
                 var totalGranted = (int)((timestamp - userGoods.PvpCalculationTime) / pvpTicketInterval);
                 var totalCount = Math.Min(userGoods.PvpTicket + totalGranted, userLevel.maxPvpTickets);
@@ -229,7 +229,7 @@ namespace CSPS.Manager
                 userGoods.PvpTicket = totalCount;
             }
 
-            if (userGoods.PvpTicket == userLevel.maxPvpTickets && userGoods.PvpCalculationTime != 0)
+            if (userGoods.PvpTicket >= userLevel.maxPvpTickets && userGoods.PvpCalculationTime != 0)
             {
                 await provider.ExecuteQueryNoResult($"UPDATE goods SET pvp_calculation_time = 0 WHERE user_id = {provider.Parameter}", userID);
             }
@@ -237,6 +237,12 @@ namespace CSPS.Manager
             if (userGoods.PvpTicket < userLevel.maxPvpTickets && userGoods.PvpCalculationTime == 0)
             {
                 await provider.ExecuteQueryNoResult($"UPDATE goods SET pvp_calculation_time = {provider.Parameter} WHERE user_id = {provider.Parameter}", timestamp, userID);
+            }
+
+            // tickets for High dungeons
+            if (userGoods.MysteryKey < ItemConstants.MAX_MYSTERY_KEY && userGoods.UpdateTime < CSPSUtil.GetMidnightTimestamp())
+            {
+                await provider.ExecuteQueryNoResult($"UPDATE goods SET mystery_key = {ItemConstants.MAX_MYSTERY_KEY}, update_time = {provider.Parameter} WHERE user_id = {provider.Parameter}", CSPSUtil.GetTimestamp(), userID);
             }
 
             await provider.Commit();

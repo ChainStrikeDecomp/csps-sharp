@@ -85,4 +85,6 @@ public class ItemConstants
 
     public static List<int> CHARACTER_PURCHASE_TYPE = [GOODS_GOLD, GOODS_GOLD, GOODS_ELYON, GOODS_ELYON, GOODS_ELYON];
     public static List<int> CHARACTER_PURCHASE_COST = [2500, 12000, 80, 750, 2500];
+
+    public const int MAX_MYSTERY_KEY = 3;
 }
