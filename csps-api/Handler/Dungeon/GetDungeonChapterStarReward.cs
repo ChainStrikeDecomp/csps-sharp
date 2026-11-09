@@ -54,8 +54,14 @@ namespace CSPS.Handler
             var packageData = CSVManager.Packages.Where(x => x.id == chosenPackageId);
             foreach (var reward in packageData)
             {
-                var contents = await CSPSUtil.GetPackageReward(request.Token.User_Id, reward, provider);
-                result.RewardItemList.AddRange(contents);
+                var rewardDetail = CSVManager.Rewards.Where(x => x.id == reward.rewardId).ToList();
+                var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
+                var tempReward = nextReward.GetQuantity(reward.quantity);
+                if (tempReward.value != 0)
+                {
+                    var insertedReward = await UserManager.GrantReward(request.Token.User_Id, tempReward, provider);
+                    CSPSUtil.MergeRewardList(result.RewardItemList, insertedReward, tempReward);
+                }
             }
 
             await DungeonManager.AddChapterStarReward(request.Token.User_Id, request.Data.Params.ChapterId, request.Data.Params.ClearRankCount, provider);

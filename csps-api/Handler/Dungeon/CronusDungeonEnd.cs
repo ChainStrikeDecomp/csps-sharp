@@ -272,14 +272,7 @@ namespace CSPS.Handler
                                 ErrorMessage = "Not enough character or equipment slots to receive dungeon rewards."
                             };
                         }
-                        result.AdditionalRewardList.Add(new()
-                        {
-                            RewardId = 0,
-                            ItemType = nextReward.type,
-                            ItemId = 0,
-                            ItemIndex = -1,
-                            RewardItemObjList = rewardData
-                        });
+                        CSPSUtil.MergeRewardList(result.AdditionalRewardList, rewardData, tempReward);
                     }
                 }
                 if (isWin && stageDetails.additionalReward2 != 0)
@@ -298,14 +291,7 @@ namespace CSPS.Handler
                                 ErrorMessage = "Not enough character or equipment slots to receive dungeon rewards."
                             };
                         }
-                        result.AdditionalRewardList.Add(new()
-                        {
-                            RewardId = 0,
-                            ItemType = nextReward.type,
-                            ItemId = 0,
-                            ItemIndex = -1,
-                            RewardItemObjList = rewardData
-                        });
+                        CSPSUtil.MergeRewardList(result.AdditionalRewardList, rewardData, tempReward);
                     }
                 }
                 if (isWin && stageDetails.additionalReward3 != 0)
@@ -324,14 +310,7 @@ namespace CSPS.Handler
                                 ErrorMessage = "Not enough character or equipment slots to receive dungeon rewards."
                             };
                         }
-                        result.AdditionalRewardList.Add(new()
-                        {
-                            RewardId = 0,
-                            ItemType = nextReward.type,
-                            ItemId = 0,
-                            ItemIndex = -1,
-                            RewardItemObjList = rewardData
-                        });
+                        CSPSUtil.MergeRewardList(result.AdditionalRewardList, rewardData, tempReward);
                     }
                 }
             }
