@@ -67,7 +67,9 @@ WHERE character_equipment.character_id = {provider.Parameter}", characterID);
                 Grade = equipmentData.grade,
                 MainOptType = equipmentData.mainStat,
                 MainOptValue = equipmentData.mainValue,
-                InsertTime = timestamp
+                InsertTime = timestamp,
+                Locked = 0,
+                EnchantCorrection = 0
             };
 
             if (CSPSUtil.RandomChoice(equipmentData.prefixRate))
