@@ -80,7 +80,8 @@ WHERE character_equipment.character_id = {provider.Parameter}", characterID);
             }
             else
             {
-                skipColumns = new[] { "uid", "use_char_uid", "sub_opt_type_list", "sub_opt_value_list", "prefix_opt_type", "prefix_opt_value" };
+                equipment.PrefixOptType = 0;
+                equipment.PrefixOptValue = 0;
             }
 
             var insertedEquipment = await provider.Insert("equipment", equipment, skipColumns);
