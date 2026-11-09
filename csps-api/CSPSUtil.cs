@@ -223,6 +223,34 @@ namespace CSPS
             };
         }
 
+        public static void IncreaseSkillLevel(CharacterInfo character, int index)
+        {
+            switch(index)
+            {
+                case 0:
+                    character.Skill1Level += 1;
+                    break;
+                case 1:
+                    character.Skill2Level += 1;
+                    break;
+                case 2:
+                    character.Skill3Level += 1;
+                    break;
+                case 3:
+                    character.Skill4Level += 1;
+                    break;
+                case 4:
+                    character.Skill5Level += 1;
+                    break;
+                case 5:
+                    character.Skill6Level += 1;
+                    break;
+                case 6:
+                    character.Skill7Level += 1;
+                    break;
+            }
+        }
+
         public static long GetShopRenewalTimestamp(PurchaseLimitType limit)
         {
             return limit switch

@@ -132,6 +132,7 @@ namespace CSPS.Handler
                     {
                         var selectedSkill = CSPSUtil.GetRandomItem(availableSkills, x => 1);
                         await CharacterManager.IncreaseSkillLevel(request.Data.Params.Uid, selectedSkill, provider);
+                        CSPSUtil.IncreaseSkillLevel(character, selectedSkill);
 
                         await QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
                             conditionMode: QuestConstants.QUEST_CONDITION_LEVEL_UP_GUARDIAN_SKILL
