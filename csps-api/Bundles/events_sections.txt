@@ -1,0 +1,2 @@
+1,1,0,
+1,2,UI/Atlas/atlas_common_listbar_light_A#ui_common_list_light02;33;219;0;event_content_1_1;255;255;255;255;255;255;0;0,

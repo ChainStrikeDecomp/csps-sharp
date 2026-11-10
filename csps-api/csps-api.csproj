@@ -263,6 +263,9 @@
     <None Update="Bundles\events_list.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="Bundles\events_sections.txt">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="Bundles\friendship.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>

@@ -1,2 +1,2 @@
 1,1793491200,1796083200,event_title_1,event_subtitle_1,UI/Atlas/atlas_pvp_A#ui_pvp_match_bg,UI/Atlas/atlas_item_goods-03_A#item_summon9,33;219;0,251;251;251,
-2,1793491200,1796083200,event_title_2,0,UI/Atlas/atlas_event_pvp_A#ui_event_pvp_bg01,UI/Atlas/atlas_in_portrait-95_A#in_habanerin00_awk01_p,33;219;0,251;251;251,
+2,1793491200,1797292800,event_title_2,0,UI/Atlas/atlas_event_pvp_A#ui_event_pvp_bg01,UI/Atlas/atlas_in_portrait-95_A#in_habanerin00_awk01_p,33;219;0,251;251;251,
