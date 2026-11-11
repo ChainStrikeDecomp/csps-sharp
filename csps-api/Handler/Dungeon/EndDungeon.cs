@@ -432,18 +432,28 @@ namespace CSPS.Handler
                 }
             }
 
-            await QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
-                conditionMode: QuestConstants.QUEST_CONDITION_CLEAR_STAGE, conditionType: request.Data.Params.StageId, includeEmptyType: true
-            );
+            if (isWin)
+            {
+                await QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
+                    conditionMode: QuestConstants.QUEST_CONDITION_CLEAR_STAGE, conditionType: request.Data.Params.StageId, includeEmptyType: true
+                );
 
-            await QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
-                conditionMode: QuestConstants.QUEST_CONDITION_CLEAR_CHAPTER_TYPE, conditionType: chapterDetails.type
-            );
+                await QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
+                    conditionMode: QuestConstants.QUEST_CONDITION_CLEAR_CHAPTER_TYPE, conditionType: chapterDetails.type
+                );
+            }
 
             if (isWin && chapterDetails.type == GameConstants.CHAPTER_TYPE_NORMAL_BATTLE)
             {
                 await QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
                     conditionMode: QuestConstants.QUEST_CONDITION_CLEAR_ADVENTURE_DIFFICULTY, conditionType: chapterDetails.grade
+                );
+            }
+
+            if (result.DungeonClearRank == GameConstants.STAGE_RANK_S)
+            {
+                await QuestManager.SetQuestProgressWithType(request.Token.User_Id, 1, provider,
+                    conditionMode: QuestConstants.QUEST_CONDITION_STORY_S_RANK, conditionType: request.Data.Params.StageId
                 );
             }
 

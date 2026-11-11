@@ -3,8 +3,10 @@ using CSPS.Data.DBO;
 using CSPS.Data.Game;
 using CSPS.Shared;
 using GenHTTP.Api.Protocol;
+using Microsoft.Extensions.Logging;
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 
 namespace CSPS.Manager
 {
@@ -149,6 +151,18 @@ namespace CSPS.Manager
             return allQuests.ToList();
         }
 
+        public static List<EventQuestData> GetEventQuests(int questID = 0, int conditionMode = 0, int conditionType = 0, int questType = 0)
+        {
+            var allQuests = CSVManager.EventQuests.AsEnumerable();
+
+            // filter
+            if (questID != 0) allQuests = allQuests.Where(x => x.questID == questID);
+            if (conditionMode != 0) allQuests = allQuests.Where(x => x.conditionMode == conditionMode);
+            if (conditionType != 0) allQuests = allQuests.Where(x => x.conditionType == conditionType);
+
+            return allQuests.ToList();
+        }
+
         public static async Task SetQuestProgressWithType(long userID, int progress, AbstractDataProvider provider, int questID = 0, int conditionMode = 0, int conditionType = 0, bool includeEmptyType = false)
         {
             if (questID == 0 && conditionMode == 0 && conditionType == 0)
@@ -159,6 +173,7 @@ namespace CSPS.Manager
             await MissionManager.SetGuardianMissionProgressWithType(userID, progress, provider, questID, conditionMode, conditionType, includeEmptyType);
             await SetDailyQuestProgressWithType(userID, progress, provider, questID, conditionMode, conditionType, includeEmptyType);
             await SetQuestProgress(userID, GetQuests(questID, conditionMode, conditionType, includeEmptyType: includeEmptyType), progress, provider);
+            await SetEventQuestProgress(userID, GetEventQuests(questID, conditionMode, conditionType), progress, provider);
         }
 
         public static async Task SetQuestProgress(long userID, List<QuestData> quests, int progress, AbstractDataProvider provider)
@@ -213,6 +228,7 @@ namespace CSPS.Manager
             await MissionManager.AddGuardianMissionProgressWithType(userID, progress, provider, questID, conditionMode, conditionType, includeEmptyType);
             await AddDailyQuestProgressWithType(userID, progress, provider, questID, conditionMode, conditionType, includeEmptyType);
             await AddQuestProgress(userID, GetQuests(questID, conditionMode, conditionType, includeEmptyType: includeEmptyType), progress, provider);
+            await AddEventQuestProgress(userID, GetEventQuests(questID, conditionMode, conditionType), progress, provider);
         }
 
         public static async Task AddQuestProgress(long userID, List<QuestData> quests, int progress, AbstractDataProvider provider)
@@ -304,6 +320,65 @@ namespace CSPS.Manager
             var timestamp = CSPSUtil.GetMidnightTimestamp();
             await provider.ExecuteQueryNoResult($"UPDATE daily_quest_completion SET is_cleared = true WHERE user_id = {provider.Parameter} AND quest_id = {provider.Parameter} AND insert_time >= {provider.Parameter}", userID, questID, timestamp);
             provider.dailyDataChanges.Add(questID);
+        }
+
+        public static async Task SetEventQuestProgress(long userID, List<EventQuestData> quests, int progress, AbstractDataProvider provider)
+        {
+            foreach (var quest in quests)
+            {
+                await SetEventQuestProgress(userID, quest, progress, provider);
+            }
+        }
+
+        public static async Task SetEventQuestProgress(long userID, EventQuestData quest, int progress, AbstractDataProvider provider)
+        {
+            if (await GetEventQuestProgress(userID, quest.eventID, quest.questID, provider) == null)
+            {
+                await provider.Insert("event_quests", new EventQuestInfo()
+                {
+                    UserID = userID,
+                    EventID = quest.eventID,
+                    QuestID = quest.questID,
+                    Progress = Math.Min(progress, quest.requirement)
+                });
+            }
+            else
+            {
+                await provider.ExecuteQueryNoResult($"UPDATE event_quests SET progress = {provider.Parameter} WHERE user_id = {provider.Parameter} AND event_id = {provider.Parameter} AND quest_id = {provider.Parameter}", progress, userID, quest.eventID, quest.questID);
+            }
+        }
+
+        public static async Task AddEventQuestProgress(long userID, List<EventQuestData> quests, int progress, AbstractDataProvider provider)
+        {
+            foreach (var quest in quests)
+            {
+                await AddEventQuestProgress(userID, quest, progress, provider);
+            }
+        }
+
+        public static async Task AddEventQuestProgress(long userID, EventQuestData quest, int progress, AbstractDataProvider provider, bool unlock = true)
+        {
+            if (await GetEventQuestProgress(userID, quest.eventID, quest.questID, provider) == null)
+            {
+                await provider.Insert("event_quests", new EventQuestInfo()
+                {
+                    UserID = userID,
+                    EventID = quest.eventID,
+                    QuestID = quest.questID,
+                    Progress = Math.Min(progress, quest.requirement)
+                });
+            }
+            else
+            {
+                await provider.ExecuteQueryNoResult($"UPDATE event_quests SET progress = progress + {provider.Parameter} WHERE user_id = {provider.Parameter} AND event_id = {provider.Parameter} AND quest_id = {provider.Parameter}", progress, userID, quest.eventID, quest.questID);
+            }
+        }
+
+        public static async Task<EventQuestInfo?> GetEventQuestProgress(long userID, int eventID, int questID, AbstractDataProvider provider)
+        {
+            var results = await provider.ExecuteQuery<EventQuestInfo>($"SELECT * FROM event_quests WHERE user_id = {provider.Parameter} AND event_id = {provider.Parameter} AND quest_id = {provider.Parameter}", userID, eventID, questID);
+            if (results.Count == 0) return null;
+            return results[0];
         }
     }
 }

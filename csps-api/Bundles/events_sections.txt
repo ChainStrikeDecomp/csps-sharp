@@ -1,2 +1,6 @@
 1,1,0,
-1,2,UI/Atlas/atlas_common_listbar_light_A#ui_common_list_light02;33;219;0;event_content_1_1;255;255;255;255;255;255;0;0,
+1,2,UI/Atlas/atlas_common_listbar_light_A#ui_common_list_light02;255;252;66;event_content_1_1;221;175;7;224;112;0;0;0,
+1,3,event_content_1_2,
+1,4,UI/Atlas/atlas_in_portrait-12_A#in_emperor00_awk00_p;event_content_1_3;1011,
+1,4,UI/Atlas/atlas_item_goods-02_A#item_6001;achievement601610_condition;1012,
+1,4,UI/Atlas/atlas_item-01_A#item_41;training_mission_4110;1013,

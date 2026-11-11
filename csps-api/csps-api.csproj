@@ -263,7 +263,13 @@
     <None Update="Bundles\events_list.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
+    <None Update="Bundles\events_quests.txt">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
     <None Update="Bundles\events_sections.txt">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </None>
+    <None Update="Bundles\event_rewards.txt">
       <CopyToOutputDirectory>Always</CopyToOutputDirectory>
     </None>
     <None Update="Bundles\friendship.txt">
@@ -494,18 +500,21 @@
     <Folder Include="Data\Request\Equipment\" />
     <Folder Include="Data\Request\Costume\" />
     <Folder Include="Data\Request\Item\" />
+    <Folder Include="Data\Request\Event\" />
     <Folder Include="Data\Request\PvP\" />
     <Folder Include="Data\Response\Friend\" />
     <Folder Include="Data\Response\Guild\" />
     <Folder Include="Data\Response\Equipment\" />
     <Folder Include="Data\Response\Costume\" />
     <Folder Include="Data\Response\Item\" />
+    <Folder Include="Data\Response\Event\" />
     <Folder Include="Data\Response\PvP\" />
     <Folder Include="Handler\Friend\" />
     <Folder Include="Handler\Guild\" />
     <Folder Include="Handler\Equipment\" />
     <Folder Include="Handler\Costume\" />
     <Folder Include="Handler\Item\" />
+    <Folder Include="Handler\Event\" />
     <Folder Include="Handler\PvP\" />
     <Folder Include="Tools\" />
   </ItemGroup>

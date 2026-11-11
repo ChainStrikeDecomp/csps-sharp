@@ -376,5 +376,96 @@ namespace CSPS
                 }
             }
         }
+
+        public static RewardItem GetMailAsReward(MailInfo source)
+        {
+            switch(source.GoodsType)
+            {
+                case ItemConstants.GOODS_CHAR:
+                    return new()
+                    {
+                        RewardId = source.Id,
+                        ItemType = source.GoodsType,
+                        ItemId = source.ItemId,
+                        ItemIndex = -1,
+                        RewardItemObjList = new()
+                        {
+                            new CharacterObj()
+                            {
+                                UID = -1,
+                                ID = source.ItemId,
+                                InsertTime = 0
+                            }
+                        }
+                    };
+                case ItemConstants.GOODS_ITEM:
+                    return new()
+                    {
+                        RewardId = source.Id,
+                        ItemType = source.GoodsType,
+                        ItemId = source.ItemId,
+                        ItemIndex = -1,
+                        RewardItemObjList = new()
+                        {
+                            new RewardItem.Object()
+                            {
+                                ItemId = source.ItemId,
+                                Count = source.Count
+                            }
+                        }
+                    };
+                case ItemConstants.GOODS_EQUIPMENT:
+                    return new()
+                    {
+                        RewardId = source.Id,
+                        ItemType = source.GoodsType,
+                        ItemId = source.ItemId,
+                        ItemIndex = -1,
+                        RewardItemObjList = new()
+                        {
+                            new EquipmentObj()
+                            {
+                                OwnerID = 0,
+                                UID = -1,
+                                ID = source.ItemId,
+                                InsertTime = 0
+                            }
+                        }
+                    };
+                case ItemConstants.GOODS_COSTUME:
+                    return new()
+                    {
+                        RewardId = source.Id,
+                        ItemType = source.GoodsType,
+                        ItemId = source.ItemId,
+                        ItemIndex = -1,
+                        RewardItemObjList = new()
+                        {
+                            new CharacterCostumeObj()
+                            {
+                                Uid = -1,
+                                Id = source.ItemId,
+                                InsertTime = 0
+                            }
+                        }
+                    };
+                default:
+                    return new()
+                    {
+                        RewardId = source.Id,
+                        ItemType = source.GoodsType,
+                        ItemId = source.ItemId,
+                        ItemIndex = -1,
+                        RewardItemObjList = new()
+                        {
+                            new RewardItem.Object()
+                            {
+                                ItemId = source.GoodsType,
+                                Count = source.Count
+                            }
+                        }
+                    };
+            }
+        }
     }
 }

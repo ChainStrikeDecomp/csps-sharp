@@ -1,5 +1,6 @@
 using CSPS.Data.CSV;
 using CSPS.Shared;
+using Microsoft.Extensions.Logging;
 
 namespace CSPS.Manager
 {
@@ -1366,6 +1367,59 @@ namespace CSPS.Manager
                     }
                 }
                 return _ultimateTranscendance;
+            }
+        }
+
+        private static List<EventQuestData> _eventQuests = null;
+        public static List<EventQuestData> EventQuests
+        {
+            get
+            {
+                if (_eventQuests == null)
+                {
+                    _eventQuests = new();
+                    var content = LoadCSV("Bundles/events_quests.txt");
+                    foreach (var item in content)
+                    {
+                        _eventQuests.Add(new()
+                        {
+                            eventID = int.Parse(item[0]),
+                            questID = int.Parse(item[1]),
+                            conditionMode = int.Parse(item[2]),
+                            conditionType = int.Parse(item[3]),
+                            requirement = int.Parse(item[4])
+                        });
+                    }
+                }
+                return _eventQuests;
+            }
+        }
+
+        private static List<EventClaimData> _eventClaims = null;
+        public static List<EventClaimData> EventClaims
+        {
+            get
+            {
+                if (_eventClaims == null)
+                {
+                    _eventClaims = new();
+                    var content = LoadCSV("Bundles/event_rewards.txt");
+                    foreach (var item in content)
+                    {
+                        var questList = item[2].Split(";").Select(x => int.Parse(x)).ToList();
+                        _eventClaims.Add(new()
+                        {
+                            eventID = int.Parse(item[0]),
+                            claimID = int.Parse(item[1]),
+                            questID = questList,
+                            pointID = int.Parse(item[3]),
+                            rewardPoints = int.Parse(item[4]),
+                            rewardPackage = int.Parse(item[5]),
+                            claimLimit = int.Parse(item[6])
+                        });
+                    }
+                }
+                return _eventClaims;
             }
         }
 

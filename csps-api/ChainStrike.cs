@@ -393,6 +393,12 @@ namespace CSPS
                     case RequestType.GetLuckBonus:
                         (errorCode, result) = await HandleRequestInternal(new GetLuckBonus(), headersJson, bodyJson);
                         break;
+                    case RequestType.GetEventQuestProgress:
+                        (errorCode, result) = await HandleRequestInternal(new GetEventQuestProgress(), headersJson, bodyJson);
+                        break;
+                    case RequestType.GetEventReward:
+                        (errorCode, result) = await HandleRequestInternal(new GetEventReward(), headersJson, bodyJson);
+                        break;
                     default:
                         result = JsonConvert.SerializeObject(new AbstractResponse<ErrorResponse>()
                         {

@@ -127,5 +127,7 @@ public enum RequestType
     CollectionBoardDelete,
     GetDungeonSRankReward,
     SetCharUltimateTranscendence,
-    GetLuckBonus
+    GetLuckBonus,
+    GetEventQuestProgress,
+    GetEventReward
 }

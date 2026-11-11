@@ -111,6 +111,10 @@ namespace CSPS
             await DoSingleUpgrade(_provider, "AddRankResetTable", AddRankResetTable(_provider));
 
             await DoSingleUpgrade(_provider, "AddAwakenDungeonColumn", AddAwakenDungeonColumn(_provider));
+
+            await DoSingleUpgrade(_provider, "AddEventProgressTable", AddEventProgressTable(_provider));
+            await DoSingleUpgrade(_provider, "AddEventQuestsTable", AddEventQuestsTable(_provider));
+            await DoSingleUpgrade(_provider, "AddEventTrackingTable", AddEventTrackingTable(_provider));
         }
 
         private static async Task DoSingleUpgrade(AbstractDataProvider provider, string upgradeName, List<AbstractDataProvider.DataQuery> queries)
@@ -1198,6 +1202,48 @@ VALUES
             {
                 query = $@"
                     ALTER TABLE game_users ADD COLUMN awaken_dungeon_open BOOLEAN DEFAULT true;
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddEventProgressTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE event_progress
+                    (user_id INTEGER, event_id INTEGER, point_id INTEGER, point_count INTEGER, total_point_count INTEGER, update_time BIGINT,
+                    {_provider.PrimaryKey("event_progress", "user_id", "event_id", "point_id")},
+                    {_provider.ForeignKey("event_progress", "user_id", "game_users", "user_id")});
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddEventQuestsTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE event_quests
+                    (user_id INTEGER, event_id INTEGER, quest_id INTEGER, progress INTEGER,
+                    {_provider.PrimaryKey("event_quests", "user_id", "event_id", "quest_id")},
+                    {_provider.ForeignKey("event_quests", "user_id", "game_users", "user_id")});
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddEventTrackingTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE event_tracking
+                    (user_id INTEGER, event_id INTEGER, claim_id INTEGER, claim_count INTEGER,
+                    {_provider.PrimaryKey("event_tracking", "user_id", "event_id", "claim_id")},
+                    {_provider.ForeignKey("event_tracking", "user_id", "game_users", "user_id")});
                 ",
                 args = new object[] { }
             }

@@ -98,6 +98,8 @@ public class QuestConstants
     public const int QUEST_CONDITION_SELL_EQUIPMENT = 212;
     public const int QUEST_CONDITION_CRAFT_EQUIP_OR_RELIC = 214;
 
+    public const int QUEST_CONDITION_STORY_S_RANK = 301;
+
     public static List<int> BATTLE_CONDITIONS =
     [
         QUEST_CONDITION_DEFEAT_MONSTERS,

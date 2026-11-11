@@ -28,23 +28,55 @@ namespace CSPS.Handler
                     var nextReward = new RewardData() { id = 0, output = mailData.ItemId, type = mailData.GoodsType, value = mailData.Count, weight = 1000000 };
                     if (nextReward != null)
                     {
-                        var rewardData = await UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
-                        if (rewardData == null)
+                        if (mailData.GoodsType == ItemConstants.GOODS_ITEM && CSVManager.ItemDetails[mailData.ItemId].type == ItemType.randombox_mail)
                         {
-                            return new()
+                            var packageData = CSVManager.Packages.Where(x => x.id == CSVManager.ItemDetails[mailData.ItemId].package);
+                            foreach (var innerReward in packageData)
                             {
-                                ErrorCode = ResultConstants.RESULT_ERROR,
-                                ErrorMessage = "Not enough character or equipment slots to receive mail contents."
-                            };
+                                var rewardDetail = CSVManager.Rewards.Where(x => x.id == innerReward.rewardId).ToList();
+                                var nextInnerReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
+                                if (nextInnerReward.value != 0)
+                                {
+                                    var rewardData = await UserManager.GrantReward(request.Token.User_Id, nextInnerReward, provider);
+                                    if (rewardData == null)
+                                    {
+                                        return new()
+                                        {
+                                            ErrorCode = ResultConstants.RESULT_ERROR,
+                                            ErrorMessage = "Not enough character or equipment slots to receive mail contents."
+                                        };
+                                    }
+                                    result.RewardItemList.Add(new()
+                                    {
+                                        RewardId = 0,
+                                        ItemType = nextInnerReward.type,
+                                        ItemId = 0,
+                                        ItemIndex = -1,
+                                        RewardItemObjList = rewardData
+                                    });
+                                }
+                            }
                         }
-                        result.RewardItemList.Add(new()
+                        else
                         {
-                            RewardId = 0,
-                            ItemType = nextReward.type,
-                            ItemId = 0,
-                            ItemIndex = -1,
-                            RewardItemObjList = rewardData
-                        });
+                            var rewardData = await UserManager.GrantReward(request.Token.User_Id, nextReward, provider);
+                            if (rewardData == null)
+                            {
+                                return new()
+                                {
+                                    ErrorCode = ResultConstants.RESULT_ERROR,
+                                    ErrorMessage = "Not enough character or equipment slots to receive mail contents."
+                                };
+                            }
+                            result.RewardItemList.Add(new()
+                            {
+                                RewardId = 0,
+                                ItemType = nextReward.type,
+                                ItemId = 0,
+                                ItemIndex = -1,
+                                RewardItemObjList = rewardData
+                            });
+                        }
                     }
                 }
                 await UserManager.DeleteMail(request.Token.User_Id, mailId, provider);

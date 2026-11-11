@@ -359,13 +359,14 @@ namespace CSPS.Manager
                     break;
                 default:
                     await ItemManager.UpdateGoods(userID, itemType, count, provider);
+                    itemId = itemType;
                     break;
             }
 
             result.Add(new RewardItem.Object()
             {
                 Count = reward.value,
-                ItemId = reward.output
+                ItemId = itemId
             });
 
             return (result, resultID, resultType);
