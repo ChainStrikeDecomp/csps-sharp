@@ -8,9 +8,17 @@ public class EventClaimData
 {
     public int eventID;
     public int claimID;
-    public List<int> questID;
+    public EventClaimType claimType;
+    public List<int> extraData;
     public int pointID;
     public int rewardPoints;
     public int rewardPackage;
     public int claimLimit;
+}
+
+public enum EventClaimType
+{
+    COMPLETION = 0,
+    PROGRESS = 1,
+    PURCHASE = 2
 }

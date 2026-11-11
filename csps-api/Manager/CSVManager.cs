@@ -1406,16 +1406,17 @@ namespace CSPS.Manager
                     var content = LoadCSV("Bundles/event_rewards.txt");
                     foreach (var item in content)
                     {
-                        var questList = item[2].Split(";").Select(x => int.Parse(x)).ToList();
+                        var questList = item[3].Split(";").Select(x => int.Parse(x)).ToList();
                         _eventClaims.Add(new()
                         {
                             eventID = int.Parse(item[0]),
                             claimID = int.Parse(item[1]),
-                            questID = questList,
-                            pointID = int.Parse(item[3]),
-                            rewardPoints = int.Parse(item[4]),
-                            rewardPackage = int.Parse(item[5]),
-                            claimLimit = int.Parse(item[6])
+                            claimType = (EventClaimType) int.Parse(item[2]),
+                            extraData = questList,
+                            pointID = int.Parse(item[4]),
+                            rewardPoints = int.Parse(item[5]),
+                            rewardPackage = int.Parse(item[6]),
+                            claimLimit = int.Parse(item[7])
                         });
                     }
                 }

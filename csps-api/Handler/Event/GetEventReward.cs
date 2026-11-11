@@ -1,3 +1,4 @@
+using CSPS.Data.CSV;
 using CSPS.Data.DBO;
 using CSPS.Data.Request;
 using CSPS.Data.Response;
@@ -32,34 +33,52 @@ namespace CSPS.Handler
                 };
             }
 
-            foreach (var questID in claimDetail.questID)
+            if (claimDetail.claimType == EventClaimType.COMPLETION)
             {
-                var questProgress = await EventManager.GetEventQuestProgress(request.Token.User_Id, claimDetail.eventID, questID, provider);
-                if (questProgress == null)
+                foreach (var questID in claimDetail.extraData)
                 {
-                    return new()
+                    var questProgress = await EventManager.GetEventQuestProgress(request.Token.User_Id, claimDetail.eventID, questID, provider);
+                    if (questProgress == null)
                     {
-                        ErrorCode = ResultConstants.RESULT_ERROR,
-                        ErrorMessage = $"There is no quest progress for this user on quest with ID {claimDetail.questID}."
-                    };
-                }
+                        return new()
+                        {
+                            ErrorCode = ResultConstants.RESULT_ERROR,
+                            ErrorMessage = $"There is no quest progress for this user on quest with ID {claimDetail.extraData}."
+                        };
+                    }
 
-                var questDetail = CSVManager.EventQuests.FirstOrDefault(x => x.eventID == request.Data.Params.EventID && x.questID == questID);
-                if (questDetail == null)
-                {
-                    return new()
+                    var questDetail = CSVManager.EventQuests.FirstOrDefault(x => x.eventID == request.Data.Params.EventID && x.questID == questID);
+                    if (questDetail == null)
                     {
-                        ErrorCode = ResultConstants.RESULT_ERROR,
-                        ErrorMessage = $"There is no event quest with ID {claimDetail.questID}."
-                    };
-                }
+                        return new()
+                        {
+                            ErrorCode = ResultConstants.RESULT_ERROR,
+                            ErrorMessage = $"There is no event quest with ID {claimDetail.extraData}."
+                        };
+                    }
 
-                if (questProgress.Progress < questDetail.requirement)
+                    if (questProgress.Progress < questDetail.requirement)
+                    {
+                        return new()
+                        {
+                            ErrorCode = ResultConstants.RESULT_ERROR,
+                            ErrorMessage = $"You have not made enough progress on this quest ({questProgress.Progress} / {questDetail.requirement})."
+                        };
+                    }
+                }
+            }
+            else if (claimDetail.claimType == EventClaimType.PROGRESS)
+            {
+                var pointID = claimDetail.extraData[0];
+                var requirement = claimDetail.extraData[1];
+
+                var pointProgress = await EventManager.GetEventPointProgress(request.Token.User_Id, claimDetail.eventID, pointID, provider);
+                if (pointProgress == null || pointProgress.TotalPointCount < requirement)
                 {
                     return new()
                     {
                         ErrorCode = ResultConstants.RESULT_ERROR,
-                        ErrorMessage = $"You have not made enough progress on this quest ({questProgress.Progress} / {questDetail.requirement})."
+                        ErrorMessage = $"You have not earned enough points ({pointProgress?.TotalPointCount} / {requirement})."
                     };
                 }
             }
