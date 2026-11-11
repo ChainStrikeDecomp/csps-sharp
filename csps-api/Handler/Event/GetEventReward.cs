@@ -77,13 +77,13 @@ namespace CSPS.Handler
             var packageData = CSVManager.Packages.Where(x => x.id == claimDetail.rewardPackage);
             foreach (var reward in packageData)
             {
-                var rewardDetail = CSVManager.Rewards.Where(x => x.id == reward.rewardId).ToList();
-                var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
-                if (nextReward.value != 0)
+                // this is sketchy elsewhere because the game sometimes puts reward quantity in package quantity (why? idk)
+                // but in events it should be fine.
+                for (var count = 0; count < reward.quantity; count++)
                 {
-                    // this is sketchy elsewhere because the game sometimes puts reward quantity in package quantity (why? idk)
-                    // but in events it should be fine.
-                    for(var count = 0; count < reward.quantity; count++)
+                    var rewardDetail = CSVManager.Rewards.Where(x => x.id == reward.rewardId).ToList();
+                    var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
+                    if (nextReward.value != 0)
                     {
                         var mailDetail = await UserManager.AddRewardToMailbox(request.Token.User_Id, nextReward, ItemConstants.MAIL_TYPE_EVENT, provider, limit: CSPSUtil.ToShortTimestamp(CSPSUtil.GetFourthWeekTimestamp()), description: "letter_event_reward_05");
                         if (mailDetail != null)
