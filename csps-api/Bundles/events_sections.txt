@@ -6,9 +6,11 @@
 1,4,UI/Atlas/atlas_item-01_A#item_41;training_mission_4110;1013,
 1,5,1011;event_content_1_4;255;123;119;1,
 1,6,UI/Atlas/atlas_item_goods-03_A#item_summon9;1011;3;1014,
-
 2,1,0,
-2,2,UI/Atlas/atlas_common_listbar_light_A#ui_common_list_light02;255;252;66;event_content_2_1;221;175;7;224;112;0;0;0,
+2,2,UI/Atlas/atlas_common_listbar_light_A#ui_common_list_light02;255;252;66;event_content_2_1;33;219;0;224;112;0;0;0,
+2,5,1021;event_content_2_5;33;219;0;0,
 2,3,event_content_2_2,
+2,7,5;10;1021;100;500;10210;10005,
 2,3,event_content_2_3,
 2,3,event_content_2_4,
+2,3,event_content_2_6,

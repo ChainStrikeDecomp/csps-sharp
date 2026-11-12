@@ -1395,6 +1395,32 @@ namespace CSPS.Manager
             }
         }
 
+        private static List<EventSectionData> _eventSections = null;
+        public static List<EventSectionData> EventSections
+        {
+            get
+            {
+                if (_eventSections == null)
+                {
+                    _eventSections = new();
+                    var content = LoadCSV("Bundles/events_sections.txt");
+                    foreach (var item in content)
+                    {
+                        _eventSections.Add(new()
+                        {
+                            eventID = int.Parse(item[0]),
+                            sectionType = (EventSectionType) int.Parse(item[1]),
+                            sectionParameters = item[2].Split(";").Select(x => {
+                                if (int.TryParse(x, out var i)) return i;
+                                return 0;
+                            }).ToList()
+                        });
+                    }
+                }
+                return _eventSections;
+            }
+        }
+
         private static List<EventClaimData> _eventClaims = null;
         public static List<EventClaimData> EventClaims
         {

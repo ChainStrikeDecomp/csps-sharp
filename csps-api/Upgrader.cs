@@ -115,6 +115,7 @@ namespace CSPS
             await DoSingleUpgrade(_provider, "AddEventProgressTable", AddEventProgressTable(_provider));
             await DoSingleUpgrade(_provider, "AddEventQuestsTable", AddEventQuestsTable(_provider));
             await DoSingleUpgrade(_provider, "AddEventTrackingTable", AddEventTrackingTable(_provider));
+            await DoSingleUpgrade(_provider, "AddEventExtraDataTable", AddEventExtraDataTable(_provider));
         }
 
         private static async Task DoSingleUpgrade(AbstractDataProvider provider, string upgradeName, List<AbstractDataProvider.DataQuery> queries)
@@ -1244,6 +1245,20 @@ VALUES
                     (user_id INTEGER, event_id INTEGER, claim_id INTEGER, claim_count INTEGER,
                     {_provider.PrimaryKey("event_tracking", "user_id", "event_id", "claim_id")},
                     {_provider.ForeignKey("event_tracking", "user_id", "game_users", "user_id")});
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddEventExtraDataTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE event_extra_data
+                    (user_id INTEGER, event_id INTEGER, tracking_id INTEGER, data_key TEXT, data_value TEXT,
+                    {_provider.PrimaryKey("event_extra_data", "user_id", "event_id", "tracking_id", "data_key")},
+                    {_provider.ForeignKey("event_extra_data", "user_id", "game_users", "user_id")});
                 ",
                 args = new object[] { }
             }

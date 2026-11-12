@@ -129,5 +129,6 @@ public enum RequestType
     SetCharUltimateTranscendence,
     GetLuckBonus,
     GetEventQuestProgress,
-    GetEventReward
+    GetEventReward,
+    GetEventSummon
 }

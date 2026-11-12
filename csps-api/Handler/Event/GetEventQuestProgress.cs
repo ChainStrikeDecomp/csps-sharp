@@ -15,6 +15,7 @@ namespace CSPS.Handler
             result.EventProgress = await EventManager.GetEventPointProgress(request.Token.User_Id, request.Data.Params.EventID, provider);
             result.QuestProgressList = await EventManager.GetEventQuestProgress(request.Token.User_Id, request.Data.Params.EventID, provider);
             result.EventRewardList = await EventManager.GetEventRewardProgress(request.Token.User_Id, request.Data.Params.EventID, provider);
+            result.EventExtraData = await EventManager.GetEventExtraData(request.Token.User_Id, request.Data.Params.EventID, provider);
 
             return new()
             {
