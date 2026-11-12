@@ -130,5 +130,6 @@ public enum RequestType
     GetLuckBonus,
     GetEventQuestProgress,
     GetEventReward,
-    GetEventSummon
+    GetEventSummon,
+    GetEventSummonClaim
 }

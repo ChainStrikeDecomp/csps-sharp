@@ -1387,7 +1387,9 @@ namespace CSPS.Manager
                             questID = int.Parse(item[1]),
                             conditionMode = int.Parse(item[2]),
                             conditionType = int.Parse(item[3]),
-                            requirement = int.Parse(item[4])
+                            requirement = int.Parse(item[4]),
+                            pointID = int.Parse(item[5]),
+                            pointsPerProgress = int.Parse(item[6])
                         });
                     }
                 }
@@ -1413,7 +1415,10 @@ namespace CSPS.Manager
                             sectionParameters = item[2].Split(";").Select(x => {
                                 if (int.TryParse(x, out var i)) return i;
                                 return 0;
-                            }).ToList()
+                            }).ToList(),
+                            lockTrackingID = int.Parse(item[3]),
+                            lockTrackingKey = item[4],
+                            lockTrackingValue = item[5]
                         });
                     }
                 }

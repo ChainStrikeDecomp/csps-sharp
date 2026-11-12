@@ -346,6 +346,11 @@ namespace CSPS.Manager
             {
                 await provider.ExecuteQueryNoResult($"UPDATE event_quests SET progress = {provider.Parameter} WHERE user_id = {provider.Parameter} AND event_id = {provider.Parameter} AND quest_id = {provider.Parameter}", progress, userID, quest.eventID, quest.questID);
             }
+
+            if (quest.pointID != 0)
+            {
+                await EventManager.AddEventPoints(userID, quest.eventID, quest.pointID, quest.pointsPerProgress * progress, provider);
+            }
         }
 
         public static async Task AddEventQuestProgress(long userID, List<EventQuestData> quests, int progress, AbstractDataProvider provider)
@@ -371,6 +376,11 @@ namespace CSPS.Manager
             else
             {
                 await provider.ExecuteQueryNoResult($"UPDATE event_quests SET progress = progress + {provider.Parameter} WHERE user_id = {provider.Parameter} AND event_id = {provider.Parameter} AND quest_id = {provider.Parameter}", progress, userID, quest.eventID, quest.questID);
+            }
+
+            if (quest.pointID != 0)
+            {
+                await EventManager.AddEventPoints(userID, quest.eventID, quest.pointID, quest.pointsPerProgress * progress, provider);
             }
         }
 

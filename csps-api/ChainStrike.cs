@@ -402,6 +402,9 @@ namespace CSPS
                     case RequestType.GetEventSummon:
                         (errorCode, result) = await HandleRequestInternal(new GetEventSummon(), headersJson, bodyJson);
                         break;
+                    case RequestType.GetEventSummonClaim:
+                        (errorCode, result) = await HandleRequestInternal(new GetEventSummonClaim(), headersJson, bodyJson);
+                        break;
                     default:
                         result = JsonConvert.SerializeObject(new AbstractResponse<ErrorResponse>()
                         {

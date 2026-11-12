@@ -11,4 +11,6 @@ public class EventQuestData
     public int conditionMode;
     public int conditionType;
     public int requirement;
+    public int pointID;
+    public int pointsPerProgress;
 }

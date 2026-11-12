@@ -9,6 +9,9 @@ public class EventSectionData
     public int eventID;
     public EventSectionType sectionType;
     public List<int> sectionParameters;
+    public int lockTrackingID;
+    public string lockTrackingKey;
+    public string lockTrackingValue;
 }
 
 public enum EventSectionType
