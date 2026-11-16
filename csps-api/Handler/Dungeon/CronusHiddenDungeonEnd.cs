@@ -303,71 +303,74 @@ namespace CSPS.Handler
 
             // wave rewards for cronus hidden stages.
             var waveClearCount = Math.Clamp(request.Data.Params.Wave - stageProgress.MaxWave, 0, 15);
-            var waveRewards = CSVManager.WaveRewards[(stageDetails.waveId, waveClearCount)];
-            if (waveRewards.firstReward != 0 && waveClearCount > 0)
+            if (waveClearCount > 0)
             {
-                var rewardDetail = CSVManager.Rewards.Where(x => x.id == waveRewards.firstReward).ToList();
-                var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
-                if (nextReward.value != 0)
+                var waveRewards = CSVManager.WaveRewards[(stageDetails.waveId, waveClearCount)];
+                if (waveRewards.firstReward != 0 && waveClearCount > 0)
                 {
-                    var tempReward = new RewardData()
+                    var rewardDetail = CSVManager.Rewards.Where(x => x.id == waveRewards.firstReward).ToList();
+                    var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
+                    if (nextReward.value != 0)
                     {
-                        id = nextReward.id,
-                        output = nextReward.output,
-                        type = nextReward.type,
-                        value = (int)Math.Floor(nextReward.value * waveClearCount * totalLuck),
-                        weight = nextReward.weight
-                    };
-                    var rewardData = await UserManager.GrantReward(request.Token.User_Id, tempReward, provider);
-                    if (rewardData == null)
-                    {
-                        return new()
+                        var tempReward = new RewardData()
                         {
-                            ErrorCode = ResultConstants.RESULT_ERROR,
-                            ErrorMessage = "Not enough character or equipment slots to receive dungeon rewards."
+                            id = nextReward.id,
+                            output = nextReward.output,
+                            type = nextReward.type,
+                            value = (int)Math.Floor(nextReward.value * waveClearCount * totalLuck),
+                            weight = nextReward.weight
                         };
+                        var rewardData = await UserManager.GrantReward(request.Token.User_Id, tempReward, provider);
+                        if (rewardData == null)
+                        {
+                            return new()
+                            {
+                                ErrorCode = ResultConstants.RESULT_ERROR,
+                                ErrorMessage = "Not enough character or equipment slots to receive dungeon rewards."
+                            };
+                        }
+                        result.AdditionalRewardList.Add(new()
+                        {
+                            RewardId = 0,
+                            ItemType = tempReward.type,
+                            ItemId = 0,
+                            ItemIndex = -1,
+                            RewardItemObjList = rewardData
+                        });
                     }
-                    result.AdditionalRewardList.Add(new()
-                    {
-                        RewardId = 0,
-                        ItemType = tempReward.type,
-                        ItemId = 0,
-                        ItemIndex = -1,
-                        RewardItemObjList = rewardData
-                    });
                 }
-            }
-            if (waveRewards.secondReward != 0 && waveClearCount > 0)
-            {
-                var rewardDetail = CSVManager.Rewards.Where(x => x.id == waveRewards.secondReward).ToList();
-                var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
-                if (nextReward.value != 0)
+                if (waveRewards.secondReward != 0 && waveClearCount > 0)
                 {
-                    var tempReward = new RewardData()
+                    var rewardDetail = CSVManager.Rewards.Where(x => x.id == waveRewards.secondReward).ToList();
+                    var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
+                    if (nextReward.value != 0)
                     {
-                        id = nextReward.id,
-                        output = nextReward.output,
-                        type = nextReward.type,
-                        value = (int)Math.Floor(nextReward.value * waveClearCount * totalLuck),
-                        weight = nextReward.weight
-                    };
-                    var rewardData = await UserManager.GrantReward(request.Token.User_Id, tempReward, provider);
-                    if (rewardData == null)
-                    {
-                        return new()
+                        var tempReward = new RewardData()
                         {
-                            ErrorCode = ResultConstants.RESULT_ERROR,
-                            ErrorMessage = "Not enough character or equipment slots to receive dungeon rewards."
+                            id = nextReward.id,
+                            output = nextReward.output,
+                            type = nextReward.type,
+                            value = (int)Math.Floor(nextReward.value * waveClearCount * totalLuck),
+                            weight = nextReward.weight
                         };
+                        var rewardData = await UserManager.GrantReward(request.Token.User_Id, tempReward, provider);
+                        if (rewardData == null)
+                        {
+                            return new()
+                            {
+                                ErrorCode = ResultConstants.RESULT_ERROR,
+                                ErrorMessage = "Not enough character or equipment slots to receive dungeon rewards."
+                            };
+                        }
+                        result.AdditionalRewardList.Add(new()
+                        {
+                            RewardId = 0,
+                            ItemType = tempReward.type,
+                            ItemId = 0,
+                            ItemIndex = -1,
+                            RewardItemObjList = rewardData
+                        });
                     }
-                    result.AdditionalRewardList.Add(new()
-                    {
-                        RewardId = 0,
-                        ItemType = tempReward.type,
-                        ItemId = 0,
-                        ItemIndex = -1,
-                        RewardItemObjList = rewardData
-                    });
                 }
             }
 
