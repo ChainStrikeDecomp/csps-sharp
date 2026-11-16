@@ -47,6 +47,11 @@ namespace CSPS.Manager
             return results[0];
         }
 
+        public static async Task DeleteEventExtraData(long userID, int eventID, int dataID, string key, AbstractDataProvider provider)
+        {
+            await provider.ExecuteQueryNoResult($"DELETE FROM event_extra_data WHERE user_id = {provider.Parameter} AND event_id = {provider.Parameter} AND tracking_id = {provider.Parameter} AND data_key = {provider.Parameter}", userID, eventID, dataID, key);
+        }
+
         public static async Task SetEventExtraData(long userID, int eventID, int dataID, string key, string value, AbstractDataProvider provider)
         {
             if (await GetEventExtraData(userID, eventID, dataID, key, provider) == null)

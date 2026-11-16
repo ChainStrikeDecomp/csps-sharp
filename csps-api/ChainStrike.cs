@@ -405,6 +405,15 @@ namespace CSPS
                     case RequestType.GetEventSummonClaim:
                         (errorCode, result) = await HandleRequestInternal(new GetEventSummonClaim(), headersJson, bodyJson);
                         break;
+                    case RequestType.GetEventSkillUp:
+                        (errorCode, result) = await HandleRequestInternal(new GetEventSkillUp(), headersJson, bodyJson);
+                        break;
+                    case RequestType.GetEventCraftingRoll:
+                        (errorCode, result) = await HandleRequestInternal(new GetEventCraftingRoll(), headersJson, bodyJson);
+                        break;
+                    case RequestType.GetEventCraftingClaim:
+                        (errorCode, result) = await HandleRequestInternal(new GetEventCraftingClaim(), headersJson, bodyJson);
+                        break;
                     default:
                         result = JsonConvert.SerializeObject(new AbstractResponse<ErrorResponse>()
                         {

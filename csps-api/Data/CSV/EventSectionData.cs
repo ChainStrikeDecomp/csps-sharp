@@ -24,4 +24,6 @@ public enum EventSectionType
     POINT_TRACKER = 5,
     PROGRESS_REWARD_LARGE = 6,
     CHARACTER_SUMMON = 7,
+    CHARACTER_SKILLUP = 8,
+    CRAFT_GEAR = 9,
 }

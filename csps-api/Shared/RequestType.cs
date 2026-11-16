@@ -131,5 +131,8 @@ public enum RequestType
     GetEventQuestProgress,
     GetEventReward,
     GetEventSummon,
-    GetEventSummonClaim
+    GetEventSummonClaim,
+    GetEventSkillUp,
+    GetEventCraftingRoll,
+    GetEventCraftingClaim
 }
