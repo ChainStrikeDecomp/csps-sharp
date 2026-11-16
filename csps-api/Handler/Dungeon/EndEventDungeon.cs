@@ -257,57 +257,60 @@ namespace CSPS.Handler
 
             // event dungeon wave rewards.
             var waveClearCount = Math.Clamp(request.Data.Params.WaveClearCount, 0, 15);
-            var waveRewards = CSVManager.WaveRewards[(stageDetails.waveId, waveClearCount)];
-            if (waveRewards.firstReward != 0)
+            if (waveClearCount > 0)
             {
-                var rewardDetail = CSVManager.Rewards.Where(x => x.id == waveRewards.firstReward).ToList();
-                var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
-                if (nextReward.value != 0)
+                var waveRewards = CSVManager.WaveRewards[(stageDetails.waveId, waveClearCount)];
+                if (waveRewards.firstReward != 0)
                 {
-                    var tempReward = nextReward.WithLuck(totalLuck);
-                    var rewardData = await UserManager.GrantReward(request.Token.User_Id, tempReward, provider);
-                    if (rewardData == null)
+                    var rewardDetail = CSVManager.Rewards.Where(x => x.id == waveRewards.firstReward).ToList();
+                    var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
+                    if (nextReward.value != 0)
                     {
-                        return new()
+                        var tempReward = nextReward.WithLuck(totalLuck);
+                        var rewardData = await UserManager.GrantReward(request.Token.User_Id, tempReward, provider);
+                        if (rewardData == null)
                         {
-                            ErrorCode = ResultConstants.RESULT_ERROR,
-                            ErrorMessage = "Not enough character or equipment slots to receive dungeon rewards."
-                        };
+                            return new()
+                            {
+                                ErrorCode = ResultConstants.RESULT_ERROR,
+                                ErrorMessage = "Not enough character or equipment slots to receive dungeon rewards."
+                            };
+                        }
+                        result.AdditionalRewardList.Add(new()
+                        {
+                            RewardId = 0,
+                            ItemType = nextReward.type,
+                            ItemId = 0,
+                            ItemIndex = -1,
+                            RewardItemObjList = rewardData
+                        });
                     }
-                    result.AdditionalRewardList.Add(new()
-                    {
-                        RewardId = 0,
-                        ItemType = nextReward.type,
-                        ItemId = 0,
-                        ItemIndex = -1,
-                        RewardItemObjList = rewardData
-                    });
                 }
-            }
-            if (waveRewards.secondReward != 0)
-            {
-                var rewardDetail = CSVManager.Rewards.Where(x => x.id == waveRewards.secondReward).ToList();
-                var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
-                if (nextReward.value != 0)
+                if (waveRewards.secondReward != 0)
                 {
-                    var tempReward = nextReward.WithLuck(totalLuck);
-                    var rewardData = await UserManager.GrantReward(request.Token.User_Id, tempReward, provider);
-                    if (rewardData == null)
+                    var rewardDetail = CSVManager.Rewards.Where(x => x.id == waveRewards.secondReward).ToList();
+                    var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
+                    if (nextReward.value != 0)
                     {
-                        return new()
+                        var tempReward = nextReward.WithLuck(totalLuck);
+                        var rewardData = await UserManager.GrantReward(request.Token.User_Id, tempReward, provider);
+                        if (rewardData == null)
                         {
-                            ErrorCode = ResultConstants.RESULT_ERROR,
-                            ErrorMessage = "Not enough character or equipment slots to receive dungeon rewards."
-                        };
+                            return new()
+                            {
+                                ErrorCode = ResultConstants.RESULT_ERROR,
+                                ErrorMessage = "Not enough character or equipment slots to receive dungeon rewards."
+                            };
+                        }
+                        result.AdditionalRewardList.Add(new()
+                        {
+                            RewardId = 0,
+                            ItemType = nextReward.type,
+                            ItemId = 0,
+                            ItemIndex = -1,
+                            RewardItemObjList = rewardData
+                        });
                     }
-                    result.AdditionalRewardList.Add(new()
-                    {
-                        RewardId = 0,
-                        ItemType = nextReward.type,
-                        ItemId = 0,
-                        ItemIndex = -1,
-                        RewardItemObjList = rewardData
-                    });
                 }
             }
 
