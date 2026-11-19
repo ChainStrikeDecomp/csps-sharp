@@ -1,4 +1,4 @@
-﻿using CSPS.Chat;
+using CSPS.Chat;
 using CSPS.Data;
 using CSPS.Data.DBO;
 using CSPS.Data.Game;
@@ -74,8 +74,14 @@ namespace CSPS
             request.Headers.Add("Authorization", $"Bearer {token}");
             request.Content = new StringContent(JsonConvert.SerializeObject(message, ChainStrikeConfigManager.Serializer), Encoding.UTF8, "application/json");
 
-            using var response = client.Send(request);
-            response.EnsureSuccessStatusCode();
+            try 
+            {
+                using var response = client.Send(request);
+                response.EnsureSuccessStatusCode();
+            }
+            catch (Exception)
+            {
+            }
         }
 
         public static async Task<LayoutBuilder> GetBundleLayout()
