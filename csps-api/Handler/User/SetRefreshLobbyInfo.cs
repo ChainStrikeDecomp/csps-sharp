@@ -37,7 +37,7 @@ namespace CSPS.Handler
             var boosterData = await UserManager.GetActiveBoosts(request.Token.User_Id, provider);
 
             var serverEventsList = await ServiceManager.GetHotTimeEvents(provider);
-            var worldBossData = await WorldBossManager.GetAttackInfo(provider);
+            var worldBossData = await WorldBossManager.GetAttackSeason(provider);
 
             // update daily attendance data (for mail count)
             var timestamp = DateTime.UtcNow;
@@ -88,21 +88,7 @@ namespace CSPS.Handler
                 GmsHotTimeEventList = new(),
                 BoosterList = new(),
                 EventGoodsType = (await ItemManager.GetGoodsByUserID(request.Token.User_Id, provider)).EventGoodsType,
-                WorldBossAttackInfo = worldBossData.EndTime == 0 ? null : new()
-                {
-                    Season = worldBossData.Id,
-                    StartTime = worldBossData.StartTime,
-                    EndTime = worldBossData.EndTime,
-                    IconTime = worldBossData.IconTime,
-                    BossId = worldBossData.BossId,
-                    CurrentStep = worldBossData.CurrentStep,
-                    NextStepTime = worldBossData.NextStepTime,
-                    MaxHp = worldBossData.BossHp,
-                    FromDamage = worldBossData.Damage,
-                    LastUserId = worldBossData.LastUserId,
-                    LastUserNickname = string.Empty,
-                    BanInfo = new()
-                }
+                WorldBossAttackInfo = WorldBossAttackSeasonObj.FromInfo(worldBossData)
             };
 
             foreach(var attendance in specialAttendanceData)
@@ -137,8 +123,11 @@ namespace CSPS.Handler
 
             if (response.WorldBossAttackInfo != null)
             {
-                var attackingUser = await UserManager.GetGameUserByUserID(worldBossData.LastUserId, provider);
-                response.WorldBossAttackInfo.LastUserNickname = attackingUser.Nickname;
+                if (response.WorldBossAttackInfo.CurrentStep == GameConstants.WORLD_BOSS_DIE_STEP)
+                {
+                    var attackingUser = await UserManager.GetGameUserByUserID(worldBossData.LastUserId, provider);
+                    response.WorldBossAttackInfo.LastUserNickname = attackingUser.Nickname;
+                }
                 foreach(var banInfo in await WorldBossManager.GetBanList(worldBossData.Id, provider))
                 {
                     response.WorldBossAttackInfo.BanInfo.Add(banInfo.BanId);

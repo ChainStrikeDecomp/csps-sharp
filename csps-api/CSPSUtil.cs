@@ -41,8 +41,10 @@ namespace CSPS
             int daysUntilNextSunday = ((int)DayOfWeek.Sunday - (int)DateTime.UtcNow.DayOfWeek + 7) % 7;
             if (daysUntilNextSunday == 0) daysUntilNextSunday = 7;
 
-            return (DateTime.UtcNow.AddDays(daysUntilNextSunday) - DateTime.UnixEpoch).Ticks;
+            return (GetMidnight().AddDays(daysUntilNextSunday) - DateTime.UnixEpoch).Ticks;
         }
+
+        public static long GetThisWeekTimestamp() => GetNextWeekTimestamp() - (TimeSpan.TicksPerDay * 7);
 
         public static long GetFourthWeekTimestamp()
         {
@@ -162,6 +164,11 @@ namespace CSPS
         public static long ToShortTimestamp(long timestamp)
         {
             return timestamp / TimeSpan.TicksPerSecond;
+        }
+
+        public static long ToLongTimestamp(long timestamp)
+        {
+            return DateTimeOffset.FromUnixTimeSeconds(timestamp).UtcDateTime.Ticks;
         }
 
         public static async Task<CharacterObj> GrantCharacterExperience(int characterID, int experience, bool boosted, AbstractDataProvider provider)

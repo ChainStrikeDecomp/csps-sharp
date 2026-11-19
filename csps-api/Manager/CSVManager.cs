@@ -1442,7 +1442,7 @@ namespace CSPS.Manager
                         {
                             eventID = int.Parse(item[0]),
                             claimID = int.Parse(item[1]),
-                            claimType = (EventClaimType) int.Parse(item[2]),
+                            claimType = (EventClaimType)int.Parse(item[2]),
                             extraData = questList,
                             pointID = int.Parse(item[4]),
                             rewardPoints = int.Parse(item[5]),
@@ -1452,6 +1452,51 @@ namespace CSPS.Manager
                     }
                 }
                 return _eventClaims;
+            }
+        }
+
+        private static List<WorldBossData> _worldBoss = null;
+        public static List<WorldBossData> WorldBoss
+        {
+            get
+            {
+                if (_worldBoss == null)
+                {
+                    _worldBoss = new();
+                    var content = LoadCSV("Bundles/worldboss.txt");
+                    foreach (var item in content)
+                    {
+                        _worldBoss.Add(new()
+                        {
+                            day = int.Parse(item[1]),
+                            bossID = int.Parse(item[4])
+                        });
+                    }
+                }
+                return _worldBoss;
+            }
+        }
+
+        private static List<WorldBossAttackData> _worldBossAttack = null;
+        public static List<WorldBossAttackData> WorldBossAttack
+        {
+            get
+            {
+                if (_worldBossAttack == null)
+                {
+                    _worldBossAttack = new();
+                    var content = LoadCSV("Bundles/worldboss_attack.txt");
+                    foreach (var item in content)
+                    {
+                        _worldBossAttack.Add(new()
+                        {
+                            attackBossID = int.Parse(item[0]),
+                            difficulty = int.Parse(item[1]),
+                            mainBossID = int.Parse(item[2])
+                        });
+                    }
+                }
+                return _worldBossAttack;
             }
         }
 

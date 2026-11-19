@@ -414,6 +414,9 @@ namespace CSPS
                     case RequestType.GetEventCraftingClaim:
                         (errorCode, result) = await HandleRequestInternal(new GetEventCraftingClaim(), headersJson, bodyJson);
                         break;
+                    case RequestType.GetWorldBossAttackMain:
+                        (errorCode, result) = await HandleRequestInternal(new GetWorldBossAttackMain(), headersJson, bodyJson);
+                        break;
                     default:
                         result = JsonConvert.SerializeObject(new AbstractResponse<ErrorResponse>()
                         {
@@ -575,6 +578,7 @@ namespace CSPS
                 await using var transaction = await ChainStrikeConfigManager.Provider.StartTransaction();
                 await CronusManager.CreateNewSeason(transaction);
                 await BattleManager.CreateNewSeason(transaction);
+                await WorldBossManager.UpdateSeason(transaction);
                 await transaction.Commit();
                 await Task.Delay(1000 * 60);
             }

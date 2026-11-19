@@ -116,6 +116,10 @@ namespace CSPS
             await DoSingleUpgrade(_provider, "AddEventQuestsTable", AddEventQuestsTable(_provider));
             await DoSingleUpgrade(_provider, "AddEventTrackingTable", AddEventTrackingTable(_provider));
             await DoSingleUpgrade(_provider, "AddEventExtraDataTable", AddEventExtraDataTable(_provider));
+
+            await DoSingleUpgrade(_provider, "DropWorldBossSeasonTable", DropWorldBossSeasonTable(_provider));
+            await DoSingleUpgrade(_provider, "AddWorldBossMainSeasonTable", AddWorldBossMainSeasonTable(_provider));
+            await DoSingleUpgrade(_provider, "AddWorldBossAttackSeasonTable", AddWorldBossAttackSeasonTable(_provider));
         }
 
         private static async Task DoSingleUpgrade(AbstractDataProvider provider, string upgradeName, List<AbstractDataProvider.DataQuery> queries)
@@ -1259,6 +1263,43 @@ VALUES
                     (user_id INTEGER, event_id INTEGER, tracking_id INTEGER, data_key TEXT, data_value TEXT,
                     {_provider.PrimaryKey("event_extra_data", "user_id", "event_id", "tracking_id", "data_key")},
                     {_provider.ForeignKey("event_extra_data", "user_id", "game_users", "user_id")});
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> DropWorldBossSeasonTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    DROP TABLE world_boss_seasons;
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddWorldBossMainSeasonTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE world_boss_seasons
+                    (id {_provider.AutoIncrement}, start_time BIGINT, end_time BIGINT, current_step INTEGER, next_step_time BIGINT);
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddWorldBossAttackSeasonTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE world_boss_attacks
+                    (id {_provider.AutoIncrement}, start_time BIGINT, end_time BIGINT, icon_time BIGINT, boss_id INTEGER, current_step INTEGER,
+                     next_step_time BIGINT, boss_hp INTEGER, damage INTEGER, last_user_id INTEGER, main_season INTEGER,
+                    {_provider.ForeignKey("world_boss_attacks", "main_season", "world_boss_seasons", "id")});
                 ",
                 args = new object[] { }
             }
