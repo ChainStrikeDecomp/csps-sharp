@@ -19,7 +19,7 @@ namespace CSPS.Handler
             result.SeasonInfo = WorldBossAttackSeasonObj.FromInfo(await WorldBossManager.GetAttackSeason(provider));
             if (result.SeasonInfo != null)
             {
-                if (result.SeasonInfo.CurrentStep == GameConstants.WORLD_BOSS_DIE_STEP)
+                if (result.SeasonInfo.CurrentStep == GameConstants.WORLD_BOSS_AMBUSH_DIE_STEP)
                 {
                     var attackingUser = await UserManager.GetGameUserByUserID(result.SeasonInfo.LastUserId, provider);
                     result.SeasonInfo.LastUserNickname = attackingUser.Nickname;

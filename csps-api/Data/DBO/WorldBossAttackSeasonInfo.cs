@@ -14,7 +14,6 @@ namespace CSPS.Data.DBO
         public int BossHp { get; set; }
         public int Damage { get; set; }
         public int LastUserId { get; set; }
-        public int MainSeason { get; set; }
     }
 
     public class WorldBossBanInfo

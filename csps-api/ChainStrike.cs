@@ -417,6 +417,9 @@ namespace CSPS
                     case RequestType.GetWorldBossAttackMain:
                         (errorCode, result) = await HandleRequestInternal(new GetWorldBossAttackMain(), headersJson, bodyJson);
                         break;
+                    case RequestType.GetWorldBossMain:
+                        (errorCode, result) = await HandleRequestInternal(new GetWorldBossMain(), headersJson, bodyJson);
+                        break;
                     default:
                         result = JsonConvert.SerializeObject(new AbstractResponse<ErrorResponse>()
                         {

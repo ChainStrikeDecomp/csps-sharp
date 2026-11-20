@@ -123,7 +123,7 @@ namespace CSPS.Handler
 
             if (response.WorldBossAttackInfo != null)
             {
-                if (response.WorldBossAttackInfo.CurrentStep == GameConstants.WORLD_BOSS_DIE_STEP)
+                if (response.WorldBossAttackInfo.CurrentStep == GameConstants.WORLD_BOSS_AMBUSH_DIE_STEP)
                 {
                     var attackingUser = await UserManager.GetGameUserByUserID(worldBossData.LastUserId, provider);
                     response.WorldBossAttackInfo.LastUserNickname = attackingUser.Nickname;

@@ -135,5 +135,6 @@ public enum RequestType
     GetEventSkillUp,
     GetEventCraftingRoll,
     GetEventCraftingClaim,
-    GetWorldBossAttackMain
+    GetWorldBossAttackMain,
+    GetWorldBossMain
 }

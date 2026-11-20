@@ -52,7 +52,8 @@ public class GameConstants
 
     public const int WORLD_BOSS_PRE_STEP = 0;
     public const int WORLD_BOSS_ACTIVE_STEP = 1;
-    public const int WORLD_BOSS_DIE_STEP = 2;
-    public const int WORLD_BOSS_POST_STEP = 3;
-    public const int WORLD_BOSS_POST_MAIN_STEP = 2;
+    public const int WORLD_BOSS_POST_STEP = 2;
+
+    public const int WORLD_BOSS_AMBUSH_DIE_STEP = 2;
+    public const int WORLD_BOSS_AMBUSH_POST_STEP = 3;
 }

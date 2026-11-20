@@ -120,6 +120,10 @@ namespace CSPS
             await DoSingleUpgrade(_provider, "DropWorldBossSeasonTable", DropWorldBossSeasonTable(_provider));
             await DoSingleUpgrade(_provider, "AddWorldBossMainSeasonTable", AddWorldBossMainSeasonTable(_provider));
             await DoSingleUpgrade(_provider, "AddWorldBossAttackSeasonTable", AddWorldBossAttackSeasonTable(_provider));
+
+            await DoSingleUpgrade(_provider, "AddWorldBossMainDamageTable", AddWorldBossMainDamageTable(_provider));
+            await DoSingleUpgrade(_provider, "AddWorldBossMainSeasonRankView", AddWorldBossMainSeasonRankView(_provider));
+            await DoSingleUpgrade(_provider, "AddWorldBossMainDamageRankView", AddWorldBossMainDamageRankView(_provider));
         }
 
         private static async Task DoSingleUpgrade(AbstractDataProvider provider, string upgradeName, List<AbstractDataProvider.DataQuery> queries)
@@ -1298,8 +1302,52 @@ VALUES
                 query = $@"
                     CREATE TABLE world_boss_attacks
                     (id {_provider.AutoIncrement}, start_time BIGINT, end_time BIGINT, icon_time BIGINT, boss_id INTEGER, current_step INTEGER,
-                     next_step_time BIGINT, boss_hp INTEGER, damage INTEGER, last_user_id INTEGER, main_season INTEGER,
-                    {_provider.ForeignKey("world_boss_attacks", "main_season", "world_boss_seasons", "id")});
+                     next_step_time BIGINT, boss_hp INTEGER, damage INTEGER, last_user_id INTEGER);
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddWorldBossMainDamageTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE world_boss_damage
+                    (season_id INTEGER, user_id BIGINT, boss_id INTEGER, best_damage BIGINT, total_damage BIGINT,
+                    {_provider.PrimaryKey("world_boss_damage", "season_id", "user_id", "boss_id")},
+                    {_provider.ForeignKey("world_boss_damage", "user_id", "game_users", "user_id")},
+                    {_provider.ForeignKey("world_boss_damage", "season_id", "world_boss_seasons", "id")});
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddWorldBossMainSeasonRankView(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE VIEW world_boss_season_rank AS
+                    SELECT RANK() OVER(PARTITION BY season_id ORDER BY total_damage DESC) AS rank, user_id, season_id, total_damage
+                    FROM (
+                        SELECT user_id, season_id, SUM(total_damage) AS total_damage
+                        FROM world_boss_damage
+                        GROUP BY user_id, season_id
+                    ) world_boss_damage;
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddWorldBossMainDamageRankView(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE VIEW world_boss_damage_rank AS
+                    SELECT RANK() OVER(PARTITION BY season_id, boss_id ORDER BY best_damage DESC) AS rank, user_id, season_id, best_damage
+                    FROM world_boss_damage;
                 ",
                 args = new object[] { }
             }
