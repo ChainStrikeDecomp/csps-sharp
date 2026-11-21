@@ -245,6 +245,16 @@ namespace CSPS.Manager
                 await provider.ExecuteQueryNoResult($"UPDATE goods SET mystery_key = {ItemConstants.MAX_MYSTERY_KEY}, update_time = {provider.Parameter} WHERE user_id = {provider.Parameter}", CSPSUtil.GetTimestamp(), userID);
             }
 
+            if (userGoods.EnergyOfDimension < ItemConstants.MAX_ENERGY_DIMENSION && userGoods.UpdateTime < CSPSUtil.GetMidnightTimestamp())
+            {
+                await provider.ExecuteQueryNoResult($"UPDATE goods SET energy_of_dimension = {ItemConstants.MAX_ENERGY_DIMENSION}, update_time = {provider.Parameter} WHERE user_id = {provider.Parameter}", CSPSUtil.GetTimestamp(), userID);
+            }
+
+            if (userGoods.DimensionEnergyAttack < ItemConstants.MAX_ENERGY_DIMENSION && userGoods.UpdateTime < CSPSUtil.GetMidnightTimestamp())
+            {
+                await provider.ExecuteQueryNoResult($"UPDATE goods SET dimension_energy_attack = {ItemConstants.MAX_ENERGY_DIMENSION}, update_time = {provider.Parameter} WHERE user_id = {provider.Parameter}", CSPSUtil.GetTimestamp(), userID);
+            }
+
             await provider.Commit();
         }
     }

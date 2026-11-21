@@ -92,8 +92,6 @@ namespace CSPS.Handler
                 await DungeonManager.UpdateDungeonLimitEntryCount(request.Token.User_Id, chapterDetails.limitId, provider);
             }
 
-                
-
             // get the best clear stats for this dungeon.
             var clearDetails = await DungeonManager.CreateNewDungeonAttempt(request.Token.User_Id, request.Data.Params.StageId, request.Data.Params.FriendUserId != 0, provider);
             var progressDetails = await DungeonManager.GetStageProgressInfo(clearDetails.DungeonUniqueKey, provider);

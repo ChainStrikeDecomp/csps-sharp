@@ -87,4 +87,5 @@ public class ItemConstants
     public static List<int> CHARACTER_PURCHASE_COST = [2500, 12000, 80, 750, 2500];
 
     public const int MAX_MYSTERY_KEY = 3;
+    public const int MAX_ENERGY_DIMENSION = 3;
 }

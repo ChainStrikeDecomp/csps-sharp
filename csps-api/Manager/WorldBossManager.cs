@@ -77,10 +77,23 @@ namespace CSPS.Manager
             return result[0];
         }
 
-        public static async Task<List<WorldBossDamageRankInfo>> GetBossRecord(long userID, int seasonID, AbstractDataProvider provider)
+        public static async Task<List<WorldBossDamageRankInfo>> GetSeasonBossRecord(long userID, int seasonID, AbstractDataProvider provider)
         {
             var result = await provider.ExecuteQuery<WorldBossDamageRankInfo>($"SELECT * FROM world_boss_season_rank WHERE user_id = {provider.Parameter} AND season_id = {provider.Parameter}", userID, seasonID);
             return result;
+        }
+
+        public static async Task<WorldBossDamageInfo?> GetSeasonBossRecord(long userID, int seasonID, int bossID, AbstractDataProvider provider)
+        {
+            var result = await provider.ExecuteQuery<WorldBossDamageInfo>($"SELECT * FROM world_boss_damage WHERE user_id = {provider.Parameter} AND season_id = {provider.Parameter} AND boss_id = {provider.Parameter}", userID, seasonID, bossID);
+            if (result.Count == 0) return null;
+            return result[0];
+        }
+
+        public static async Task<DBMax> GetBestBossDamage(long userID, int bossID, AbstractDataProvider provider)
+        {
+            var result = await provider.ExecuteQuery<DBMax>($"SELECT MAX(best_damage) FROM world_boss_damage WHERE user_id = {provider.Parameter} AND boss_id = {provider.Parameter}", userID, bossID);
+            return result[0];
         }
     }
 }

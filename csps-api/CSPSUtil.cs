@@ -101,6 +101,14 @@ namespace CSPS
             {
                 goodsName = "mystery_key";
             }
+            else if (itemID == ItemConstants.GOODS_DIMENSION_ENERGY)
+            {
+                goodsName = "energy_of_dimension";
+            }
+            else if (itemID == ItemConstants.GOODS_DIMENSION_ENERGY_ATTACK)
+            {
+                goodsName = "dimension_energy_attack";
+            }
 
             return goodsName;
         }

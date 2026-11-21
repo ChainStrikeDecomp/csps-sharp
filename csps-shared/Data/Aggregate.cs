@@ -21,3 +21,8 @@ public class DBAverage
 {
     public float Average { get; set; }
 }
+
+public class DBMax
+{
+    public long Max { get; set; }
+}
