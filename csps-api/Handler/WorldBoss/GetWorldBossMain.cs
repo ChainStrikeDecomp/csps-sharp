@@ -24,7 +24,7 @@ namespace CSPS.Handler
             }
 
             var seasonRecord = await WorldBossManager.GetSeasonRecord(request.Token.User_Id, season.ID, provider);
-            var bossRecord = await WorldBossManager.GetSeasonBossRecord(request.Token.User_Id, season.ID, provider);
+            var bossRecord = await WorldBossManager.GetSeasonBossRank(request.Token.User_Id, season.ID, provider);
 
             if (seasonRecord == null) seasonRecord = new();
 

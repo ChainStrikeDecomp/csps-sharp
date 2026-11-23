@@ -426,6 +426,21 @@ namespace CSPS
                     case RequestType.EndWorldBoss:
                         (errorCode, result) = await HandleRequestInternal(new EndWorldBoss(), headersJson, bodyJson);
                         break;
+                    case RequestType.TurnWorldBoss:
+                        (errorCode, result) = await HandleRequestInternal(new TurnWorldBoss(), headersJson, bodyJson);
+                        break;
+                    case RequestType.GetWorldBossBossRanking:
+                        (errorCode, result) = await HandleRequestInternal(new GetWorldBossBossRanking(), headersJson, bodyJson);
+                        break;
+                    case RequestType.GetWorldBossCommunityRanking:
+                        (errorCode, result) = await HandleRequestInternal(new GetWorldBossCommunityRanking(), headersJson, bodyJson);
+                        break;
+                    case RequestType.GetWorldBossTotalRanking:
+                        (errorCode, result) = await HandleRequestInternal(new GetWorldBossTotalRanking(), headersJson, bodyJson);
+                        break;
+                    case RequestType.GetWorldBossUserRecord:
+                        (errorCode, result) = await HandleRequestInternal(new GetWorldBossUserRecord(), headersJson, bodyJson);
+                        break;
                     default:
                         result = JsonConvert.SerializeObject(new AbstractResponse<ErrorResponse>()
                         {

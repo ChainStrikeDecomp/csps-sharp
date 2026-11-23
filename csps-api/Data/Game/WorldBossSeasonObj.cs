@@ -17,6 +17,7 @@ public class WorldBossSeasonObj
     {
         var openDay = (int)Math.Ceiling((CSPSUtil.GetShortTimestamp() - season.StartTime) / (double)TimeSpan.SecondsPerDay);
         var activeBosses = CSVManager.WorldBoss.Where(x => x.day == openDay).Select(x => x.bossID).ToList();
+
         return new()
         {
             Season = season.ID,

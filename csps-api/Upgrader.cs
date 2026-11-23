@@ -124,6 +124,9 @@ namespace CSPS
             await DoSingleUpgrade(_provider, "AddWorldBossMainDamageTable", AddWorldBossMainDamageTable(_provider));
             await DoSingleUpgrade(_provider, "AddWorldBossMainSeasonRankView", AddWorldBossMainSeasonRankView(_provider));
             await DoSingleUpgrade(_provider, "AddWorldBossMainDamageRankView", AddWorldBossMainDamageRankView(_provider));
+
+            await DoSingleUpgrade(_provider, "AddWorldBossCharStatsTable", AddWorldBossCharStatsTable(_provider));
+            await DoSingleUpgrade(_provider, "AddWorldBossCharStatsView", AddWorldBossCharStatsView(_provider));
         }
 
         private static async Task DoSingleUpgrade(AbstractDataProvider provider, string upgradeName, List<AbstractDataProvider.DataQuery> queries)
@@ -1346,8 +1349,37 @@ VALUES
             {
                 query = $@"
                     CREATE VIEW world_boss_damage_rank AS
-                    SELECT RANK() OVER(PARTITION BY season_id, boss_id ORDER BY best_damage DESC) AS rank, user_id, season_id, best_damage
+                    SELECT RANK() OVER(PARTITION BY season_id, boss_id ORDER BY best_damage DESC) AS rank, user_id, season_id, boss_id, best_damage
                     FROM world_boss_damage;
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddWorldBossCharStatsTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE world_boss_char_stats
+                    (season_id INTEGER, user_id BIGINT, boss_id INTEGER, dungeon_key TEXT, char_id INTEGER, level INTEGER, damage INTEGER, assist INTEGER, heal INTEGER, costume INTEGER,
+                    {_provider.PrimaryKey("world_boss_char_stats", "season_id", "user_id", "boss_id", "dungeon_key", "char_id")},
+                    {_provider.ForeignKey("world_boss_char_stats", "user_id", "game_users", "user_id")},
+                    {_provider.ForeignKey("world_boss_char_stats", "season_id", "world_boss_seasons", "id")});
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddWorldBossCharStatsView(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE VIEW world_boss_char_stat_agg AS
+                    SELECT SUM(damage) AS damage, user_id, season_id, boss_id, dungeon_key
+                    FROM world_boss_char_stats
+                    GROUP BY user_id, season_id, boss_id, dungeon_key;
                 ",
                 args = new object[] { }
             }

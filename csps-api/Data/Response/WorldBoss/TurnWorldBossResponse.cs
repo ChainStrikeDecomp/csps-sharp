@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace CSPS.Data.Response
 {
-    public class EndWorldBossResponse : GenericResponseParams
+    public class TurnWorldBossResponse : GenericResponseParams
     {
     }
 }

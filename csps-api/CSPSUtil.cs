@@ -109,6 +109,10 @@ namespace CSPS
             {
                 goodsName = "dimension_energy_attack";
             }
+            else if (itemID == ItemConstants.GOODS_MOON_PIECE)
+            {
+                goodsName = "piece_of_star";
+            }
 
             return goodsName;
         }

@@ -138,5 +138,10 @@ public enum RequestType
     GetWorldBossAttackMain,
     GetWorldBossMain,
     StartWorldBoss,
-    EndWorldBoss
+    EndWorldBoss,
+    TurnWorldBoss,
+    GetWorldBossBossRanking,
+    GetWorldBossCommunityRanking,
+    GetWorldBossTotalRanking,
+    GetWorldBossUserRecord
 }

@@ -1,4 +1,5 @@
 ﻿using CSPS.Data.DBO;
+using CSPS.Data.Game;
 using CSPS.Shared;
 
 namespace CSPS.Manager
@@ -77,9 +78,54 @@ namespace CSPS.Manager
             return result[0];
         }
 
-        public static async Task<List<WorldBossDamageRankInfo>> GetSeasonBossRecord(long userID, int seasonID, AbstractDataProvider provider)
+        public static async Task<List<WorldBossSeasonRankUserInfo>> GetFriendRankLeaderboard(long userID, int seasonID, AbstractDataProvider provider)
         {
-            var result = await provider.ExecuteQuery<WorldBossDamageRankInfo>($"SELECT * FROM world_boss_season_rank WHERE user_id = {provider.Parameter} AND season_id = {provider.Parameter}", userID, seasonID);
+            var result = await provider.ExecuteQuery<WorldBossSeasonRankUserInfo>($@"
+            SELECT world_boss_season_rank.season_id, world_boss_season_rank.user_id, world_boss_season_rank.rank, world_boss_season_rank.total_damage AS best_season_damage,
+            game_users.nickname, guilds.guild_name
+            FROM world_boss_season_rank 
+            INNER JOIN game_users ON game_users.user_id = world_boss_season_rank.user_id
+            INNER JOIN friend_requests ON (game_users.user_id = friend_requests.sender_id OR game_users.user_id = friend_requests.receiver_id)
+            LEFT JOIN guild_users ON game_users.user_id = guild_users.user_id
+            LEFT JOIN guilds ON guild_users.guild_uid = guilds.guild_uid
+            WHERE season_id = {provider.Parameter} 
+            AND friend_requests.is_accepted = true
+            ORDER BY rank DESC LIMIT 100", seasonID);
+            return result;
+        }
+
+        public static async Task<List<WorldBossSeasonRankUserInfo>> GetSeasonRankLeaderboard(int seasonID, AbstractDataProvider provider)
+        {
+            var result = await provider.ExecuteQuery<WorldBossSeasonRankUserInfo>($@"
+            SELECT world_boss_season_rank.season_id, world_boss_season_rank.user_id, world_boss_season_rank.rank, world_boss_season_rank.total_damage AS best_season_damage,
+            game_users.nickname, guilds.guild_name
+            FROM world_boss_season_rank 
+            INNER JOIN game_users ON game_users.user_id = world_boss_season_rank.user_id
+            LEFT JOIN guild_users ON game_users.user_id = guild_users.user_id
+            LEFT JOIN guilds ON guild_users.guild_uid = guilds.guild_uid
+            WHERE season_id = {provider.Parameter} 
+            ORDER BY rank DESC LIMIT 100", seasonID);
+            return result;
+        }
+
+        public static async Task<List<WorldBossDamageRankInfo>> GetSeasonBossRank(long userID, int seasonID, AbstractDataProvider provider)
+        {
+            var result = await provider.ExecuteQuery<WorldBossDamageRankInfo>($"SELECT * FROM world_boss_damage_rank WHERE user_id = {provider.Parameter} AND season_id = {provider.Parameter}", userID, seasonID);
+            return result;
+        }
+
+        public static async Task<List<WorldBossDamageRankUserInfo>> GetSeasonBossRankLeaderboard(int seasonID, int bossID, AbstractDataProvider provider)
+        {
+            var result = await provider.ExecuteQuery<WorldBossDamageRankUserInfo>($@"
+            SELECT world_boss_damage_rank.boss_id, world_boss_damage_rank.season_id, world_boss_damage_rank.user_id, world_boss_damage_rank.rank, world_boss_damage_rank.best_damage,
+            game_users.nickname, guilds.guild_name
+            FROM world_boss_damage_rank 
+            INNER JOIN game_users ON game_users.user_id = world_boss_damage_rank.user_id
+            LEFT JOIN guild_users ON game_users.user_id = guild_users.user_id
+            LEFT JOIN guilds ON guild_users.guild_uid = guilds.guild_uid
+            WHERE boss_id = {provider.Parameter} 
+            AND season_id = {provider.Parameter} 
+            ORDER BY rank DESC LIMIT 100", bossID, seasonID);
             return result;
         }
 
@@ -90,10 +136,119 @@ namespace CSPS.Manager
             return result[0];
         }
 
+        public static async Task<WorldBossDamageRankInfo?> GetSeasonBossRank(long userID, int seasonID, int bossID, AbstractDataProvider provider)
+        {
+            var result = await provider.ExecuteQuery<WorldBossDamageRankInfo>($"SELECT * FROM world_boss_damage_rank WHERE user_id = {provider.Parameter} AND season_id = {provider.Parameter} AND boss_id = {provider.Parameter}", userID, seasonID, bossID);
+            if (result.Count == 0) return null;
+            return result[0];
+        }
+
+        public static async Task<WorldBossDamageRankInfo?> GetBestSeasonBossRank(long userID, int bossID, AbstractDataProvider provider)
+        {
+            var result = await provider.ExecuteQuery<WorldBossDamageRankInfo>($@"
+                SELECT * FROM world_boss_damage_rank 
+                WHERE user_id = {provider.Parameter} AND boss_id = {provider.Parameter}
+                AND best_damage = (
+                    SELECT MAX(best_damage) FROM world_boss_damage_rank
+                    WHERE user_id = {provider.Parameter} AND boss_id = {provider.Parameter}
+                )", userID, bossID, userID, bossID);
+            if (result.Count == 0) return null;
+            return result[0];
+        }
+
         public static async Task<DBMax> GetBestBossDamage(long userID, int bossID, AbstractDataProvider provider)
         {
             var result = await provider.ExecuteQuery<DBMax>($"SELECT MAX(best_damage) FROM world_boss_damage WHERE user_id = {provider.Parameter} AND boss_id = {provider.Parameter}", userID, bossID);
             return result[0];
+        }
+
+        public static async Task UpdateCharacterStats(long userID, int seasonID, int bossID, string dungeonKey, WorldBossDeckObj character, AbstractDataProvider provider)
+        {
+            if (await GetCharacterStats(userID, seasonID, bossID, dungeonKey, character.CharID, provider) == null)
+            {
+                await provider.Insert("world_boss_char_stats", new WorldBossCharacterStatInfo()
+                {
+                    UserID = userID,
+                    SeasonID = seasonID,
+                    BossID = bossID,
+                    DungeonKey = dungeonKey,
+                    CharID = character.CharID,
+                    Damage = character.ToDamage,
+                    Assist = character.Assist,
+                    Heal = character.Heal,
+                    Costume = character.CostumeID,
+                    Level = character.Level
+                });
+            }
+            else
+            {
+                await provider.ExecuteQueryNoResult($@"
+                UPDATE world_boss_char_stats
+                SET damage = {provider.Parameter}, assist = {provider.Parameter}, heal = {provider.Parameter}, costume = {provider.Parameter}, level = {provider.Parameter}
+                WHERE user_id = {provider.Parameter} AND season_id = {provider.Parameter} AND boss_id = {provider.Parameter} AND dungeon_key = {provider.Parameter} AND char_id = {provider.Parameter}
+                ", character.ToDamage, character.Assist, character.Heal, character.CostumeID, character.Level, userID, seasonID, bossID, dungeonKey, character.CharID);
+            }
+        }
+
+        public static async Task<WorldBossCharacterStatInfo?> GetCharacterStats(long userID, int seasonID, int bossID, string dungeonKey, int charID, AbstractDataProvider provider)
+        {
+            var result = await provider.ExecuteQuery<WorldBossCharacterStatInfo>($"SELECT * FROM world_boss_char_stats WHERE user_id = {provider.Parameter} AND season_id = {provider.Parameter} AND boss_id = {provider.Parameter} AND dungeon_key = {provider.Parameter} AND char_id = {provider.Parameter}", userID, seasonID, bossID, dungeonKey, charID);
+            if (result.Count == 0) return null;
+            return result[0];
+        }
+
+        public static async Task<List<WorldBossCharacterStatAggregate>> GetCharacterStats(long userID, int seasonID, int bossID, AbstractDataProvider provider)
+        {
+            return await provider.ExecuteQuery<WorldBossCharacterStatAggregate>($@"
+            SELECT *
+            FROM world_boss_char_stats
+            WHERE user_id = {provider.Parameter} AND season_id = {provider.Parameter} AND boss_id = {provider.Parameter}
+            AND dungeon_key = (
+                SELECT dungeon_key
+                FROM world_boss_char_stat_agg
+                WHERE user_id = {provider.Parameter} AND season_id = {provider.Parameter} AND boss_id = {provider.Parameter}
+                ORDER BY damage DESC
+                LIMIT 1
+            )", userID, seasonID, bossID, userID, seasonID, bossID);
+        }
+
+        public static async Task<List<WorldBossCharacterStatAggregate>> GetBestCharacterStats(long userID, int bossID, AbstractDataProvider provider)
+        {
+            return await provider.ExecuteQuery<WorldBossCharacterStatAggregate>($@"
+            SELECT *
+            FROM world_boss_char_stats
+            WHERE user_id = {provider.Parameter} AND boss_id = {provider.Parameter}
+            AND dungeon_key = (
+                SELECT dungeon_key
+                FROM world_boss_char_stat_agg
+                WHERE user_id = {provider.Parameter} AND boss_id = {provider.Parameter}
+                ORDER BY damage DESC
+                LIMIT 1
+            )", userID, bossID, userID, bossID);
+        }
+
+        public static async Task<WorldBossDamageInfo> AddSeasonBossDamage(long userID, int seasonID, int bossID, long damage, AbstractDataProvider provider)
+        {
+            var existingDamage = await GetSeasonBossRecord(userID, seasonID, bossID, provider);
+            if (existingDamage == null)
+            {
+                existingDamage = await provider.Insert("world_boss_damage", new WorldBossDamageInfo()
+                {
+                    UserID = userID,
+                    SeasonID = seasonID,
+                    BossID = bossID,
+                    BestDamage = 0,
+                    TotalDamage = 0
+                });
+            }
+
+            var bestDamage = Math.Max(existingDamage.BestDamage, damage);
+            var totalDamage = existingDamage.TotalDamage + damage;
+            await provider.ExecuteQueryNoResult($"UPDATE world_boss_damage SET best_damage = {provider.Parameter}, total_damage = {provider.Parameter} WHERE season_id = {provider.Parameter} AND user_id = {provider.Parameter} AND boss_id = {provider.Parameter}", bestDamage, totalDamage, seasonID, userID, bossID);
+
+            existingDamage.BestDamage = bestDamage;
+            existingDamage.TotalDamage = totalDamage;
+            return existingDamage;
         }
     }
 }

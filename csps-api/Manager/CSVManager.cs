@@ -1500,6 +1500,32 @@ namespace CSPS.Manager
             }
         }
 
+        private static List<WorldBossGradeData> _worldBossGrades = null;
+        public static List<WorldBossGradeData> WorldBossGrades
+        {
+            get
+            {
+                if (_worldBossGrades == null)
+                {
+                    _worldBossGrades = new();
+                    var content = LoadCSV("Bundles/worldboss_grade.txt");
+                    foreach (var item in content)
+                    {
+                        _worldBossGrades.Add(new()
+                        {
+                            grade = int.Parse(item[0]),
+                            score = int.Parse(item[2]),
+                            seasonScore = int.Parse(item[3]),
+                            firstReward = int.Parse(item[4]),
+                            bossReward = int.Parse(item[5]),
+                            seasonReward = int.Parse(item[6])
+                        });
+                    }
+                }
+                return _worldBossGrades;
+            }
+        }
+
         private static List<List<string>> LoadCSV(string filename)
         {
             var result = new List<List<string>>();
