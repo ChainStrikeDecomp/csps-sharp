@@ -127,6 +127,9 @@ namespace CSPS
 
             await DoSingleUpgrade(_provider, "AddWorldBossCharStatsTable", AddWorldBossCharStatsTable(_provider));
             await DoSingleUpgrade(_provider, "AddWorldBossCharStatsView", AddWorldBossCharStatsView(_provider));
+
+            await DoSingleUpgrade(_provider, "AddWorldBossRewardsTable", AddWorldBossRewardsTable(_provider));
+            await DoSingleUpgrade(_provider, "AddPvPBattleRewardsTable", AddPvPBattleRewardsTable(_provider));
         }
 
         private static async Task DoSingleUpgrade(AbstractDataProvider provider, string upgradeName, List<AbstractDataProvider.DataQuery> queries)
@@ -1380,6 +1383,36 @@ VALUES
                     SELECT SUM(damage) AS damage, user_id, season_id, boss_id, dungeon_key
                     FROM world_boss_char_stats
                     GROUP BY user_id, season_id, boss_id, dungeon_key;
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddWorldBossRewardsTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE world_boss_rewards
+                    (season_id INTEGER, user_id BIGINT, reward_type INTEGER, calculate_damage BIGINT, calculate_rank INTEGER, reward_state BOOLEAN,
+                    {_provider.PrimaryKey("world_boss_rewards", "season_id", "user_id", "reward_type")},
+                    {_provider.ForeignKey("world_boss_rewards", "user_id", "game_users", "user_id")},
+                    {_provider.ForeignKey("world_boss_rewards", "season_id", "world_boss_seasons", "id")});
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddPvPBattleRewardsTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE pvp_battle_rewards
+                    (season_id INTEGER, user_id BIGINT, calculate_score INTEGER, calculate_rank INTEGER, reward_state BOOLEAN,
+                    {_provider.PrimaryKey("pvp_battle_rewards", "season_id", "user_id")},
+                    {_provider.ForeignKey("pvp_battle_rewards", "user_id", "game_users", "user_id")},
+                    {_provider.ForeignKey("pvp_battle_rewards", "season_id", "battle_seasons", "idx")});
                 ",
                 args = new object[] { }
             }

@@ -80,3 +80,10 @@ public enum WorldBossMainStep
     OPEN_ALLBOSS,
     CLOSED
 }
+
+public enum WorldBossRewardState
+{
+    SEASON = 0,
+    PENDING = 1,
+    RECEIVED = 2
+}

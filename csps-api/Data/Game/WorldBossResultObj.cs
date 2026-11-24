@@ -10,6 +10,7 @@ public class WorldBossResultObj
     public List<RewardItem> TotalReward { get; set; }
     public WorldBossSeasonResultObj SeasonReward { get; set; }
     public WorldBossSeasonResultRankObj SeasonRank { get; set; }
+    public List<WorldBossSeasonResultBossRankObj> BossRankList { get; set; }
 }
 
 public class WorldBossSeasonResultObj
@@ -24,7 +25,6 @@ public class WorldBossSeasonResultRankObj
     public long UserID { get; set; }
     public long SeasonDamage { get; set; }
     public int Rank { get; set; }
-    public List<WorldBossSeasonResultBossRankObj> BossRankList { get; set; }
 }
 
 public class WorldBossSeasonResultBossRankObj

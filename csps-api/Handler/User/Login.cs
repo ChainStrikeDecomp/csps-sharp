@@ -105,6 +105,8 @@ namespace CSPS.Handler
             var battleSeason = (await BattleManager.GetActiveBattleSeasons(provider)).First(x => x.ID == 2);
             await BattleManager.EnsurePlayerBattleData(gameUser.UserID, battleSeason.Idx, provider);
 
+            // grant pending battle rewards.
+
             return new()
             {
                 ErrorCode = (int)ESERVER_ERROR_CUSTOM_MESSAGE.RESULT_OK,

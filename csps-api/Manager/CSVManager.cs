@@ -1526,6 +1526,56 @@ namespace CSPS.Manager
             }
         }
 
+        private static List<WorldBossRankData> _worldBossRanks = null;
+        public static List<WorldBossRankData> WorldBossRanks
+        {
+            get
+            {
+                if (_worldBossRanks == null)
+                {
+                    _worldBossRanks = new();
+                    var content = LoadCSV("Bundles/worldboss_rank.txt");
+                    foreach (var item in content)
+                    {
+                        _worldBossRanks.Add(new()
+                        {
+                            grade = int.Parse(item[0]),
+                            minRank = int.Parse(item[1]),
+                            maxRank = int.Parse(item[2]),
+                            bossReward = new() { int.Parse(item[5]), int.Parse(item[7]) },
+                            seasonReward = new() { int.Parse(item[6]), int.Parse(item[8]) },
+                        });
+                    }
+                }
+                return _worldBossRanks;
+            }
+        }
+
+        private static List<PvPRewardData> _pvpRewards = null;
+        public static List<PvPRewardData> PvPRewards
+        {
+            get
+            {
+                if (_pvpRewards == null)
+                {
+                    _pvpRewards = new();
+                    var content = LoadCSV("Bundles/pvp_reward.txt");
+                    foreach (var item in content)
+                    {
+                        _pvpRewards.Add(new()
+                        {
+                            type = int.Parse(item[0]),
+                            grade = int.Parse(item[1]),
+                            minRank = int.Parse(item[2]),
+                            maxRank = int.Parse(item[3]),
+                            rewards = new() { int.Parse(item[4]), int.Parse(item[5]) }
+                        });
+                    }
+                }
+                return _pvpRewards;
+            }
+        }
+
         private static List<List<string>> LoadCSV(string filename)
         {
             var result = new List<List<string>>();

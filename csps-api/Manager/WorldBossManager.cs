@@ -22,7 +22,6 @@ namespace CSPS.Manager
                 }, new[] { "id" });
             }
 
-            // TODO: we need to update user worldboss data to set reward availability
             var timestamp = CSPSUtil.GetShortTimestamp();
             if (mainSeason != null && mainSeason.NextStepTime < timestamp)
             {
@@ -77,6 +76,18 @@ namespace CSPS.Manager
                 {
                     var nextStepTime = mainSeason.EndTime;
                     await provider.ExecuteQueryNoResult($"UPDATE world_boss_seasons SET current_step = {(int)WorldBossMainStep.CLOSED}, next_step_time = {provider.Parameter} WHERE id = {provider.Parameter}", nextStepTime, mainSeason.ID);
+
+                    // insert reward tracking rows for each user
+                    await provider.ExecuteQueryNoResult($@"
+                    INSERT INTO world_boss_rewards (season_id, user_id, reward_type, calculate_damage, calculate_rank, reward_state)
+                    SELECT season_id, user_id, boss_id AS reward_type, best_damage AS calculate_damage, rank AS calculate_rank, 0 AS reward_state
+                    FROM world_boss_damage_rank
+                    WHERE season_id = {provider.Parameter}", mainSeason.ID);
+                    await provider.ExecuteQueryNoResult($@"
+                    INSERT INTO world_boss_rewards (season_id, user_id, reward_type, calculate_damage, calculate_rank, reward_state)
+                    SELECT season_id, user_id, 0 AS reward_type, total_damage AS calculate_damage, rank AS calculate_rank, 0 AS reward_state
+                    FROM world_boss_season_rank
+                    WHERE season_id = {provider.Parameter}", mainSeason.ID);
                 }
             }
         }
@@ -299,6 +310,16 @@ namespace CSPS.Manager
             AND rank <= {provider.Parameter}
             ORDER BY rank DESC LIMIT 10", seasonID, bossID, minRank, maxRank);
             return result;
+        }
+
+        public static async Task<List<WorldBossRewardInfo>> GetSeasonRewards(long userID, AbstractDataProvider provider)
+        {
+            return await provider.ExecuteQuery<WorldBossRewardInfo>($"SELECT * FROM world_boss_rewards WHERE user_id = {provider.Parameter} AND reward_state = false", userID);
+        }
+
+        public static async Task CompleteSeasonRewards(long userID, AbstractDataProvider provider)
+        {
+            await provider.ExecuteQueryNoResult($"UPDATE world_boss_rewards SET reward_state = true WHERE user_id = {provider.Parameter}", userID);
         }
     }
 }
