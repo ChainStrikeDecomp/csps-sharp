@@ -26,7 +26,7 @@ namespace CSPS.Handler
             result.MyInfo = new()
             {
                 BestSeasonDamage = seasonRanking?.TotalDamage ?? 0,
-                Rank = seasonRanking?.Rank ?? 9999
+                Rank = seasonRanking?.Rank ?? 0
             };
 
             var userSeasonRanking = await WorldBossManager.GetSeasonRankLeaderboard(season.ID, provider);

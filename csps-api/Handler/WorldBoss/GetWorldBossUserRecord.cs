@@ -27,26 +27,56 @@ namespace CSPS.Handler
             result.BestSeason = new();
 
             var seasonRanking = await WorldBossManager.GetSeasonBossRank(request.Token.User_Id, season.ID, request.Data.Params.BossID, provider);
-            result.CurrentSeason.Add(new()
+            if (seasonRanking != null)
             {
-                Season = season.ID,
-                BossID = request.Data.Params.BossID,
-                BestDamage = seasonRanking?.BestDamage ?? 0,
-                Rank = seasonRanking?.Rank ?? 9999,
-                DeltaRank = 0,
-                CharList = WorldBossCharStatsObj.FromInfo(await WorldBossManager.GetCharacterStats(request.Token.User_Id, season.ID, request.Data.Params.BossID, provider))
-            });
-
-            var bestSeason = await WorldBossManager.GetSeasonBossRank(request.Token.User_Id, season.ID, request.Data.Params.BossID, provider);
-            result.BestSeason.Add(new()
+                result.CurrentSeason.Add(new()
+                {
+                    Season = season.ID,
+                    BossID = request.Data.Params.BossID,
+                    BestDamage = seasonRanking.BestDamage,
+                    Rank = seasonRanking.Rank,
+                    DeltaRank = 0,
+                    CharList = WorldBossCharStatsObj.FromInfo(await WorldBossManager.GetCharacterStats(request.Token.User_Id, season.ID, request.Data.Params.BossID, provider))
+                });
+            }
+            else
             {
-                Season = bestSeason?.SeasonID ?? 0,
-                BossID = request.Data.Params.BossID,
-                BestDamage = bestSeason?.BestDamage ?? 0,
-                Rank = bestSeason?.Rank ?? 9999,
-                DeltaRank = 0,
-                CharList = WorldBossCharStatsObj.FromInfo(await WorldBossManager.GetBestCharacterStats(request.Token.User_Id, request.Data.Params.BossID, provider))
-            });
+                result.CurrentSeason.Add(new()
+                {
+                    Season = 0,
+                    BossID = 0,
+                    BestDamage = 0,
+                    Rank = 0,
+                    DeltaRank = 0,
+                    CharList = new()
+                });
+            }
+            
+            var bestSeason = await WorldBossManager.GetBestSeasonBossRank(request.Token.User_Id, request.Data.Params.BossID, provider);
+            if (bestSeason != null)
+            {
+                result.BestSeason.Add(new()
+                {
+                    Season = bestSeason.SeasonID,
+                    BossID = request.Data.Params.BossID,
+                    BestDamage = bestSeason.BestDamage,
+                    Rank = bestSeason.Rank,
+                    DeltaRank = 0,
+                    CharList = WorldBossCharStatsObj.FromInfo(await WorldBossManager.GetBestCharacterStats(request.Token.User_Id, request.Data.Params.BossID, provider))
+                });
+            }
+            else
+            {
+                result.BestSeason.Add(new()
+                {
+                    Season = 0,
+                    BossID = 0,
+                    BestDamage = 0,
+                    Rank = 0,
+                    DeltaRank = 0,
+                    CharList = new()
+                });
+            }
 
             return new()
             {

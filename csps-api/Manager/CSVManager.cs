@@ -1516,7 +1516,7 @@ namespace CSPS.Manager
                             grade = int.Parse(item[0]),
                             score = int.Parse(item[2]),
                             seasonScore = int.Parse(item[3]),
-                            firstReward = int.Parse(item[4]),
+                            participationReward = int.Parse(item[4]),
                             bossReward = int.Parse(item[5]),
                             seasonReward = int.Parse(item[6])
                         });

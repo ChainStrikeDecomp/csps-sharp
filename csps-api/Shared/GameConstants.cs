@@ -50,10 +50,33 @@ public class GameConstants
 
     public const int EVENT_GOODS_REWARD_ID = 10091001;
 
-    public const int WORLD_BOSS_PRE_STEP = 0;
-    public const int WORLD_BOSS_ACTIVE_STEP = 1;
-    public const int WORLD_BOSS_POST_STEP = 2;
+    // map our internal tracking statuses to CS statuses
+    public static Dictionary<WorldBossMainStep, int> WORLD_BOSS_MAIN_STEPS = new()
+    {
+        { WorldBossMainStep.PREPARE, 0 },
+        { WorldBossMainStep.OPEN_BOSS1, 1 },
+        { WorldBossMainStep.CLOSE_BOSS1, 1 },
+        { WorldBossMainStep.OPEN_BOSS2, 1 },
+        { WorldBossMainStep.CLOSE_BOSS2, 1 },
+        { WorldBossMainStep.OPEN_BOSS3, 1 },
+        { WorldBossMainStep.CLOSE_BOSS3, 1 },
+        { WorldBossMainStep.OPEN_ALLBOSS, 1 },
+        { WorldBossMainStep.CLOSED, 2 },
+    };
 
     public const int WORLD_BOSS_AMBUSH_DIE_STEP = 2;
     public const int WORLD_BOSS_AMBUSH_POST_STEP = 3;
+}
+
+public enum WorldBossMainStep
+{
+    PREPARE = 0,
+    OPEN_BOSS1,
+    CLOSE_BOSS1,
+    OPEN_BOSS2,
+    CLOSE_BOSS2,
+    OPEN_BOSS3,
+    CLOSE_BOSS3,
+    OPEN_ALLBOSS,
+    CLOSED
 }

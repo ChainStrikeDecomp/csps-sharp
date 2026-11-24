@@ -50,24 +50,15 @@ namespace CSPS.Handler
 
             // apply damage to the seasonal damage total
             var bossDamage = await WorldBossManager.AddSeasonBossDamage(request.Token.User_Id, season.ID, bossID, request.Data.Params.Damage, provider);
-
             var seasonStats = await WorldBossManager.GetSeasonBossRank(request.Token.User_Id, season.ID, bossID, provider);
 
             var result = new EndWorldBossResponse()
             {
                 DungeonEnterLimitLogObj = null,
                 RewardItemList = new(),
-                DamageRank = new()
-                {
-                    new()
-                    {
-                        Damage = bossDamage.BestDamage,
-                        Rank = seasonStats?.Rank ?? 9999,
-                        Nickname = ""
-                    }
-                },
+                DamageRank = await WorldBossManager.GetNearbyRank(season.ID, bossID, seasonStats?.Rank ?? 0 - 5, seasonStats?.Rank ?? 0 + 5, provider),
                 OpenDay = openDay,
-                SeasonDamage = bossDamage.TotalDamage
+                SeasonDamage = bossDamage.BestDamage
             };
 
             var playerDetails = await UserManager.GetGameUserByUserID(request.Token.User_Id, provider);
@@ -91,33 +82,12 @@ namespace CSPS.Handler
             var totalLuck = await CSPSUtil.GetLuckBonus(request.Token.User_Id, provider);
 
             // determine grade
-            var bossGrade = CSVManager.WorldBossGrades.Where(x => x.score < bossDamage.TotalDamage).OrderByDescending(x => x.score).First();
+            var bossGrade = CSVManager.WorldBossGrades.Where(x => x.score < request.Data.Params.Damage).OrderByDescending(x => x.score).First();
             // first clear reward
-            if (previousDamage == null || previousDamage.TotalDamage < bossGrade.score)
-            {
-                // grant first clear bonus
-                var rewardDetail = CSVManager.Rewards.Where(x => x.id == bossGrade.firstReward).ToList();
-                var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
-                if (nextReward.value != 0)
-                {
-                    var tempReward = nextReward.WithLuck(totalLuck);
-                    var rewardData = await UserManager.GrantReward(request.Token.User_Id, tempReward, provider);
-                    if (rewardData != null)
-                        result.RewardItemList.Add(new()
-                        {
-                            RewardId = 0,
-                            ItemType = ItemConstants.GOODS_ELYON,
-                            ItemId = 0,
-                            ItemIndex = -1,
-                            RewardItemObjList = rewardData
-                        });
-                }
-            }
-
-            // participation reward
             if (bossGrade != null)
             {
-                var rewardDetail = CSVManager.Rewards.Where(x => x.id == bossGrade.bossReward).ToList();
+                // grant first clear bonus
+                var rewardDetail = CSVManager.Rewards.Where(x => x.id == bossGrade.participationReward).ToList();
                 var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
                 if (nextReward.value != 0)
                 {
@@ -127,67 +97,7 @@ namespace CSPS.Handler
                         result.RewardItemList.Add(new()
                         {
                             RewardId = 0,
-                            ItemType = ItemConstants.GOODS_ELYON,
-                            ItemId = 0,
-                            ItemIndex = -1,
-                            RewardItemObjList = rewardData
-                        });
-                }
-            }
-
-            // grant the base gold amount
-            var goldReward = stageDetails.winGold;
-            result.RewardItemList.Add(new()
-            {
-                RewardId = 0,
-                ItemType = ItemConstants.GOODS_GOLD,
-                ItemId = 0,
-                ItemIndex = -1,
-                RewardItemObjList = new()
-                {
-                    new RewardItem.Object()
-                    {
-                        ItemId = 0,
-                        Count = (int)Math.Floor(goldReward * totalLuck)
-                    }
-                }
-            });
-            await ItemManager.UpdateGoods(request.Token.User_Id, ItemConstants.GOODS_GOLD, (int)Math.Floor(goldReward * totalLuck), provider);
-
-            // grant moonstones/tickets based on win and random chance
-            if (stageDetails.winMoonstones != 0)
-            {
-                var rewardDetail = CSVManager.Rewards.Where(x => x.id == stageDetails.winMoonstones).ToList();
-                var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
-                if (nextReward.value != 0)
-                {
-                    var tempReward = nextReward.WithLuck(totalLuck);
-                    var rewardData = await UserManager.GrantReward(request.Token.User_Id, tempReward, provider);
-                    if (rewardData != null)
-                        result.RewardItemList.Add(new()
-                        {
-                            RewardId = 0,
-                            ItemType = ItemConstants.GOODS_ELYON,
-                            ItemId = 0,
-                            ItemIndex = -1,
-                            RewardItemObjList = rewardData
-                        });
-                }
-            }
-
-            if (stageDetails.winTickets != 0)
-            {
-                var rewardDetail = CSVManager.Rewards.Where(x => x.id == stageDetails.winTickets).ToList();
-                var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
-                if (nextReward.value != 0)
-                {
-                    var tempReward = nextReward.WithLuck(totalLuck);
-                    var rewardData = await UserManager.GrantReward(request.Token.User_Id, tempReward, provider);
-                    if (rewardData != null)
-                        result.RewardItemList.Add(new()
-                        {
-                            RewardId = 0,
-                            ItemType = stageDetails.ticketType,
+                            ItemType = nextReward.type,
                             ItemId = 0,
                             ItemIndex = -1,
                             RewardItemObjList = rewardData

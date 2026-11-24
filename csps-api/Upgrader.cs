@@ -1317,7 +1317,7 @@ VALUES
             {
                 query = $@"
                     CREATE TABLE world_boss_damage
-                    (season_id INTEGER, user_id BIGINT, boss_id INTEGER, best_damage BIGINT, total_damage BIGINT,
+                    (season_id INTEGER, user_id BIGINT, boss_id INTEGER, best_damage BIGINT,
                     {_provider.PrimaryKey("world_boss_damage", "season_id", "user_id", "boss_id")},
                     {_provider.ForeignKey("world_boss_damage", "user_id", "game_users", "user_id")},
                     {_provider.ForeignKey("world_boss_damage", "season_id", "world_boss_seasons", "id")});
@@ -1334,7 +1334,7 @@ VALUES
                     CREATE VIEW world_boss_season_rank AS
                     SELECT RANK() OVER(PARTITION BY season_id ORDER BY total_damage DESC) AS rank, user_id, season_id, total_damage
                     FROM (
-                        SELECT user_id, season_id, SUM(total_damage) AS total_damage
+                        SELECT user_id, season_id, SUM(best_damage) AS total_damage
                         FROM world_boss_damage
                         GROUP BY user_id, season_id
                     ) world_boss_damage;

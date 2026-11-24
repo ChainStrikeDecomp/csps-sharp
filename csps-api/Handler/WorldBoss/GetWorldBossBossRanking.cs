@@ -28,11 +28,11 @@ namespace CSPS.Handler
             {
                 bossRanking = new()
                 {
-                    SeasonID = season.ID,
+                    SeasonID = 0,
                     BestDamage = 0,
-                    BossID = request.Data.Params.BossID,
-                    UserID = request.Token.User_Id,
-                    Rank = 9999
+                    BossID = 0,
+                    UserID = 0,
+                    Rank = 0
                 };
             }
 

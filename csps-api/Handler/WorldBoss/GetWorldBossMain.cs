@@ -30,7 +30,7 @@ namespace CSPS.Handler
 
             result.SeasonInfo = WorldBossSeasonObj.FromInfo(season);
             result.MyInfo = WorldBossRecordObj.FromInfo(seasonRecord, bossRecord);
-            result.RankID = 1; // TODO: is this grade?
+            result.RankID = result.MyInfo.SeasonRecord.Rank;
 
             // TODO: send season rewards? track user season state
             result.SeasonResult = null;

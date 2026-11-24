@@ -10,5 +10,4 @@ public class WorldBossDamageInfo
     public long UserID { get; set; }
     public int BossID { get; set; }
     public long BestDamage { get; set; }
-    public long TotalDamage { get; set; }
 }

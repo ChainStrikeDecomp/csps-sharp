@@ -21,5 +21,5 @@ public class WorldBossDamageRankUserInfo
     public int BossID { get; set; }
     public long BestDamage { get; set; }
     public string Nickname { get; set; }
-    public string GuildName { get; set; }
+    public string GuildName { get; set; } = string.Empty;
 }

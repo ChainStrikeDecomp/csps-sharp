@@ -9,7 +9,7 @@ public class WorldBossGradeData
     public int grade;
     public int score;
     public int seasonScore;
-    public int firstReward;
+    public int participationReward;
     public int bossReward;
     public int seasonReward;
 }

@@ -1,5 +1,6 @@
 ﻿using CSPS.Data.DBO;
 using CSPS.Manager;
+using CSPS.Shared;
 
 namespace CSPS.Data.Game;
 
@@ -23,7 +24,7 @@ public class WorldBossSeasonObj
             Season = season.ID,
             StartTime = season.StartTime,
             EndTime = season.EndTime,
-            CurrentStep = season.CurrentStep,
+            CurrentStep = GameConstants.WORLD_BOSS_MAIN_STEPS[season.CurrentStep],
             NextStepTime = season.NextStepTime,
             OpenDay = openDay,
             BossID = activeBosses

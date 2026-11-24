@@ -12,13 +12,13 @@ namespace CSPS.Manager
             var mainSeason = await GetMainSeason(provider);
             if (mainSeason == null)
             {
-                await provider.ExecuteQueryNoResult($"UPDATE world_boss_seasons SET current_step = {GameConstants.WORLD_BOSS_POST_STEP}");
+                await provider.ExecuteQueryNoResult($"UPDATE world_boss_seasons SET current_step = {(int)WorldBossMainStep.CLOSED}");
                 mainSeason = await provider.Insert("world_boss_seasons", new WorldBossMainSeasonInfo()
                 {
                     StartTime = CSPSUtil.ToShortTimestamp(CSPSUtil.GetThisWeekTimestamp()),
                     EndTime = CSPSUtil.ToShortTimestamp(CSPSUtil.GetNextWeekTimestamp()),
-                    CurrentStep = GameConstants.WORLD_BOSS_PRE_STEP,
-                    NextStepTime = CSPSUtil.ToShortTimestamp(CSPSUtil.GetThisWeekTimestamp() + (TimeSpan.TicksPerHour * 12))
+                    CurrentStep = WorldBossMainStep.PREPARE,
+                    NextStepTime = CSPSUtil.ToShortTimestamp(CSPSUtil.GetThisWeekTimestamp() + (TimeSpan.TicksPerHour * 1))
                 }, new[] { "id" });
             }
 
@@ -26,19 +26,57 @@ namespace CSPS.Manager
             var timestamp = CSPSUtil.GetShortTimestamp();
             if (mainSeason != null && mainSeason.NextStepTime < timestamp)
             {
-                // PRE -> SEASON
-                // update the main season step, and set the season end time to EndTime - 12 hours
-                if (mainSeason.CurrentStep == GameConstants.WORLD_BOSS_PRE_STEP)
+                // PREPARE -> OPEN_BOSS1
+                if (mainSeason.CurrentStep == WorldBossMainStep.PREPARE)
                 {
-                    var nextStepTime = mainSeason.EndTime - CSPSUtil.ToShortTimestamp(TimeSpan.TicksPerHour * 12);
-                    await provider.ExecuteQueryNoResult($"UPDATE world_boss_seasons SET current_step = {GameConstants.WORLD_BOSS_ACTIVE_STEP}, next_step_time = {provider.Parameter} WHERE id = {provider.Parameter}", nextStepTime, mainSeason.ID);
+                    var nextStepTime = mainSeason.StartTime + CSPSUtil.ToShortTimestamp(TimeSpan.TicksPerDay * 2);
+                    await provider.ExecuteQueryNoResult($"UPDATE world_boss_seasons SET current_step = {(int)WorldBossMainStep.OPEN_BOSS1}, next_step_time = {provider.Parameter} WHERE id = {provider.Parameter}", nextStepTime, mainSeason.ID);
+                }
+                // OPEN_BOSS1 -> CLOSE_BOSS1
+                if (mainSeason.CurrentStep == WorldBossMainStep.OPEN_BOSS1)
+                {
+                    var nextStepTime = mainSeason.StartTime + CSPSUtil.ToShortTimestamp(TimeSpan.TicksPerDay * 2 + TimeSpan.TicksPerHour * 1);
+                    await provider.ExecuteQueryNoResult($"UPDATE world_boss_seasons SET current_step = {(int)WorldBossMainStep.CLOSE_BOSS1}, next_step_time = {provider.Parameter} WHERE id = {provider.Parameter}", nextStepTime, mainSeason.ID);
                 }
 
-                // SEASON -> POST
-                // point to the end time.
-                if (mainSeason.CurrentStep == GameConstants.WORLD_BOSS_ACTIVE_STEP)
+                // CLOSE_BOSS1 -> OPEN_BOSS2
+                if (mainSeason.CurrentStep == WorldBossMainStep.CLOSE_BOSS1)
                 {
-                    await provider.ExecuteQueryNoResult($"UPDATE world_boss_seasons SET current_step = {GameConstants.WORLD_BOSS_POST_STEP}, next_step_time = {provider.Parameter} WHERE id = {provider.Parameter}", mainSeason.EndTime, mainSeason.ID);
+                    var nextStepTime = mainSeason.StartTime + CSPSUtil.ToShortTimestamp(TimeSpan.TicksPerDay * 4);
+                    await provider.ExecuteQueryNoResult($"UPDATE world_boss_seasons SET current_step = {(int)WorldBossMainStep.OPEN_BOSS2}, next_step_time = {provider.Parameter} WHERE id = {provider.Parameter}", nextStepTime, mainSeason.ID);
+                }
+                // OPEN_BOSS2 -> CLOSE_BOSS2
+                if (mainSeason.CurrentStep == WorldBossMainStep.OPEN_BOSS2)
+                {
+                    var nextStepTime = mainSeason.StartTime + CSPSUtil.ToShortTimestamp(TimeSpan.TicksPerDay * 4 + TimeSpan.TicksPerHour * 1);
+                    await provider.ExecuteQueryNoResult($"UPDATE world_boss_seasons SET current_step = {(int)WorldBossMainStep.CLOSE_BOSS2}, next_step_time = {provider.Parameter} WHERE id = {provider.Parameter}", nextStepTime, mainSeason.ID);
+                }
+
+                // CLOSE_BOSS2 -> OPEN_BOSS3
+                if (mainSeason.CurrentStep == WorldBossMainStep.CLOSE_BOSS2)
+                {
+                    var nextStepTime = mainSeason.StartTime + CSPSUtil.ToShortTimestamp(TimeSpan.TicksPerDay * 6);
+                    await provider.ExecuteQueryNoResult($"UPDATE world_boss_seasons SET current_step = {(int)WorldBossMainStep.OPEN_BOSS3}, next_step_time = {provider.Parameter} WHERE id = {provider.Parameter}", nextStepTime, mainSeason.ID);
+                }
+                // OPEN_BOSS3 -> CLOSE_BOSS3
+                if (mainSeason.CurrentStep == WorldBossMainStep.OPEN_BOSS3)
+                {
+                    var nextStepTime = mainSeason.StartTime + CSPSUtil.ToShortTimestamp(TimeSpan.TicksPerDay * 6 + TimeSpan.TicksPerHour * 1);
+                    await provider.ExecuteQueryNoResult($"UPDATE world_boss_seasons SET current_step = {(int)WorldBossMainStep.CLOSE_BOSS3}, next_step_time = {provider.Parameter} WHERE id = {provider.Parameter}", nextStepTime, mainSeason.ID);
+                }
+
+                // CLOSE_BOSS3 -> OPEN_ALLBOSS
+                if (mainSeason.CurrentStep == WorldBossMainStep.CLOSE_BOSS3)
+                {
+                    var nextStepTime = mainSeason.EndTime - CSPSUtil.ToShortTimestamp(TimeSpan.TicksPerHour * 1);
+                    await provider.ExecuteQueryNoResult($"UPDATE world_boss_seasons SET current_step = {(int)WorldBossMainStep.OPEN_ALLBOSS}, next_step_time = {provider.Parameter} WHERE id = {provider.Parameter}", nextStepTime, mainSeason.ID);
+                }
+
+                // OPEN_ALLBOSS -> CLOSED
+                if (mainSeason.CurrentStep == WorldBossMainStep.OPEN_ALLBOSS)
+                {
+                    var nextStepTime = mainSeason.EndTime;
+                    await provider.ExecuteQueryNoResult($"UPDATE world_boss_seasons SET current_step = {(int)WorldBossMainStep.CLOSED}, next_step_time = {provider.Parameter} WHERE id = {provider.Parameter}", nextStepTime, mainSeason.ID);
                 }
             }
         }
@@ -88,9 +126,10 @@ namespace CSPS.Manager
             INNER JOIN friend_requests ON (game_users.user_id = friend_requests.sender_id OR game_users.user_id = friend_requests.receiver_id)
             LEFT JOIN guild_users ON game_users.user_id = guild_users.user_id
             LEFT JOIN guilds ON guild_users.guild_uid = guilds.guild_uid
-            WHERE season_id = {provider.Parameter} 
+            WHERE season_id = {provider.Parameter}
+            AND game_users.user_id = {provider.Parameter}
             AND friend_requests.is_accepted = true
-            ORDER BY rank DESC LIMIT 100", seasonID);
+            ORDER BY rank DESC LIMIT 100", userID, seasonID);
             return result;
         }
 
@@ -237,18 +276,29 @@ namespace CSPS.Manager
                     UserID = userID,
                     SeasonID = seasonID,
                     BossID = bossID,
-                    BestDamage = 0,
-                    TotalDamage = 0
+                    BestDamage = 0
                 });
             }
 
             var bestDamage = Math.Max(existingDamage.BestDamage, damage);
-            var totalDamage = existingDamage.TotalDamage + damage;
-            await provider.ExecuteQueryNoResult($"UPDATE world_boss_damage SET best_damage = {provider.Parameter}, total_damage = {provider.Parameter} WHERE season_id = {provider.Parameter} AND user_id = {provider.Parameter} AND boss_id = {provider.Parameter}", bestDamage, totalDamage, seasonID, userID, bossID);
+            await provider.ExecuteQueryNoResult($"UPDATE world_boss_damage SET best_damage = {provider.Parameter} WHERE season_id = {provider.Parameter} AND user_id = {provider.Parameter} AND boss_id = {provider.Parameter}", bestDamage, seasonID, userID, bossID);
 
             existingDamage.BestDamage = bestDamage;
-            existingDamage.TotalDamage = totalDamage;
             return existingDamage;
+        }
+
+        public static async Task<List<WorldBossDamageRankObj>> GetNearbyRank(int seasonID, int bossID, int minRank, int maxRank, AbstractDataProvider provider)
+        {
+            var result = await provider.ExecuteQuery<WorldBossDamageRankObj>($@"
+            SELECT world_boss_damage_rank.rank, world_boss_damage_rank.best_damage AS damage, game_users.nickname
+            FROM world_boss_damage_rank 
+            INNER JOIN game_users ON game_users.user_id = world_boss_damage_rank.user_id
+            WHERE season_id = {provider.Parameter}
+            AND boss_id = {provider.Parameter}
+            AND rank >= {provider.Parameter}
+            AND rank <= {provider.Parameter}
+            ORDER BY rank DESC LIMIT 10", seasonID, bossID, minRank, maxRank);
+            return result;
         }
     }
 }
