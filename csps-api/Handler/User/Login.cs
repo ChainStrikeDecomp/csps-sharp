@@ -1,3 +1,4 @@
+using CSPS.Data.CSV;
 using CSPS.Data.DBO;
 using CSPS.Data.Game;
 using CSPS.Data.Request;
@@ -106,6 +107,48 @@ namespace CSPS.Handler
             await BattleManager.EnsurePlayerBattleData(gameUser.UserID, battleSeason.Idx, provider);
 
             // grant pending battle rewards.
+            var pendingRewards = await BattleManager.GetPendingBattleRewards(gameUser.UserID, provider);
+            foreach (var reward in pendingRewards)
+            {
+                // calculate season reward from grade and rank
+                var seasonGrade = CSVManager.PvPGrades.FirstOrDefault(x => x.id == PVP_GRADE_TYPE.PVP && x.minScore <= reward.CalculateScore && x.maxScore >= reward.CalculateScore);
+                var gradeReward = CSVManager.PvPRewards.FirstOrDefault(x => x.type == PVP_GRADE_TYPE.PVP && x.grade == seasonGrade?.grade);
+                if (gradeReward == null) gradeReward = CSVManager.PvPRewards.First(x => x.type == PVP_GRADE_TYPE.PVP && x.grade == 10);
+
+                var seasonRank = CSVManager.PvPRewards.FirstOrDefault(x => x.type == PVP_GRADE_TYPE.PVP && x.grade == 0 && x.minRank <= reward.CalculateRank && x.maxRank >= reward.CalculateRank);
+                if (seasonRank == null) seasonRank = CSVManager.PvPRewards.First(x => x.type == PVP_GRADE_TYPE.PVP && x.grade == 0 && x.minRank == 0);
+
+                // grant grade reward
+                foreach (var rewardID in gradeReward.rewards)
+                {
+                    if (rewardID == 0) continue;
+                    var rewardDetail = CSVManager.Rewards.Where(x => x.id == rewardID).ToList();
+                    var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
+                    if (nextReward.value != 0)
+                    {
+                        await UserManager.AddRewardToMailbox(
+                            gameUser.UserID, nextReward, ItemConstants.MAIL_TYPE_PRESENT, provider,
+                            limit: CSPSUtil.ToShortTimestamp(CSPSUtil.GetFourthWeekTimestamp()), description: "rankgame_0049"
+                        );
+                    }
+                }
+
+                // grant rank reward
+                foreach (var rewardID in seasonRank.rewards)
+                {
+                    if (rewardID == 0) continue;
+                    var rewardDetail = CSVManager.Rewards.Where(x => x.id == rewardID).ToList();
+                    var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
+                    if (nextReward.value != 0)
+                    {
+                        await UserManager.AddRewardToMailbox(
+                            gameUser.UserID, nextReward, ItemConstants.MAIL_TYPE_PRESENT, provider,
+                            limit: CSPSUtil.ToShortTimestamp(CSPSUtil.GetFourthWeekTimestamp()), description: "rankgame_0050"
+                        );
+                    }
+                }
+            }
+            await BattleManager.CompletePendingBattleRewards(gameUser.UserID, provider);
 
             return new()
             {

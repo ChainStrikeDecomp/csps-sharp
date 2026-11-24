@@ -548,5 +548,15 @@ AND season_id = {provider.Parameter}",
             var logID = latestBattleLog[0].LogID;
             await provider.ExecuteQueryNoResult($"UPDATE pvp_battle_log SET winner_id = {provider.Parameter}, revenge_points = {provider.Parameter} WHERE log_id = {provider.Parameter}", winnerID, honorPoint, logID);
         }
+
+        public static async Task<List<PvPBattleRewardInfo>> GetPendingBattleRewards(long userID, AbstractDataProvider provider)
+        {
+            return await provider.ExecuteQuery<PvPBattleRewardInfo>($"SELECT * FROM pvp_battle_rewards WHERE user_id = {provider.Parameter} AND reward_state = false", userID);
+        }
+
+        public static async Task CompletePendingBattleRewards(long userID, AbstractDataProvider provider)
+        {
+            await provider.ExecuteQueryNoResult($"UPDATE pvp_battle_rewards SET reward_state = true WHERE user_id = {provider.Parameter}", userID);
+        }
     }
 }

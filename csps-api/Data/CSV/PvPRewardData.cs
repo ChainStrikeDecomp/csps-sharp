@@ -6,7 +6,7 @@ namespace CSPS.Data.CSV;
 
 public class PvPRewardData
 {
-    public int type;
+    public PVP_GRADE_TYPE type;
     public int grade;
     public int minRank;
     public int maxRank;

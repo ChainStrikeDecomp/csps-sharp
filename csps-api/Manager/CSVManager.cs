@@ -1564,7 +1564,7 @@ namespace CSPS.Manager
                     {
                         _pvpRewards.Add(new()
                         {
-                            type = int.Parse(item[0]),
+                            type = (PVP_GRADE_TYPE)int.Parse(item[0]),
                             grade = int.Parse(item[1]),
                             minRank = int.Parse(item[2]),
                             maxRank = int.Parse(item[3]),
