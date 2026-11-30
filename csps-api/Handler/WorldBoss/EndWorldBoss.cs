@@ -82,7 +82,7 @@ namespace CSPS.Handler
             var totalLuck = await CSPSUtil.GetLuckBonus(request.Token.User_Id, provider);
 
             // determine grade
-            var bossGrade = CSVManager.WorldBossGrades.Where(x => x.score < request.Data.Params.Damage).OrderByDescending(x => x.score).First();
+            var bossGrade = CSVManager.WorldBossGrades.Where(x => x.score < request.Data.Params.Damage).OrderByDescending(x => x.score).FirstOrDefault();
             // first clear reward
             if (bossGrade != null)
             {

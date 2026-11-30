@@ -150,5 +150,6 @@ public enum RequestType
     StartWorldBossAttack,
     TurnWorldBossAttack,
     EndWorldBossAttack,
-    BuyWorldBossAttackGoods
+    BuyWorldBossAttackGoods,
+    BuyEnergyOfDimension
 }

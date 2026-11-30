@@ -44,6 +44,16 @@ namespace CSPS.Handler
             var chapterDetails = CSVManager.DungeonChapters[stageDetails.chapterId];
             var ticketCount = await ItemManager.GetGoodsCountByType(request.Token.User_Id, stageDetails.ticketType, provider);
 
+            if (stageDetails.ticketType == ItemConstants.GOODS_DIMENSION_ENERGY)
+            {
+                ticketCount = await ItemManager.GetTotalBossEnergy(request.Token.User_Id, provider);
+                await ItemManager.SubtractTotalBossEnergy(request.Token.User_Id, stageDetails.ticketValue, provider);
+            }
+            else
+            {
+                await ItemManager.UpdateGoods(request.Token.User_Id, stageDetails.ticketType, -stageDetails.ticketValue, provider);
+            }
+
             if (ticketCount < stageDetails.ticketValue)
             {
                 return new()
@@ -52,7 +62,6 @@ namespace CSPS.Handler
                     ErrorMessage = $"You do not have enough tickets to access this dungeon ({ticketCount} / {stageDetails.ticketValue})."
                 };
             }
-            await ItemManager.UpdateGoods(request.Token.User_Id, stageDetails.ticketType, -stageDetails.ticketValue, provider);
 
             // check entry limits
             var limitDetail = CSVManager.DungeonLimits.FirstOrDefault(x => x.id == chapterDetails.limitId);

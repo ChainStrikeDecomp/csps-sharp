@@ -462,6 +462,9 @@ namespace CSPS
                     case RequestType.BuyWorldBossAttackGoods:
                         (errorCode, result) = await HandleRequestInternal(new BuyWorldBossAttackGoods(), headersJson, bodyJson);
                         break;
+                    case RequestType.BuyEnergyOfDimension:
+                        (errorCode, result) = await HandleRequestInternal(new BuyEnergyOfDimension(), headersJson, bodyJson);
+                        break;
                     default:
                         result = JsonConvert.SerializeObject(new AbstractResponse<ErrorResponse>()
                         {

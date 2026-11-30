@@ -83,6 +83,27 @@ namespace CSPS.Manager
             );
         }
 
+        public static async Task<int> GetTotalBossEnergy(long userID, AbstractDataProvider provider)
+        {
+            var goods = await GetGoodsByUserID(userID, provider);
+            return goods.EnergyOfDimension + goods.EnergyOfDimensionFree;
+        }
+
+        public static async Task SubtractTotalBossEnergy(long userID, int amount, AbstractDataProvider provider)
+        {
+            var goods = await GetGoodsByUserID(userID, provider);
+            if (goods.EnergyOfDimensionFree > 0)
+            {
+                var takeAmount = Math.Min(goods.EnergyOfDimensionFree, amount);
+                await provider.ExecuteQueryNoResult($"UPDATE goods SET energy_of_dimension_free = energy_of_dimension_free - {provider.Parameter} WHERE user_id = {provider.Parameter}", takeAmount, userID);
+                amount -= takeAmount;
+            }
+            if (amount > 0)
+            {
+                await provider.ExecuteQueryNoResult($"UPDATE goods SET energy_of_dimension = energy_of_dimension - {provider.Parameter} WHERE user_id = {provider.Parameter}", amount, userID);
+            }
+        }
+
         public static async Task CreateItem(long userID, int itemID, AbstractDataProvider provider)
         {
             await provider.Insert("items", new ItemInfo()
