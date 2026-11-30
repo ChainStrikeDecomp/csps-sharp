@@ -5,7 +5,6 @@ using CSPS.Data.Request;
 using CSPS.Data.Response;
 using CSPS.Manager;
 using CSPS.Shared;
-using GenHTTP.Engine.Shared.Types;
 
 namespace CSPS.Handler
 {
@@ -15,42 +14,47 @@ namespace CSPS.Handler
         {
             var result = new GetWorldBossAttackMainResponse();
 
-            // THIS IS ESSENTIALLY UNIMPLEMENTED, FIX LATER
-            result.SeasonInfo = WorldBossAttackSeasonObj.FromInfo(await WorldBossManager.GetAttackSeason(provider));
-            if (result.SeasonInfo != null)
+            var attackSeason = await WorldBossManager.GetAttackSeason(provider);
+            result.SeasonInfo = WorldBossAttackSeasonObj.FromInfo(attackSeason);
+
+            var banList = await WorldBossManager.GetBanList(result.SeasonInfo.Season, provider);
+            result.BanInfoList = banList.Select(x => new WorldBossBanInfoObj()
             {
-                if (result.SeasonInfo.CurrentStep == GameConstants.WORLD_BOSS_AMBUSH_DIE_STEP)
+                CharGroup = CSVManager.Characters[x.BanID].groupId,
+                AttackRangeID = CSVManager.Characters[x.BanID].attackRange
+            }).ToList();
+
+            if (attackSeason != null)
+            {
+                if (attackSeason.CurrentStep == WorldBossAttackStep.DIE_BOSS)
                 {
                     var attackingUser = await UserManager.GetGameUserByUserID(result.SeasonInfo.LastUserId, provider);
                     result.SeasonInfo.LastUserNickname = attackingUser.Nickname;
                 }
-                foreach (var banInfo in await WorldBossManager.GetBanList(result.SeasonInfo.Season, provider))
+                foreach (var banInfo in banList)
                 {
-                    result.SeasonInfo.BanInfo.Add(banInfo.BanId);
+                    result.SeasonInfo.BanInfo.Add(banInfo.BanID);
                 }
+
+                result.WorldBossAttackDamageRank = WorldBossAttackRankObj.FromInfo(await WorldBossManager.GetSeasonAttackRank(request.Token.User_Id, attackSeason.Id, provider));
+                result.WorldBossAttackJoinRank = WorldBossAttackRankObj.FromInfo(await WorldBossManager.GetSeasonJoinRank(request.Token.User_Id, attackSeason.Id, provider));
             }
 
-            result.WorldBossAttackDamageRank = new()
+            var purchases = await WorldBossManager.GetGoodsPurchases(request.Token.User_Id, result.SeasonInfo.Season, WorldBossPurchaseType.ATTACK, provider);
+            if (purchases == null)
             {
-                UserID = request.Token.User_Id,
-                Index = 0,
-                Score = 0
-            };
-
-            result.WorldBossAttackJoinRank = new()
-            {
-                UserID = request.Token.User_Id,
-                Index = 0,
-                Score = 0
-            };
-
-            result.BanInfoList = new();
+                purchases = new()
+                {
+                    PurchaseCount = 0
+                };
+            }
             result.GoodsBuyInfo = new()
             {
-                Count = 0,
-                Price = 1
+                Count = purchases.PurchaseCount,
+                Price = GameConstants.WORLD_BOSS_GOODS_PURCHASE_COST * (int)Math.Pow(2, purchases.PurchaseCount)
             };
-            result.FromDamage = 0;
+
+            result.FromDamage = attackSeason?.Damage ?? 0;
 
             return new()
             {

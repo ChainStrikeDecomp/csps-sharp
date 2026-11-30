@@ -1492,7 +1492,14 @@ namespace CSPS.Manager
                         {
                             attackBossID = int.Parse(item[0]),
                             difficulty = int.Parse(item[1]),
-                            mainBossID = int.Parse(item[2])
+                            mainBossID = int.Parse(item[2]),
+                            joinReward = int.Parse(item[10]),
+                            clearReward = new() {
+                                int.Parse(item[11]),
+                                int.Parse(item[12]),
+                                int.Parse(item[13]),
+                            },
+                            killReward = int.Parse(item[18])
                         });
                     }
                 }

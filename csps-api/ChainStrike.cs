@@ -441,6 +441,27 @@ namespace CSPS
                     case RequestType.GetWorldBossUserRecord:
                         (errorCode, result) = await HandleRequestInternal(new GetWorldBossUserRecord(), headersJson, bodyJson);
                         break;
+                    case RequestType.GetWorldBossClearInfo:
+                        (errorCode, result) = await HandleRequestInternal(new GetWorldBossClearInfo(), headersJson, bodyJson);
+                        break;
+                    case RequestType.GetWorldBossAttackHp:
+                        (errorCode, result) = await HandleRequestInternal(new GetWorldBossAttackHp(), headersJson, bodyJson);
+                        break;
+                    case RequestType.GetWorldBossAttackRanking:
+                        (errorCode, result) = await HandleRequestInternal(new GetWorldBossAttackRanking(), headersJson, bodyJson);
+                        break;
+                    case RequestType.StartWorldBossAttack:
+                        (errorCode, result) = await HandleRequestInternal(new StartWorldBossAttack(), headersJson, bodyJson);
+                        break;
+                    case RequestType.TurnWorldBossAttack:
+                        (errorCode, result) = await HandleRequestInternal(new TurnWorldBossAttack(), headersJson, bodyJson);
+                        break;
+                    case RequestType.EndWorldBossAttack:
+                        (errorCode, result) = await HandleRequestInternal(new EndWorldBossAttack(), headersJson, bodyJson);
+                        break;
+                    case RequestType.BuyWorldBossAttackGoods:
+                        (errorCode, result) = await HandleRequestInternal(new BuyWorldBossAttackGoods(), headersJson, bodyJson);
+                        break;
                     default:
                         result = JsonConvert.SerializeObject(new AbstractResponse<ErrorResponse>()
                         {
@@ -603,6 +624,7 @@ namespace CSPS
                 await CronusManager.CreateNewSeason(transaction);
                 await BattleManager.CreateNewSeason(transaction);
                 await WorldBossManager.UpdateSeason(transaction);
+                await WorldBossManager.UpdateAttackSeason(transaction);
                 await transaction.Commit();
                 await Task.Delay(1000 * 60);
             }

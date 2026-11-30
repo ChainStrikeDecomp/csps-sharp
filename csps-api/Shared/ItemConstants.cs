@@ -88,4 +88,5 @@ public class ItemConstants
 
     public const int MAX_MYSTERY_KEY = 3;
     public const int MAX_ENERGY_DIMENSION = 3;
+    public const int MAX_ENERGY_DIMENSION_ATTACK = 2;
 }

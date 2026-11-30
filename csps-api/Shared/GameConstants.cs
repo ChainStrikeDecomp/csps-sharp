@@ -64,8 +64,12 @@ public class GameConstants
         { WorldBossMainStep.CLOSED, 2 },
     };
 
-    public const int WORLD_BOSS_AMBUSH_DIE_STEP = 2;
-    public const int WORLD_BOSS_AMBUSH_POST_STEP = 3;
+    public const int WORLD_BOSS_ATTACK_RATE = 3000;
+
+    public const int WORLD_BOSS_DAMAGE_RANKING = 1;
+    public const int WORLD_BOSS_JOIN_RANKING = 2;
+    // 10 base, doubles with each purchase.
+    public const int WORLD_BOSS_GOODS_PURCHASE_COST = 10;
 }
 
 public enum WorldBossMainStep
@@ -81,9 +85,24 @@ public enum WorldBossMainStep
     CLOSED
 }
 
+public enum WorldBossAttackStep
+{
+    CLOSING = -1,
+    PREPARE = 0,
+    OPEN_BOSS,
+    DIE_BOSS,
+    CLOSED
+}
+
 public enum WorldBossRewardState
 {
     SEASON = 0,
     PENDING = 1,
     RECEIVED = 2
+}
+
+public enum WorldBossPurchaseType
+{
+    MAIN = 1,
+    ATTACK = 2
 }

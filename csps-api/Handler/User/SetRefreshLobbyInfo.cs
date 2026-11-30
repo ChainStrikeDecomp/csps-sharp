@@ -1,4 +1,5 @@
-﻿using CSPS.Data.DBO;
+﻿using CSPS.Data.CSV;
+using CSPS.Data.DBO;
 using CSPS.Data.Game;
 using CSPS.Data.Request;
 using CSPS.Data.Response;
@@ -67,6 +68,132 @@ namespace CSPS.Handler
 
             await UserManager.RefreshShopPurchaseLimits(request.Token.User_Id, provider);
 
+            // grant pending battle rewards.
+            var pendingRewards = await BattleManager.GetPendingBattleRewards(request.Token.User_Id, provider);
+            foreach (var reward in pendingRewards)
+            {
+                // calculate season reward from grade and rank
+                var seasonGrade = CSVManager.PvPGrades.FirstOrDefault(x => x.id == PVP_GRADE_TYPE.PVP && x.minScore <= reward.CalculateScore && x.maxScore >= reward.CalculateScore);
+                var gradeReward = CSVManager.PvPRewards.FirstOrDefault(x => x.type == PVP_GRADE_TYPE.PVP && x.grade == seasonGrade?.grade);
+                if (gradeReward == null) gradeReward = CSVManager.PvPRewards.First(x => x.type == PVP_GRADE_TYPE.PVP && x.grade == 10);
+
+                var seasonRank = CSVManager.PvPRewards.FirstOrDefault(x => x.type == PVP_GRADE_TYPE.PVP && x.grade == 0 && x.minRank <= reward.CalculateRank && x.maxRank >= reward.CalculateRank);
+                if (seasonRank == null) seasonRank = CSVManager.PvPRewards.First(x => x.type == PVP_GRADE_TYPE.PVP && x.grade == 0 && x.minRank == 0);
+
+                // grant grade reward
+                foreach (var rewardID in gradeReward.rewards)
+                {
+                    if (rewardID == 0) continue;
+                    var rewardDetail = CSVManager.Rewards.Where(x => x.id == rewardID).ToList();
+                    var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
+                    if (nextReward.value != 0)
+                    {
+                        await UserManager.AddRewardToMailbox(
+                            request.Token.User_Id, nextReward, ItemConstants.MAIL_TYPE_PRESENT, provider,
+                            limit: CSPSUtil.ToShortTimestamp(CSPSUtil.GetFourthWeekTimestamp()), description: "rankgame_0049"
+                        );
+                    }
+                }
+
+                // grant rank reward
+                foreach (var rewardID in seasonRank.rewards)
+                {
+                    if (rewardID == 0) continue;
+                    var rewardDetail = CSVManager.Rewards.Where(x => x.id == rewardID).ToList();
+                    var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
+                    if (nextReward.value != 0)
+                    {
+                        await UserManager.AddRewardToMailbox(
+                            request.Token.User_Id, nextReward, ItemConstants.MAIL_TYPE_PRESENT, provider,
+                            limit: CSPSUtil.ToShortTimestamp(CSPSUtil.GetFourthWeekTimestamp()), description: "rankgame_0050"
+                        );
+                    }
+                }
+            }
+            await BattleManager.CompletePendingBattleRewards(request.Token.User_Id, provider);
+
+            var pendingBossRewards = await WorldBossManager.GetPendingBattleRewards(request.Token.User_Id, provider);
+            foreach (var reward in pendingBossRewards)
+            {
+                var bossDetails = await WorldBossManager.GetAttackSeason(reward.SeasonID, provider);
+                if (bossDetails == null) continue;
+
+                var bossData = CSVManager.WorldBossAttack.FirstOrDefault(x => x.attackBossID == bossDetails.BossId);
+                if (bossData == null) continue;
+
+                if (reward.RewardType == WorldBossAttackRewardType.DAMAGE)
+                {
+                    // determine grade for rewards...? this is totally incorrect!!
+                    var rewardIndex = 0;
+                    if (reward.CalculateRank < 5) rewardIndex += 1;
+                    if (reward.CalculateScore > 1000000) rewardIndex += 1;
+
+                    var rewardDetail = CSVManager.Rewards.Where(x => x.id == bossData.clearReward[rewardIndex]).ToList();
+                    var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
+                    if (nextReward.value != 0)
+                    {
+                        await UserManager.AddRewardToMailbox(
+                            request.Token.User_Id, nextReward, ItemConstants.MAIL_TYPE_PRESENT, provider,
+                            limit: CSPSUtil.ToShortTimestamp(CSPSUtil.GetFourthWeekTimestamp()), description: "letter_worldboss_attack_002"
+                        );
+                    }
+
+                    if (bossDetails.Damage >= bossDetails.BossHp)
+                    {
+                        nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
+                        if (nextReward.value != 0)
+                        {
+                            await UserManager.AddRewardToMailbox(
+                                request.Token.User_Id, nextReward, ItemConstants.MAIL_TYPE_PRESENT, provider,
+                                limit: CSPSUtil.ToShortTimestamp(CSPSUtil.GetFourthWeekTimestamp()), description: "letter_worldboss_attack_002"
+                            );
+                        }
+                    }
+                }
+                else if (reward.RewardType == WorldBossAttackRewardType.JOIN)
+                {
+                    // determine grade for rewards...? this is totally incorrect!!
+                    var rewardIndex = 0;
+                    if (reward.CalculateRank < 5) rewardIndex += 1;
+                    if (reward.CalculateScore > 4) rewardIndex += 1;
+
+                    var rewardDetail = CSVManager.Rewards.Where(x => x.id == bossData.clearReward[rewardIndex]).ToList();
+                    var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
+                    if (nextReward.value != 0)
+                    {
+                        await UserManager.AddRewardToMailbox(
+                            request.Token.User_Id, nextReward, ItemConstants.MAIL_TYPE_PRESENT, provider,
+                            limit: CSPSUtil.ToShortTimestamp(CSPSUtil.GetFourthWeekTimestamp()), description: "letter_worldboss_attack_002"
+                        );
+                    }
+
+                    if (bossDetails.Damage >= bossDetails.BossHp)
+                    {
+                        nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
+                        if (nextReward.value != 0)
+                        {
+                            await UserManager.AddRewardToMailbox(
+                                request.Token.User_Id, nextReward, ItemConstants.MAIL_TYPE_PRESENT, provider,
+                                limit: CSPSUtil.ToShortTimestamp(CSPSUtil.GetFourthWeekTimestamp()), description: "letter_worldboss_attack_002"
+                            );
+                        }
+                    }
+                }
+                else if (reward.RewardType == WorldBossAttackRewardType.KILL)
+                {
+                    var rewardDetail = CSVManager.Rewards.Where(x => x.id == bossData.killReward).ToList();
+                    var nextReward = CSPSUtil.GetRandomItem(rewardDetail, x => x.weight);
+                    if (nextReward.value != 0)
+                    {
+                        await UserManager.AddRewardToMailbox(
+                            request.Token.User_Id, nextReward, ItemConstants.MAIL_TYPE_PRESENT, provider,
+                            limit: CSPSUtil.ToShortTimestamp(CSPSUtil.GetFourthWeekTimestamp()), description: "letter_worldboss_attack_003"
+                        );
+                    }
+                }
+            }
+            await WorldBossManager.CompletePendingBattleRewards(request.Token.User_Id, provider);
+
             var response = new SetRefreshLobbyInfoResponse()
             {
                 MailCount = await UserManager.GetMailCount(request.Token.User_Id, provider),
@@ -121,16 +248,16 @@ namespace CSPS.Handler
 
             response.BoosterList = await CSPSUtil.GetBoosterList(request.Token.User_Id, provider);
 
-            if (response.WorldBossAttackInfo != null)
+            if (worldBossData != null)
             {
-                if (response.WorldBossAttackInfo.CurrentStep == GameConstants.WORLD_BOSS_AMBUSH_DIE_STEP)
+                if (worldBossData.CurrentStep == WorldBossAttackStep.DIE_BOSS)
                 {
                     var attackingUser = await UserManager.GetGameUserByUserID(worldBossData.LastUserId, provider);
                     response.WorldBossAttackInfo.LastUserNickname = attackingUser.Nickname;
                 }
                 foreach(var banInfo in await WorldBossManager.GetBanList(worldBossData.Id, provider))
                 {
-                    response.WorldBossAttackInfo.BanInfo.Add(banInfo.BanId);
+                    response.WorldBossAttackInfo.BanInfo.Add(banInfo.BanID);
                 }
             }
 

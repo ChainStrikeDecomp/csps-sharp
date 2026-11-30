@@ -27,16 +27,16 @@ namespace CSPS.Handler
                 response.DungeonEnterLimitList.Add(DungeonEnterLimitLogObj.FromInfo(dungeon));
             }
 
-            if (response.WorldBossAttackInfo != null)
+            if (worldBossData != null)
             {
-                if (response.WorldBossAttackInfo.CurrentStep == GameConstants.WORLD_BOSS_AMBUSH_DIE_STEP)
+                if (worldBossData.CurrentStep == WorldBossAttackStep.DIE_BOSS)
                 {
                     var attackingUser = await UserManager.GetGameUserByUserID(worldBossData.LastUserId, provider);
                     response.WorldBossAttackInfo.LastUserNickname = attackingUser.Nickname;
                 }
                 foreach (var banInfo in await WorldBossManager.GetBanList(worldBossData.Id, provider))
                 {
-                    response.WorldBossAttackInfo.BanInfo.Add(banInfo.BanId);
+                    response.WorldBossAttackInfo.BanInfo.Add(banInfo.BanID);
                 }
             }
 

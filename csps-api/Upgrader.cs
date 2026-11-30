@@ -130,6 +130,15 @@ namespace CSPS
 
             await DoSingleUpgrade(_provider, "AddWorldBossRewardsTable", AddWorldBossRewardsTable(_provider));
             await DoSingleUpgrade(_provider, "AddPvPBattleRewardsTable", AddPvPBattleRewardsTable(_provider));
+
+            await DoSingleUpgrade(_provider, "AddWorldBossAttackDamageTable", AddWorldBossAttackDamageTable(_provider));
+            await DoSingleUpgrade(_provider, "AddWorldBossAttackDamageRankView", AddWorldBossAttackDamageRankView(_provider));
+
+            await DoSingleUpgrade(_provider, "AddWorldBossAttackDamageJoinColumn", AddWorldBossAttackDamageJoinColumn(_provider));
+            await DoSingleUpgrade(_provider, "AddWorldBossAttackJoinRankView", AddWorldBossAttackJoinRankView(_provider));
+
+            await DoSingleUpgrade(_provider, "AddWorldBossPurchasesTable", AddWorldBossPurchasesTable(_provider));
+            await DoSingleUpgrade(_provider, "AddWorldBossAttackRewardsTable", AddWorldBossAttackRewardsTable(_provider));
         }
 
         private static async Task DoSingleUpgrade(AbstractDataProvider provider, string upgradeName, List<AbstractDataProvider.DataQuery> queries)
@@ -1413,6 +1422,87 @@ VALUES
                     {_provider.PrimaryKey("pvp_battle_rewards", "season_id", "user_id")},
                     {_provider.ForeignKey("pvp_battle_rewards", "user_id", "game_users", "user_id")},
                     {_provider.ForeignKey("pvp_battle_rewards", "season_id", "battle_seasons", "idx")});
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddWorldBossAttackDamageTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE world_boss_attack_damage
+                    (season_id INTEGER, user_id BIGINT, best_damage BIGINT, total_damage BIGINT,
+                    {_provider.PrimaryKey("world_boss_attack_damage", "season_id", "user_id")},
+                    {_provider.ForeignKey("world_boss_attack_damage", "user_id", "game_users", "user_id")},
+                    {_provider.ForeignKey("world_boss_attack_damage", "season_id", "world_boss_attacks", "id")});
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddWorldBossAttackDamageRankView(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE VIEW world_boss_attack_damage_rank AS
+                    SELECT RANK() OVER(PARTITION BY season_id ORDER BY total_damage DESC) AS rank, user_id, season_id, total_damage
+                    FROM world_boss_attack_damage;
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddWorldBossAttackDamageJoinColumn(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    ALTER TABLE world_boss_attack_damage ADD COLUMN join_count INTEGER DEFAULT 0;
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddWorldBossAttackJoinRankView(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE VIEW world_boss_attack_join_rank AS
+                    SELECT RANK() OVER(PARTITION BY season_id ORDER BY join_count DESC) AS rank, user_id, season_id, join_count
+                    FROM world_boss_attack_damage;
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddWorldBossPurchasesTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE world_boss_purchases
+                    (user_id BIGINT, season_id INTEGER, purchase_type INTEGER, purchase_count INTEGER,
+                    {_provider.PrimaryKey("world_boss_purchases", "user_id", "season_id", "purchase_type")},
+                    {_provider.ForeignKey("world_boss_purchases", "user_id", "game_users", "user_id")});
+                ",
+                args = new object[] { }
+            }
+        };
+
+        public static List<AbstractDataProvider.DataQuery> AddWorldBossAttackRewardsTable(AbstractDataProvider _provider) => new()
+        {
+            new()
+            {
+                query = $@"
+                    CREATE TABLE world_boss_attack_rewards
+                    (season_id INTEGER, user_id BIGINT, reward_type INTEGER, calculate_score BIGINT, calculate_rank INTEGER, reward_state BOOLEAN,
+                    {_provider.PrimaryKey("world_boss_attack_rewards", "season_id", "user_id", "reward_type")},
+                    {_provider.ForeignKey("world_boss_attack_rewards", "user_id", "game_users", "user_id")},
+                    {_provider.ForeignKey("world_boss_attack_rewards", "season_id", "world_boss_attacks", "id")});
                 ",
                 args = new object[] { }
             }

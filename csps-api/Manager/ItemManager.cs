@@ -245,16 +245,18 @@ namespace CSPS.Manager
                 await provider.ExecuteQueryNoResult($"UPDATE goods SET mystery_key = {ItemConstants.MAX_MYSTERY_KEY}, update_time = {provider.Parameter} WHERE user_id = {provider.Parameter}", CSPSUtil.GetTimestamp(), userID);
             }
 
+            // World Boss tickets
             if (userGoods.EnergyOfDimension < ItemConstants.MAX_ENERGY_DIMENSION && userGoods.UpdateTime < CSPSUtil.GetMidnightTimestamp())
             {
                 await provider.ExecuteQueryNoResult($"UPDATE goods SET energy_of_dimension = {ItemConstants.MAX_ENERGY_DIMENSION}, update_time = {provider.Parameter} WHERE user_id = {provider.Parameter}", CSPSUtil.GetTimestamp(), userID);
             }
 
-            if (userGoods.DimensionEnergyAttack < ItemConstants.MAX_ENERGY_DIMENSION && userGoods.UpdateTime < CSPSUtil.GetMidnightTimestamp())
+            if (userGoods.DimensionEnergyAttack < ItemConstants.MAX_ENERGY_DIMENSION_ATTACK && userGoods.UpdateTime < CSPSUtil.GetMidnightTimestamp())
             {
-                await provider.ExecuteQueryNoResult($"UPDATE goods SET dimension_energy_attack = {ItemConstants.MAX_ENERGY_DIMENSION}, update_time = {provider.Parameter} WHERE user_id = {provider.Parameter}", CSPSUtil.GetTimestamp(), userID);
+                await provider.ExecuteQueryNoResult($"UPDATE goods SET dimension_energy_attack = {ItemConstants.MAX_ENERGY_DIMENSION_ATTACK}, update_time = {provider.Parameter} WHERE user_id = {provider.Parameter}", CSPSUtil.GetTimestamp(), userID);
             }
 
+            await provider.ExecuteQueryNoResult($"UPDATE goods SET update_time = {provider.Parameter} WHERE user_id = {provider.Parameter}", CSPSUtil.GetTimestamp(), userID);
             await provider.Commit();
         }
     }

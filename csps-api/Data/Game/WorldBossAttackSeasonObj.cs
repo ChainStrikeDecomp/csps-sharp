@@ -18,7 +18,7 @@ namespace CSPS.Data.Game
         public string LastUserNickname { get; set; }
         public List<int> BanInfo { get; set; }
 
-        public static WorldBossAttackSeasonObj FromInfo(WorldBossAttackSeasonInfo info)
+        public static WorldBossAttackSeasonObj FromInfo(WorldBossAttackSeasonInfo? info)
         {
             if (info == null) return null;
             return new()
@@ -28,7 +28,7 @@ namespace CSPS.Data.Game
                 EndTime = info.EndTime,
                 IconTime = info.IconTime,
                 BossId = info.BossId,
-                CurrentStep = info.CurrentStep,
+                CurrentStep = (int)info.CurrentStep,
                 NextStepTime = info.NextStepTime,
                 MaxHp = info.BossHp,
                 FromDamage = info.Damage,
