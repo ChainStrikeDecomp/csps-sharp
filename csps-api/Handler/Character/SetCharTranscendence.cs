@@ -154,7 +154,44 @@ namespace CSPS.Handler
                         }
                     }
                 }
-                
+
+                if (targetData.groupId == characterData.groupId
+                    || targetData.materialType == ItemConstants.MATERIAL_TYPE_SKILLBOOK
+                    || (targetData.materialType == ItemConstants.MATERIAL_TYPE_FOURSTAR_SKILLBOOK && characterData.naturalGrade <= 4))
+                {
+                    // get the list of skills which can be upgraded
+                    var availableSkills = new List<int>();
+
+                    for (var skillIndex = 0; skillIndex < characterData.skillIdList.Count; skillIndex++)
+                    {
+                        var skill = characterData.skillIdList[skillIndex];
+                        if (skill == 0) continue;
+
+                        var skillLevel = CSPSUtil.GetSkillLevel(character, skillIndex);
+                        if (CSVManager.SkillData.TryGetValue((skill, skillLevel + 1), out var skillData))
+                        {
+                            if (skillLevel != 0
+                            //&& skillData.requiredGrade < characterData.currentGrade -- this isn't correct?
+                            && skillLevel < skillData.maxLevel
+                            && (!skillData.isLegend || characterData.legendType != 0)
+                        )
+                                availableSkills.Add(skillIndex);
+                        }
+                    }
+
+                    // pick randomly
+                    if (availableSkills.Count > 0)
+                    {
+                        var selectedSkill = CSPSUtil.GetRandomItem(availableSkills, x => 1);
+                        await CharacterManager.IncreaseSkillLevel(request.Data.Params.CharUid, selectedSkill, provider);
+                        CSPSUtil.IncreaseSkillLevel(character, selectedSkill);
+
+                        await QuestManager.AddQuestProgressWithType(request.Token.User_Id, 1, provider,
+                            conditionMode: QuestConstants.QUEST_CONDITION_LEVEL_UP_GUARDIAN_SKILL
+                        );
+                    }
+                }
+
                 await CharacterManager.RemoveCharacter(request.Token.User_Id, targetCharacter.UID, provider);
             }
 
