@@ -139,6 +139,8 @@ namespace CSPS
 
             await DoSingleUpgrade(_provider, "AddWorldBossPurchasesTable", AddWorldBossPurchasesTable(_provider));
             await DoSingleUpgrade(_provider, "AddWorldBossAttackRewardsTable", AddWorldBossAttackRewardsTable(_provider));
+
+            await DoSingleUpgrade(_provider, "RecreateWorldBossBansTable", AddWorldBossBansTable(_provider));
         }
 
         private static async Task DoSingleUpgrade(AbstractDataProvider provider, string upgradeName, List<AbstractDataProvider.DataQuery> queries)
@@ -1289,6 +1291,13 @@ VALUES
 
         public static List<AbstractDataProvider.DataQuery> DropWorldBossSeasonTable(AbstractDataProvider _provider) => new()
         {
+            new()
+            {
+                query = $@"
+                    DROP TABLE world_boss_bans;
+                ",
+                args = new object[] { }
+            },
             new()
             {
                 query = $@"

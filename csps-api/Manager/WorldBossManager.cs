@@ -165,13 +165,13 @@ namespace CSPS.Manager
             // insert reward tracking rows for each user
             await provider.ExecuteQueryNoResult($@"
                     INSERT INTO world_boss_attack_rewards (season_id, user_id, reward_type, calculate_score, calculate_rank, reward_state)
-                    SELECT season_id, user_id, 1 AS reward_type, total_damage AS calculate_score, rank AS calculate_rank, 0 AS reward_state
+                    SELECT season_id, user_id, 1 AS reward_type, total_damage AS calculate_score, rank AS calculate_rank, false AS reward_state
                     FROM world_boss_attack_damage_rank
                     WHERE season_id = {provider.Parameter}", seasonID);
 
             await provider.ExecuteQueryNoResult($@"
                     INSERT INTO world_boss_attack_rewards (season_id, user_id, reward_type, calculate_score, calculate_rank, reward_state)
-                    SELECT season_id, user_id, 2 AS reward_type, join_count AS calculate_score, rank AS calculate_rank, 0 AS reward_state
+                    SELECT season_id, user_id, 2 AS reward_type, join_count AS calculate_score, rank AS calculate_rank, false AS reward_state
                     FROM world_boss_attack_join_rank
                     WHERE season_id = {provider.Parameter}", seasonID);
 
@@ -179,7 +179,7 @@ namespace CSPS.Manager
             {
                 await provider.ExecuteQueryNoResult($@"
                     INSERT INTO world_boss_attack_rewards (season_id, user_id, reward_type, calculate_score, calculate_rank, reward_state)
-                    VALUES ({provider.Parameter}, {provider.Parameter}, 3, 0, 0, 0)", seasonID, lastUserID);
+                    VALUES ({provider.Parameter}, {provider.Parameter}, 3, 0, 0, false)", seasonID, lastUserID);
 
                 var userDetail = await UserManager.GetGameUserByUserID(lastUserID, provider);
                 await APIService.SendAcquire(new()
@@ -559,12 +559,12 @@ namespace CSPS.Manager
 
         public static async Task<List<WorldBossAttackRewardInfo>> GetPendingBattleRewards(long userID, AbstractDataProvider provider)
         {
-            return await provider.ExecuteQuery<WorldBossAttackRewardInfo>($"SELECT * FROM world_boss_attack_rewards WHERE user_id = {provider.Parameter} AND reward_state = 0", userID);
+            return await provider.ExecuteQuery<WorldBossAttackRewardInfo>($"SELECT * FROM world_boss_attack_rewards WHERE user_id = {provider.Parameter} AND reward_state = false", userID);
         }
 
         public static async Task CompletePendingBattleRewards(long userID, AbstractDataProvider provider)
         {
-            await provider.ExecuteQueryNoResult($"UPDATE world_boss_attack_rewards SET reward_state = 1 WHERE user_id = {provider.Parameter}", userID);
+            await provider.ExecuteQueryNoResult($"UPDATE world_boss_attack_rewards SET reward_state = true WHERE user_id = {provider.Parameter}", userID);
         }
     }
 }
