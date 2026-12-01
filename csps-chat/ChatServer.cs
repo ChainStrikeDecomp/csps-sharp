@@ -325,6 +325,20 @@ public class ChatServer
                 await stream.WriteAsync(notify.WriteData(ctx), 0, notify.Length);
             }
         }
+        else if (message.UserID == 0)
+        {
+            // broadcast on all channels
+            Console.WriteLine($"ChatServer :: Acquire :: {JsonConvert.SerializeObject(message, ChainStrikeConfigManager.Serializer)}");
+            var notify = new UserChatNotifyPacket(message);
+
+            List<PlayerContext> notifyPlayers = [.. userList.Values];
+            foreach (var player in notifyPlayers)
+            {
+                // no 'using' here so the stream does not get disposed.
+                NetworkStream stream = player.client.GetStream();
+                await stream.WriteAsync(notify.WriteData(new() { language = 6 }), 0, notify.Length);
+            }
+        }
     }
 
     public class PlayerContext

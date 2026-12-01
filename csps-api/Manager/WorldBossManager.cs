@@ -1,4 +1,5 @@
-﻿using CSPS.Data.DBO;
+﻿using CSPS.Chat;
+using CSPS.Data.DBO;
 using CSPS.Data.Game;
 using CSPS.Shared;
 
@@ -101,7 +102,8 @@ namespace CSPS.Manager
                 await provider.ExecuteQueryNoResult($"UPDATE world_boss_attacks SET current_step = {(int)WorldBossAttackStep.CLOSED}");
                 // there is a SMALL chance to create an attack season every minute that one is not active.
                 // we want ~3 attack seasons per week. 1/3000 chance by default
-                if (Random.Shared.Next(0, GameConstants.WORLD_BOSS_ATTACK_RATE) != 1)
+                var chance = Random.Shared.Next(0, GameConstants.WORLD_BOSS_ATTACK_RATE);
+                if (chance == 1)
                 {
                     // attack season lasts a random amount between 8 and 18 hours.
                     var duration = Random.Shared.Next(8, 19);
@@ -117,7 +119,7 @@ namespace CSPS.Manager
                         NextStepTime = start + TimeSpan.SecondsPerHour,
                         Damage = 0,
                         LastUserId = 0,
-                        BossHp = (int)Math.Pow(2, 20 + targetBoss.difficulty), // TODO: compute this somehow from previous performance?
+                        BossHp = (int)Math.Pow(2, (25 - targetBoss.difficulty)), // TODO: compute this somehow from previous performance?
                     }, new[] { "id" });
                 }
             }
@@ -130,6 +132,13 @@ namespace CSPS.Manager
                 {
                     var nextStepTime = attackSeason.IconTime;
                     await provider.ExecuteQueryNoResult($"UPDATE world_boss_attacks SET current_step = {(int)WorldBossAttackStep.OPEN_BOSS}, next_step_time = {provider.Parameter} WHERE id = {provider.Parameter}", nextStepTime, attackSeason.Id);
+
+                    await APIService.SendAcquire(new()
+                    {
+                        Message = "alarm",
+                        ChatType = CHAT_TYPE.ACQUIRE,
+                        AcquireType = CHAT_ACQUIRE_TYPE.WorldBoss_Attack_Start
+                    });
                 }
 
                 // OPEN_BOSS -> CLOSING
@@ -171,6 +180,25 @@ namespace CSPS.Manager
                 await provider.ExecuteQueryNoResult($@"
                     INSERT INTO world_boss_attack_rewards (season_id, user_id, reward_type, calculate_score, calculate_rank, reward_state)
                     VALUES ({provider.Parameter}, {provider.Parameter}, 3, 0, 0, 0)", seasonID, lastUserID);
+
+                var userDetail = await UserManager.GetGameUserByUserID(lastUserID, provider);
+                await APIService.SendAcquire(new()
+                {
+                    Message = "alarm",
+                    ChatType = CHAT_TYPE.ACQUIRE,
+                    AcquireType = CHAT_ACQUIRE_TYPE.WorldBoss_Attack_LastAttack,
+                    UserID = lastUserID,
+                    Nickname = userDetail.Nickname
+                });
+            }
+            else
+            {
+                await APIService.SendAcquire(new()
+                {
+                    Message = "alarm",
+                    ChatType = CHAT_TYPE.ACQUIRE,
+                    AcquireType = CHAT_ACQUIRE_TYPE.WorldBoss_Attack_Fail
+                });
             }
         }
 
