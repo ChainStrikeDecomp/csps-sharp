@@ -95,3 +95,5 @@
 11002,randombox_mail,hwaryong_box,9999,item_11002,item_description_11002,shop0001,1100201,0,0,
 12001,select_equip_box_mail_1,legend_equip_1,9999,0,0,0,0,120010101,120011206,
 12002,select_equip_box_mail_2,legend_equip_2,9999,0,0,0,0,120020101,120021206,
+100000,randombox_mail,item_package,9999,package_100000,package_description_100000,0,20091015,0,0,
+100001,randombox_mail,item_package,9999,package_100000,package_description_100000,0,20091018,0,0,

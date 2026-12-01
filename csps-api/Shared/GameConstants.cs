@@ -64,12 +64,12 @@ public class GameConstants
         { WorldBossMainStep.CLOSED, 2 },
     };
 
-    public const int WORLD_BOSS_ATTACK_RATE = 3000;
+    public const int WORLD_BOSS_ATTACK_RATE = 1200;
 
     public const int WORLD_BOSS_DAMAGE_RANKING = 1;
     public const int WORLD_BOSS_JOIN_RANKING = 2;
-    // 10 base, doubles with each purchase.
-    public const int WORLD_BOSS_GOODS_PURCHASE_COST = 10;
+    // 5 base, doubles with each purchase.
+    public const int WORLD_BOSS_GOODS_PURCHASE_COST = 5;
 }
 
 public enum WorldBossMainStep

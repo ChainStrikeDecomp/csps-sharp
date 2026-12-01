@@ -153,7 +153,8 @@ namespace CSPS.Manager
 
         public static List<EventQuestData> GetEventQuests(int questID = 0, int conditionMode = 0, int conditionType = 0, int questType = 0)
         {
-            var allQuests = CSVManager.EventQuests.AsEnumerable();
+            var ts = CSPSUtil.GetShortTimestamp();
+            var allQuests = CSVManager.EventQuests.Where(x => ts < CSVManager.EventList[x.eventID].end);
 
             // filter
             if (questID != 0) allQuests = allQuests.Where(x => x.questID == questID);

@@ -82,6 +82,23 @@ namespace CSPS.Handler
                     };
                 }
             }
+            else if (claimDetail.claimType == EventClaimType.PURCHASE)
+            {
+                var pointID = claimDetail.extraData[0];
+                var requirement = claimDetail.extraData[1];
+
+                var pointProgress = await EventManager.GetEventPointProgress(request.Token.User_Id, claimDetail.eventID, pointID, provider);
+                if (pointProgress == null || pointProgress.PointCount < requirement)
+                {
+                    return new()
+                    {
+                        ErrorCode = ResultConstants.RESULT_ERROR,
+                        ErrorMessage = $"You have not earned enough points ({pointProgress?.PointCount} / {requirement})."
+                    };
+                }
+
+                await EventManager.SubtractEventPoints(request.Token.User_Id, claimDetail.eventID, pointID, requirement, provider);
+            }
 
             // complete the reward claim.
             await EventManager.ClaimEventReward(request.Token.User_Id, claimDetail.eventID, claimDetail.claimID, provider);

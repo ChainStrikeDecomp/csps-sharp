@@ -1455,6 +1455,30 @@ namespace CSPS.Manager
             }
         }
 
+        private static Dictionary<int, EventListData> _eventList = null;
+        public static Dictionary<int, EventListData> EventList
+        {
+            get
+            {
+                if (_eventList == null)
+                {
+                    _eventList = new();
+                    var content = LoadCSV("Bundles/events_list.txt");
+                    foreach (var item in content)
+                    {
+                        var eventID = int.Parse(item[0]);
+                        _eventList[eventID] = new()
+                        {
+                            eventID = eventID,
+                            start = long.Parse(item[1]),
+                            end = long.Parse(item[2])
+                        };
+                    }
+                }
+                return _eventList;
+            }
+        }
+
         private static List<WorldBossData> _worldBoss = null;
         public static List<WorldBossData> WorldBoss
         {
