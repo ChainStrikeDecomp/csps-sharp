@@ -25,3 +25,8 @@
 3,10,UI/Atlas/atlas_item-01_A#item_7001;event_content_3_3;1031;1;1031,0,0,0,
 3,5,1031;event_content_3_4;33;219;0;1,0,0,0,
 3,6,UI/Atlas/atlas_expedition_A#ui_btn_bg4-icon;1031;25;1032,0,0,0,
+4,1,0,0,0,0,
+4,2,UI/Atlas/atlas_common_listbar_light_A#ui_common_list_light02;255;252;66;event_content_4_1;221;175;7;224;112;0;0;0,0,0,0,
+4,4,UI/Atlas/atlas_in_portrait-99_A#in_aldebaran10_awk01_p;event_content_4_2;4011,0,0,0,
+4,4,UI/Atlas/atlas_in_portrait-99_A#in_altarf10_awk01_p;event_content_4_3;4012,0,0,0,
+4,4,UI/Atlas/atlas_in_portrait-99_A#in_taurus10_awk01_p;event_content_4_4;4013,0,0,0,

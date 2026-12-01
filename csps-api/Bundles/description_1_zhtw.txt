@@ -2638,3 +2638,8 @@ event_content_3_1,Complete your Daily Missions to earn a mystery Christmas gift!
 event_content_3_2,Completed Missions,
 event_content_3_3,Complete your Daily Mission!,
 event_content_3_4,Total Completions,
+event_title_4,Return of World Boss,
+event_content_4_1,Battle with each World Boss to earn rewards!,
+event_content_4_2,Battle with Aries,
+event_content_4_3,Battle with Al Tarf,
+event_content_4_4,Battle with Taurus,
