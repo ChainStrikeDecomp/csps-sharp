@@ -130,7 +130,7 @@ namespace CSPS.Manager
                 // PREPARE -> OPEN_BOSS
                 if (attackSeason.CurrentStep == WorldBossAttackStep.PREPARE)
                 {
-                    var nextStepTime = attackSeason.IconTime;
+                    var nextStepTime = attackSeason.EndTime;
                     await provider.ExecuteQueryNoResult($"UPDATE world_boss_attacks SET current_step = {(int)WorldBossAttackStep.OPEN_BOSS}, next_step_time = {provider.Parameter} WHERE id = {provider.Parameter}", nextStepTime, attackSeason.Id);
 
                     await APIService.SendAcquire(new()
@@ -144,7 +144,7 @@ namespace CSPS.Manager
                 // OPEN_BOSS -> CLOSING
                 if (attackSeason.CurrentStep == WorldBossAttackStep.OPEN_BOSS)
                 {
-                    var nextStepTime = attackSeason.EndTime;
+                    var nextStepTime = attackSeason.IconTime;
                     await provider.ExecuteQueryNoResult($"UPDATE world_boss_attacks SET current_step = {(int)WorldBossAttackStep.CLOSING}, next_step_time = {provider.Parameter} WHERE id = {provider.Parameter}", nextStepTime, attackSeason.Id);
 
                     await CreateAttackRewards(0, attackSeason.Id, provider);
