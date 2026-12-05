@@ -1,4 +1,4 @@
-﻿using CSPS.Chat;
+using CSPS.Chat;
 using CSPS.Data.DBO;
 using CSPS.Data.Game;
 using CSPS.Shared;
@@ -81,12 +81,12 @@ namespace CSPS.Manager
                     // insert reward tracking rows for each user
                     await provider.ExecuteQueryNoResult($@"
                     INSERT INTO world_boss_rewards (season_id, user_id, reward_type, calculate_damage, calculate_rank, reward_state)
-                    SELECT season_id, user_id, boss_id AS reward_type, best_damage AS calculate_damage, rank AS calculate_rank, 0 AS reward_state
+                    SELECT season_id, user_id, boss_id AS reward_type, best_damage AS calculate_damage, rank AS calculate_rank, false AS reward_state
                     FROM world_boss_damage_rank
                     WHERE season_id = {provider.Parameter}", mainSeason.ID);
                     await provider.ExecuteQueryNoResult($@"
                     INSERT INTO world_boss_rewards (season_id, user_id, reward_type, calculate_damage, calculate_rank, reward_state)
-                    SELECT season_id, user_id, 0 AS reward_type, total_damage AS calculate_damage, rank AS calculate_rank, 0 AS reward_state
+                    SELECT season_id, user_id, 0 AS reward_type, total_damage AS calculate_damage, rank AS calculate_rank, false AS reward_state
                     FROM world_boss_season_rank
                     WHERE season_id = {provider.Parameter}", mainSeason.ID);
                 }
