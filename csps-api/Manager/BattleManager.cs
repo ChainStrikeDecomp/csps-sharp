@@ -63,7 +63,7 @@ namespace CSPS.Manager
                     // insert reward tracking rows for each user
                     await provider.ExecuteQueryNoResult($@"
                         INSERT INTO pvp_battle_rewards (season_id, user_id, calculate_score, calculate_rank, reward_state)
-                        SELECT pvp_battle_progress.season_id, pvp_battle_progress.user_id, pvp_battle_progress.score AS calculate_score, pvp_battle_rank.rank AS calculate_rank, 0 AS reward_state
+                        SELECT pvp_battle_progress.season_id, pvp_battle_progress.user_id, pvp_battle_progress.score AS calculate_score, pvp_battle_rank.rank AS calculate_rank, false AS reward_state
                         FROM pvp_battle_progress
                         INNER JOIN pvp_battle_rank ON pvp_battle_rank.season_id = pvp_battle_progress.season_id AND pvp_battle_rank.user_id = pvp_battle_progress.user_id
                         WHERE pvp_battle_progress.season_id = {provider.Parameter}", lastSeasonIndex.Idx);
