@@ -162,43 +162,50 @@ namespace CSPS.Manager
 
         public static async Task CreateAttackRewards(long lastUserID, int seasonID, AbstractDataProvider provider)
         {
-            // insert reward tracking rows for each user
-            await provider.ExecuteQueryNoResult($@"
-                    INSERT INTO world_boss_attack_rewards (season_id, user_id, reward_type, calculate_score, calculate_rank, reward_state)
-                    SELECT season_id, user_id, 1 AS reward_type, total_damage AS calculate_score, rank AS calculate_rank, false AS reward_state
-                    FROM world_boss_attack_damage_rank
-                    WHERE season_id = {provider.Parameter}", seasonID);
-
-            await provider.ExecuteQueryNoResult($@"
-                    INSERT INTO world_boss_attack_rewards (season_id, user_id, reward_type, calculate_score, calculate_rank, reward_state)
-                    SELECT season_id, user_id, 2 AS reward_type, join_count AS calculate_score, rank AS calculate_rank, false AS reward_state
-                    FROM world_boss_attack_join_rank
-                    WHERE season_id = {provider.Parameter}", seasonID);
-
-            if (lastUserID != 0)
+            try 
             {
+                // insert reward tracking rows for each user
                 await provider.ExecuteQueryNoResult($@"
-                    INSERT INTO world_boss_attack_rewards (season_id, user_id, reward_type, calculate_score, calculate_rank, reward_state)
-                    VALUES ({provider.Parameter}, {provider.Parameter}, 3, 0, 0, false)", seasonID, lastUserID);
-
-                var userDetail = await UserManager.GetGameUserByUserID(lastUserID, provider);
-                await APIService.SendAcquire(new()
+                        INSERT INTO world_boss_attack_rewards (season_id, user_id, reward_type, calculate_score, calculate_rank, reward_state)
+                        SELECT season_id, user_id, 1 AS reward_type, total_damage AS calculate_score, rank AS calculate_rank, false AS reward_state
+                        FROM world_boss_attack_damage_rank
+                        WHERE season_id = {provider.Parameter}", seasonID);
+    
+                await provider.ExecuteQueryNoResult($@"
+                        INSERT INTO world_boss_attack_rewards (season_id, user_id, reward_type, calculate_score, calculate_rank, reward_state)
+                        SELECT season_id, user_id, 2 AS reward_type, join_count AS calculate_score, rank AS calculate_rank, false AS reward_state
+                        FROM world_boss_attack_join_rank
+                        WHERE season_id = {provider.Parameter}", seasonID);
+    
+                if (lastUserID != 0)
                 {
-                    Message = "alarm",
-                    ChatType = CHAT_TYPE.ACQUIRE,
-                    AcquireType = CHAT_ACQUIRE_TYPE.WorldBoss_Attack_LastAttack,
-                    UserID = lastUserID,
-                    Nickname = userDetail.Nickname
-                });
+                    await provider.ExecuteQueryNoResult($@"
+                        INSERT INTO world_boss_attack_rewards (season_id, user_id, reward_type, calculate_score, calculate_rank, reward_state)
+                        VALUES ({provider.Parameter}, {provider.Parameter}, 3, 0, 0, false)", seasonID, lastUserID);
+    
+                    var userDetail = await UserManager.GetGameUserByUserID(lastUserID, provider);
+                    await APIService.SendAcquire(new()
+                    {
+                        Message = "alarm",
+                        ChatType = CHAT_TYPE.ACQUIRE,
+                        AcquireType = CHAT_ACQUIRE_TYPE.WorldBoss_Attack_LastAttack,
+                        UserID = lastUserID,
+                        Nickname = userDetail.Nickname
+                    });
+                }
+                else
+                {
+                    await APIService.SendAcquire(new()
+                    {
+                        Message = "alarm",
+                        ChatType = CHAT_TYPE.ACQUIRE,
+                        AcquireType = CHAT_ACQUIRE_TYPE.WorldBoss_Attack_Fail
+                    });
+                }
             }
-            else
+            catch (Exception ex)
             {
-                await APIService.SendAcquire(new()
-                {
-                    Message = "alarm",
-                    ChatType = CHAT_TYPE.ACQUIRE,
-                    AcquireType = CHAT_ACQUIRE_TYPE.WorldBoss_Attack_Fail
-                });
+                Console.WriteLine($"Error while creating world boss rewards: {ex}");
             }
         }
 
