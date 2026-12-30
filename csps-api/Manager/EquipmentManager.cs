@@ -149,7 +149,7 @@ WHERE character_equipment.character_id = {provider.Parameter}", characterID);
         {
             var equipmentDetail = await GetEquipmentByID(equipmentID, provider);
             var existingOptions = (await GetEquipmentSubPropertiesByEquipmentUID(equipmentID, provider)).Select(x => x.OptType);
-            var filteredOptions = options.Where(x => !existingOptions.Contains(x.target) && x.target != equipmentDetail.PrefixOptType);
+            var filteredOptions = options.Where(x => !existingOptions.Contains(x.target) && x.target != equipmentDetail.PrefixOptType && x.target != equipmentDetail.MainOptType);
             var propertyOption = CSPSUtil.GetRandomItem(filteredOptions, x => 1);
             var property = new EquipmentSubPropertyInfo()
             {
