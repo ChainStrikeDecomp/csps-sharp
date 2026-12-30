@@ -1,5 +1,6 @@
 using CSPS.Data.CSV;
 using CSPS.Data.DBO;
+using CSPS.Shared;
 using System;
 using System.Collections.Generic;
 
@@ -15,6 +16,18 @@ FROM equipment
 LEFT JOIN character_equipment
 ON equipment.uid = character_equipment.equipment_id
 WHERE owner_id = {provider.Parameter}", userID);
+        }
+
+        public static async Task<List<EquipmentInfo>> GetFreeEquipmentByUserID(long userID, AbstractDataProvider provider)
+        {
+            var equipment = await GetEquipmentByUserID(userID, provider);
+            return equipment.Where(x => x.UseCharUID == 0 && x.Type != 1).ToList();
+        }
+
+        public static async Task<List<EquipmentInfo>> GetFreeRelicByUserID(long userID, AbstractDataProvider provider)
+        {
+            var equipment = await GetEquipmentByUserID(userID, provider);
+            return equipment.Where(x => x.UseCharUID == 0 && x.Type == 1).ToList();
         }
 
         public static async Task<EquipmentInfo> GetEquipmentByID(int equipmentID, AbstractDataProvider provider)

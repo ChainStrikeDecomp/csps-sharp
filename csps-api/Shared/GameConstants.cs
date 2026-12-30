@@ -26,6 +26,11 @@ public class GameConstants
     public const int GAME_DATA_RELIC_SLOT_COST = 300614;
     public const int GAME_DATA_COSTUME_SLOT_COST = 300617;
 
+    public const int GAME_DATA_CHAR_SLOT_MAX = 300102;
+    public const int GAME_DATA_EQUIP_SLOT_MAX = 300610;
+    public const int GAME_DATA_RELIC_SLOT_MAX = 300611;
+    public const int GAME_DATA_COSTUME_SLOT_MAX = 300616;
+
     public const int GAME_DATA_MAGIC_SHOP_REFRESH_COST = 200200;
     public const int GAME_DATA_MAGIC_SHOP_MAX_SLOTS = 200201;
 

@@ -9,6 +9,26 @@ namespace CSPS.Manager
     {
         public static async Task UpdateSeason(AbstractDataProvider provider)
         {
+            // close any seasons which are completed but do not have rewards granted.
+            var completeSeasons = await GetIncompleteSeasons(provider);
+            foreach(var season in completeSeasons)
+            {
+                var nextStepTime = season.EndTime;
+                await provider.ExecuteQueryNoResult($"UPDATE world_boss_seasons SET current_step = {(int)WorldBossMainStep.CLOSED}, next_step_time = {provider.Parameter} WHERE id = {provider.Parameter}", nextStepTime, season.ID);
+
+                // insert reward tracking rows for each user
+                await provider.ExecuteQueryNoResult($@"
+                    INSERT INTO world_boss_rewards (season_id, user_id, reward_type, calculate_damage, calculate_rank, reward_state)
+                    SELECT season_id, user_id, boss_id AS reward_type, best_damage AS calculate_damage, rank AS calculate_rank, false AS reward_state
+                    FROM world_boss_damage_rank
+                    WHERE season_id = {provider.Parameter}", season.ID);
+                await provider.ExecuteQueryNoResult($@"
+                    INSERT INTO world_boss_rewards (season_id, user_id, reward_type, calculate_damage, calculate_rank, reward_state)
+                    SELECT season_id, user_id, 0 AS reward_type, total_damage AS calculate_damage, rank AS calculate_rank, false AS reward_state
+                    FROM world_boss_season_rank
+                    WHERE season_id = {provider.Parameter}", season.ID);
+            }
+
             // this is responsible for progressing main seasons.
             var mainSeason = await GetMainSeason(provider);
             if (mainSeason == null)
@@ -95,6 +115,16 @@ namespace CSPS.Manager
 
         public static async Task UpdateAttackSeason(AbstractDataProvider provider)
         {
+            // close any seasons which are completed but do not have rewards granted.
+            var completeSeasons = await GetIncompleteAttackSeasons(provider);
+            foreach (var season in completeSeasons)
+            {
+                var nextStepTime = season.EndTime;
+                await provider.ExecuteQueryNoResult($"UPDATE world_boss_attacks SET current_step = {(int)WorldBossAttackStep.CLOSED}, next_step_time = {provider.Parameter} WHERE id = {provider.Parameter}", nextStepTime, season.Id);
+
+                await CreateAttackRewards(season.LastUserId, season.Id, provider);
+            }
+
             // this is responsible for progressing attack seasons.
             var attackSeason = await GetAttackSeason(provider);
             if (attackSeason == null)
@@ -211,6 +241,12 @@ namespace CSPS.Manager
             return result[0];
         }
 
+        public static async Task<List<WorldBossMainSeasonInfo>> GetIncompleteSeasons(AbstractDataProvider provider)
+        {
+            var timestamp = CSPSUtil.GetShortTimestamp();
+            return await provider.ExecuteQuery<WorldBossMainSeasonInfo>($"SELECT * FROM world_boss_seasons WHERE end_time < {provider.Parameter} AND current_step != {(int)WorldBossMainStep.CLOSED}", timestamp);
+        }
+
         public static async Task<WorldBossAttackSeasonInfo?> GetAttackSeason(AbstractDataProvider provider)
         {
             var timestamp = CSPSUtil.GetShortTimestamp();
@@ -218,6 +254,12 @@ namespace CSPS.Manager
 
             if (result.Count == 0) return null;
             return result[0];
+        }
+
+        public static async Task<List<WorldBossAttackSeasonInfo>> GetIncompleteAttackSeasons(AbstractDataProvider provider)
+        {
+            var timestamp = CSPSUtil.GetShortTimestamp();
+            return await provider.ExecuteQuery<WorldBossAttackSeasonInfo>($"SELECT * FROM world_boss_attacks WHERE icon_time < {provider.Parameter} AND current_step != {(int)WorldBossAttackStep.CLOSED}", timestamp);
         }
 
         public static async Task<WorldBossAttackSeasonInfo?> GetAttackSeason(int seasonID, AbstractDataProvider provider)

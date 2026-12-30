@@ -291,8 +291,14 @@ namespace CSPS.Manager
                     }
                     return (result, resultID, resultType);
                 case ItemConstants.GOODS_EQUIPMENT:
-                    var equipmentCount = (await EquipmentManager.GetEquipmentByUserID(userID, provider)).Count;
+                    var equipmentCount = (await EquipmentManager.GetFreeEquipmentByUserID(userID, provider)).Count;
                     if (equipmentCount + count > playerData.EquipmentSlotCnt)
+                    {
+                        return (null, 0, 0);
+                    }
+
+                    var relicCount = (await EquipmentManager.GetFreeRelicByUserID(userID, provider)).Count;
+                    if (relicCount + count > playerData.RelicSlotCnt)
                     {
                         return (null, 0, 0);
                     }

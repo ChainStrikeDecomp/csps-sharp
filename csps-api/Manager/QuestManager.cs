@@ -76,23 +76,30 @@ namespace CSPS.Manager
 
         public static async Task SetDailyQuestProgress(long userID, QuestData quest, int progress, AbstractDataProvider provider)
         {
-            if (await GetDailyQuestProgress(userID, quest.id, provider) == null)
+            try
             {
-                await provider.Insert("daily_quest_completion", new DailyQuestCompletionInfo()
+                if (await GetDailyQuestProgress(userID, quest.id, provider) == null)
                 {
-                    UserID = userID,
-                    QuestID = quest.id,
-                    Progress = Math.Min(progress, quest.conditionValue),
-                    IsCleared = false,
-                    InsertTime = CSPSUtil.GetTimestamp()
-                }, new string[] { "id" });
-            }
-            else
-            {
-                await provider.ExecuteQueryNoResult($"UPDATE daily_quest_completion SET progress = {provider.Parameter} WHERE user_id = {provider.Parameter} AND quest_id = {provider.Parameter}", progress, userID, quest.id);
-            }
+                    await provider.Insert("daily_quest_completion", new DailyQuestCompletionInfo()
+                    {
+                        UserID = userID,
+                        QuestID = quest.id,
+                        Progress = Math.Min(progress, quest.conditionValue),
+                        IsCleared = false,
+                        InsertTime = CSPSUtil.GetTimestamp()
+                    }, new string[] { "id" });
+                }
+                else
+                {
+                    await provider.ExecuteQueryNoResult($"UPDATE daily_quest_completion SET progress = {provider.Parameter} WHERE user_id = {provider.Parameter} AND quest_id = {provider.Parameter}", progress, userID, quest.id);
+                }
 
-            provider.dailyDataChanges.Add(quest.id);
+                provider.dailyDataChanges.Add(quest.id);
+            } 
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error in daily quest set: {ex.Message}");
+            }
         }
 
         public static async Task AddDailyQuestProgressWithType(long userID, int progress, AbstractDataProvider provider, int questID = 0, int conditionMode = 0, int conditionType = 0, bool includeEmptyType = false)
@@ -117,23 +124,30 @@ namespace CSPS.Manager
 
         public static async Task AddDailyQuestProgress(long userID, QuestData quest, int progress, AbstractDataProvider provider)
         {
-            if (await GetDailyQuestProgress(userID, quest.id, provider) == null)
+            try
             {
-                await provider.Insert("daily_quest_completion", new DailyQuestCompletionInfo()
+                if (await GetDailyQuestProgress(userID, quest.id, provider) == null)
                 {
-                    UserID = userID,
-                    QuestID = quest.id,
-                    Progress = Math.Min(progress, quest.conditionValue),
-                    IsCleared = false,
-                    InsertTime = CSPSUtil.GetTimestamp()
-                }, new string[] { "id" });
-            }
-            else
-            {
-                await provider.ExecuteQueryNoResult($"UPDATE daily_quest_completion SET progress = progress + {provider.Parameter} WHERE user_id = {provider.Parameter} AND quest_id = {provider.Parameter}", progress, userID, quest.id);
-            }
+                    await provider.Insert("daily_quest_completion", new DailyQuestCompletionInfo()
+                    {
+                        UserID = userID,
+                        QuestID = quest.id,
+                        Progress = Math.Min(progress, quest.conditionValue),
+                        IsCleared = false,
+                        InsertTime = CSPSUtil.GetTimestamp()
+                    }, new string[] { "id" });
+                }
+                else
+                {
+                    await provider.ExecuteQueryNoResult($"UPDATE daily_quest_completion SET progress = progress + {provider.Parameter} WHERE user_id = {provider.Parameter} AND quest_id = {provider.Parameter}", progress, userID, quest.id);
+                }
 
-            provider.dailyDataChanges.Add(quest.id);
+                provider.dailyDataChanges.Add(quest.id);
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error in daily quest add: {ex.Message}");
+            }
         }
 
         public static List<QuestData> GetQuests(int questID = 0, int conditionMode = 0, int conditionType = 0, int questType = 0, bool includeEmptyType = false)
@@ -190,32 +204,38 @@ namespace CSPS.Manager
 
         public static async Task SetQuestProgress(long userID, QuestData quest, int progress, AbstractDataProvider provider)
         {
-            if (await GetQuestProgress(userID, quest.id, provider) == null)
-            {
-                await provider.Insert("quests", new QuestInfo()
+            try {
+                if (await GetQuestProgress(userID, quest.id, provider) == null)
                 {
-                    UserID = userID,
-                    ID = quest.id,
-                    Type = quest.type,
-                    Progress = Math.Min(progress, quest.conditionValue),
-                    ReceivedReward = false,
-                    InsertTime = CSPSUtil.GetTimestamp()
-                });
-            }
-            else
-            {
-                await provider.ExecuteQueryNoResult($"UPDATE quests SET progress = {provider.Parameter} WHERE user_id = {provider.Parameter} AND id = {provider.Parameter} AND type = {provider.Parameter}", progress, userID, quest.id, quest.type);
-            }
-
-            provider.questDataChanges.Add(quest.id);
-
-            if (quest.type == QuestConstants.QUEST_TYPE_MAIN)
-            {
-                // unlock subsequent main quests
-                foreach (var nextQuest in GetQuests().Where(x => x.unlockType == QuestData.UnlockType.CLEAR_PREV && x.unlockRequirement == quest.id))
-                {
-                    await AddQuestProgress(userID, nextQuest, 0, provider, unlock: false);
+                    await provider.Insert("quests", new QuestInfo()
+                    {
+                        UserID = userID,
+                        ID = quest.id,
+                        Type = quest.type,
+                        Progress = Math.Min(progress, quest.conditionValue),
+                        ReceivedReward = false,
+                        InsertTime = CSPSUtil.GetTimestamp()
+                    });
                 }
+                else
+                {
+                    await provider.ExecuteQueryNoResult($"UPDATE quests SET progress = {provider.Parameter} WHERE user_id = {provider.Parameter} AND id = {provider.Parameter} AND type = {provider.Parameter}", progress, userID, quest.id, quest.type);
+                }
+
+                provider.questDataChanges.Add(quest.id);
+
+                if (quest.type == QuestConstants.QUEST_TYPE_MAIN)
+                {
+                    // unlock subsequent main quests
+                    foreach (var nextQuest in GetQuests().Where(x => x.unlockType == QuestData.UnlockType.CLEAR_PREV && x.unlockRequirement == quest.id))
+                    {
+                        await AddQuestProgress(userID, nextQuest, 0, provider, unlock: false);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error in main quest set: {ex.Message}");
             }
         }
 
@@ -245,32 +265,39 @@ namespace CSPS.Manager
 
         public static async Task AddQuestProgress(long userID, QuestData quest, int progress, AbstractDataProvider provider, bool unlock = true)
         {
-            if (await GetQuestProgress(userID, quest.id, provider) == null)
-            {
-                await provider.Insert("quests", new QuestInfo()
+            try 
+            { 
+                if (await GetQuestProgress(userID, quest.id, provider) == null)
                 {
-                    UserID = userID,
-                    ID = quest.id,
-                    Type = quest.type,
-                    Progress = Math.Min(progress, quest.conditionValue),
-                    ReceivedReward = false,
-                    InsertTime = CSPSUtil.GetTimestamp()
-                });
-            }
-            else
-            {
-                await provider.ExecuteQueryNoResult($"UPDATE quests SET progress = progress + {provider.Parameter} WHERE user_id = {provider.Parameter} AND id = {provider.Parameter} AND type = {provider.Parameter}", progress, userID, quest.id, quest.type);
-            }
-
-            provider.questDataChanges.Add(quest.id);
-
-            // unlock subsequent main quests
-            if (quest.type == QuestConstants.QUEST_TYPE_MAIN && unlock)
-            {
-                foreach (var nextQuest in GetQuests().Where(x => x.unlockType == QuestData.UnlockType.CLEAR_PREV && x.unlockRequirement == quest.id))
-                {
-                    await AddQuestProgress(userID, nextQuest, 0, provider, unlock: false);
+                    await provider.Insert("quests", new QuestInfo()
+                    {
+                        UserID = userID,
+                        ID = quest.id,
+                        Type = quest.type,
+                        Progress = Math.Min(progress, quest.conditionValue),
+                        ReceivedReward = false,
+                        InsertTime = CSPSUtil.GetTimestamp()
+                    });
                 }
+                else
+                {
+                    await provider.ExecuteQueryNoResult($"UPDATE quests SET progress = progress + {provider.Parameter} WHERE user_id = {provider.Parameter} AND id = {provider.Parameter} AND type = {provider.Parameter}", progress, userID, quest.id, quest.type);
+                }
+
+                provider.questDataChanges.Add(quest.id);
+
+                // unlock subsequent main quests
+                if (quest.type == QuestConstants.QUEST_TYPE_MAIN && unlock)
+                {
+                    foreach (var nextQuest in GetQuests().Where(x => x.unlockType == QuestData.UnlockType.CLEAR_PREV && x.unlockRequirement == quest.id))
+                    {
+                        await AddQuestProgress(userID, nextQuest, 0, provider, unlock: false);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error in main quest add: {ex.Message}");
             }
         }
 
@@ -333,24 +360,31 @@ namespace CSPS.Manager
 
         public static async Task SetEventQuestProgress(long userID, EventQuestData quest, int progress, AbstractDataProvider provider)
         {
-            if (await GetEventQuestProgress(userID, quest.eventID, quest.questID, provider) == null)
+            try 
             {
-                await provider.Insert("event_quests", new EventQuestInfo()
+                if (await GetEventQuestProgress(userID, quest.eventID, quest.questID, provider) == null)
                 {
-                    UserID = userID,
-                    EventID = quest.eventID,
-                    QuestID = quest.questID,
-                    Progress = Math.Min(progress, quest.requirement)
-                });
-            }
-            else
-            {
-                await provider.ExecuteQueryNoResult($"UPDATE event_quests SET progress = {provider.Parameter} WHERE user_id = {provider.Parameter} AND event_id = {provider.Parameter} AND quest_id = {provider.Parameter}", progress, userID, quest.eventID, quest.questID);
-            }
+                    await provider.Insert("event_quests", new EventQuestInfo()
+                    {
+                        UserID = userID,
+                        EventID = quest.eventID,
+                        QuestID = quest.questID,
+                        Progress = Math.Min(progress, quest.requirement)
+                    });
+                }
+                else
+                {
+                    await provider.ExecuteQueryNoResult($"UPDATE event_quests SET progress = {provider.Parameter} WHERE user_id = {provider.Parameter} AND event_id = {provider.Parameter} AND quest_id = {provider.Parameter}", progress, userID, quest.eventID, quest.questID);
+                }
 
-            if (quest.pointID != 0)
+                if (quest.pointID != 0)
+                {
+                    await EventManager.AddEventPoints(userID, quest.eventID, quest.pointID, quest.pointsPerProgress * progress, provider);
+                }
+            }
+            catch (Exception ex)
             {
-                await EventManager.AddEventPoints(userID, quest.eventID, quest.pointID, quest.pointsPerProgress * progress, provider);
+                Console.WriteLine($"Error in event quest set: {ex.Message}");
             }
         }
 
@@ -364,24 +398,31 @@ namespace CSPS.Manager
 
         public static async Task AddEventQuestProgress(long userID, EventQuestData quest, int progress, AbstractDataProvider provider, bool unlock = true)
         {
-            if (await GetEventQuestProgress(userID, quest.eventID, quest.questID, provider) == null)
+            try 
             {
-                await provider.Insert("event_quests", new EventQuestInfo()
+                if (await GetEventQuestProgress(userID, quest.eventID, quest.questID, provider) == null)
                 {
-                    UserID = userID,
-                    EventID = quest.eventID,
-                    QuestID = quest.questID,
-                    Progress = Math.Min(progress, quest.requirement)
-                });
-            }
-            else
-            {
-                await provider.ExecuteQueryNoResult($"UPDATE event_quests SET progress = progress + {provider.Parameter} WHERE user_id = {provider.Parameter} AND event_id = {provider.Parameter} AND quest_id = {provider.Parameter}", progress, userID, quest.eventID, quest.questID);
-            }
+                    await provider.Insert("event_quests", new EventQuestInfo()
+                    {
+                        UserID = userID,
+                        EventID = quest.eventID,
+                        QuestID = quest.questID,
+                        Progress = Math.Min(progress, quest.requirement)
+                    });
+                }
+                else
+                {
+                    await provider.ExecuteQueryNoResult($"UPDATE event_quests SET progress = progress + {provider.Parameter} WHERE user_id = {provider.Parameter} AND event_id = {provider.Parameter} AND quest_id = {provider.Parameter}", progress, userID, quest.eventID, quest.questID);
+                }
 
-            if (quest.pointID != 0)
+                if (quest.pointID != 0)
+                {
+                    await EventManager.AddEventPoints(userID, quest.eventID, quest.pointID, quest.pointsPerProgress * progress, provider);
+                }
+            }
+            catch (Exception ex)
             {
-                await EventManager.AddEventPoints(userID, quest.eventID, quest.pointID, quest.pointsPerProgress * progress, provider);
+                Console.WriteLine($"Error in event quest add: {ex.Message}");
             }
         }
 

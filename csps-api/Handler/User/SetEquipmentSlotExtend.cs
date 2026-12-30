@@ -18,12 +18,12 @@ namespace CSPS.Handler
             var totalCost = extendData.value02 * request.Data.Params.ExtendCount;
             var totalSlots = extendData.value01 * request.Data.Params.ExtendCount;
 
-            if (totalSlots + playerData.EquipmentSlotCnt > 1000)
+            if (totalSlots + playerData.EquipmentSlotCnt > CSVManager.GameData[(GameConstants.GAME_DATA_EQUIP_SLOT_MAX, 0)].value01)
             {
                 return new()
                 {
                     ErrorCode = ResultConstants.RESULT_ERROR,
-                    ErrorMessage = $"Extend would give more than the maximum slot count (1000)."
+                    ErrorMessage = $"Extend would give more than the maximum slot count ({CSVManager.GameData[(GameConstants.GAME_DATA_EQUIP_SLOT_MAX, 0)].value01})."
                 };
             }
 
