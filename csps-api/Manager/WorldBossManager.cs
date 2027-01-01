@@ -251,7 +251,7 @@ namespace CSPS.Manager
         public static async Task<List<WorldBossMainSeasonInfo>> GetIncompleteSeasons(AbstractDataProvider provider)
         {
             var timestamp = CSPSUtil.GetShortTimestamp();
-            return await provider.ExecuteQuery<WorldBossMainSeasonInfo>($"SELECT * FROM world_boss_seasons WHERE end_time < {provider.Parameter} AND current_step != {(int)WorldBossMainStep.CLOSED}", timestamp);
+            return await provider.ExecuteQuery<WorldBossMainSeasonInfo>($"SELECT * FROM world_boss_seasons WHERE end_time < {provider.Parameter} AND current_step != {(int)WorldBossMainStep.CLOSED} AND current_step != {(int)WorldBossMainStep.CLOSING}", timestamp);
         }
 
         public static async Task<WorldBossAttackSeasonInfo?> GetAttackSeason(AbstractDataProvider provider)
@@ -266,7 +266,7 @@ namespace CSPS.Manager
         public static async Task<List<WorldBossAttackSeasonInfo>> GetIncompleteAttackSeasons(AbstractDataProvider provider)
         {
             var timestamp = CSPSUtil.GetShortTimestamp();
-            return await provider.ExecuteQuery<WorldBossAttackSeasonInfo>($"SELECT * FROM world_boss_attacks WHERE icon_time < {provider.Parameter} AND current_step != {(int)WorldBossAttackStep.CLOSED}", timestamp);
+            return await provider.ExecuteQuery<WorldBossAttackSeasonInfo>($"SELECT * FROM world_boss_attacks WHERE icon_time < {provider.Parameter} AND current_step != {(int)WorldBossAttackStep.CLOSED} AND current_step != {(int)WorldBossAttackStep.CLOSING}", timestamp);
         }
 
         public static async Task<WorldBossAttackSeasonInfo?> GetAttackSeason(int seasonID, AbstractDataProvider provider)
